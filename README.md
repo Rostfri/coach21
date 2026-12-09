@@ -6,6 +6,10 @@ Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstra
 
 Öppna `index.html` i valfri webbläsare, eller spela via GitHub Pages: https://rostfri.github.io/coach21/
 
+## Installera som app
+
+Öppna länken i mobilen. På iPhone trycker du på Dela och väljer **Lägg till på hemskärmen**. På Android väljer du **Installera app** i webbläsarens meny. Spelet fungerar sedan även utan internet.
+
 ## Så fungerar det
 
 - Du spelar mot dealern och väljer *Ta kort*, *Stanna*, *Dubbla* eller *Dela*.
