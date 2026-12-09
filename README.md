@@ -15,11 +15,15 @@ Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstra
 - Du spelar mot dealern och väljer *Ta kort*, *Stanna*, *Dubbla* eller *Dela*.
 - Coachen visar vad grundstrategin rekommenderar och förklarar varför, eller ger återkoppling efter ditt beslut om du döljer råden.
 - Panelen **Sannolikheter** visar, utifrån korten som är kvar i leken, risken att bli tjock om du tar ett kort, chansen att hamna på 17–21, chansen att dealern blir tjock och hur det går om du stannar nu. Siffrorna uppdateras för varje kort.
+- **Korträkning (Hi-Lo):** spelet delar ut ur en kortsko med snittkort. Running count, true count och lekar kvar kan visas eller döljas.
+- **Fokusträning:** träna bara på hårda händer, mjuka händer eller par.
+- **Historik:** se dina tidigare beslut och filtrera fram dina misstag.
+- **Inställningar:** 4, 6 eller 8 lekar, om dealern stannar eller drar på mjuk 17, surrender och blandningssätt. Coachen anpassar strategin efter reglerna.
 - Statistiken visar antal omgångar, träningspoäng och hur stor andel av dina beslut som var rätt.
 - Språk: svenska och engelska.
 
 ## Regler
 
-Sex kortlekar som blandas om varje omgång. Dealern stannar på mjuk 17. Dubbling efter delning är tillåten, delade ess får ett kort. Ingen försäkring eller surrender. Blackjack betalar 3:2.
+Standard är sex kortlekar i en kortsko som blandas om vid snittkortet (75 %), och att dealern stannar på mjuk 17. Reglerna går att ändra under Inställningar. Dubbling efter delning är tillåten, delade ess får ett kort. Ingen försäkring eller surrender. Blackjack betalar 3:2.
 
 Endast virtuella poäng, inga riktiga pengar. Blackjack har normalt negativt förväntat värde för spelaren.
