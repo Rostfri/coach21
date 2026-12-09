@@ -10,6 +10,7 @@ Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstra
 
 - Du spelar mot dealern och väljer *Ta kort*, *Stanna*, *Dubbla* eller *Dela*.
 - Coachen visar vad grundstrategin rekommenderar och förklarar varför, eller ger återkoppling efter ditt beslut om du döljer råden.
+- Panelen **Sannolikheter** visar, utifrån korten som är kvar i leken, risken att bli tjock om du tar ett kort, chansen att hamna på 17–21, chansen att dealern blir tjock och hur det går om du stannar nu. Siffrorna uppdateras för varje kort.
 - Statistiken visar antal omgångar, träningspoäng och hur stor andel av dina beslut som var rätt.
 - Språk: svenska och engelska.
 
