@@ -1,0 +1,20 @@
+# Coach21 – Blackjack Academy
+
+Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstrategi** (basic strategy).
+
+## Spela
+
+Öppna `index.html` i valfri webbläsare, eller spela via GitHub Pages: https://rostfri.github.io/coach21/
+
+## Så fungerar det
+
+- Du spelar mot dealern och väljer *Ta kort*, *Stanna*, *Dubbla* eller *Dela*.
+- Coachen visar vad grundstrategin rekommenderar och förklarar varför, eller ger återkoppling efter ditt beslut om du döljer råden.
+- Statistiken visar antal omgångar, träningspoäng och hur stor andel av dina beslut som var rätt.
+- Språk: svenska och engelska.
+
+## Regler
+
+Sex kortlekar som blandas om varje omgång. Dealern stannar på mjuk 17. Dubbling efter delning är tillåten, delade ess får ett kort. Ingen försäkring eller surrender. Blackjack betalar 3:2.
+
+Endast virtuella poäng, inga riktiga pengar. Blackjack har normalt negativt förväntat värde för spelaren.
