@@ -39,8 +39,12 @@ export class Table extends DurableObject {
       if (live) return fail('exists');
       this.state = newTable(code, { decks: q.get('decks'), h17: q.get('h17') === '1', surr: q.get('surr') === '1' });
     } else if (!this.state) return fail('notfound');
-    const g = this.game();
-    if (g.join(id) < 0) return fail('full');
+    if (this.env.GUEST_MIN) this.state.limit = +this.env.GUEST_MIN * 60000;
+    const g = this.game(), seat = g.join(id);
+    if (seat < 0) return fail('full');
+    const p = this.state.seats[seat];
+    p.guest = q.get('pro') !== '1';
+    if (p.guest) g.setUsed(p, await this.usage(id).get());
     server.serializeAttachment({ id });
     await this.commit();
     return new Response(null, { status: 101, webSocket: client });
@@ -50,12 +54,22 @@ export class Table extends DurableObject {
     if (!this.state || typeof msg !== 'string' || msg.length > 200) return;
     let m; try { m = JSON.parse(msg); } catch { return; }
     const { id } = ws.deserializeAttachment() || {}, g = this.game();
-    if (m.t === 'ready') g.ready(id);
+    const round = this.state.round;
+    if (m.t === 'ready') {
+      const p = this.state.seats[g.seatOf(id)];
+      if (p && p.guest) g.setUsed(p, await this.usage(id).get());
+      if (p && p.blocked) { ws.send('{"t":"error","e":"limit"}'); await this.commit(); return; }
+      g.ready(id);
+    }
     else if (m.t === 'act') g.act(id, String(m.a));
     else if (m.t === 'leave') { g.drop(id, true); ws.close(1000, 'left'); }
     else if (m.t === 'ping') { ws.send('{"t":"pong"}'); return; }
+    if (this.state && this.state.round !== round)
+      for (const [p, d] of g.tickGuests()) g.setUsed(p, await this.usage(p.id).add(d));
     await this.commit();
   }
+
+  usage(id) { return this.env.USAGE.get(this.env.USAGE.idFromName(id)); }
 
   async webSocketClose(ws) { await this.gone(ws); }
   async webSocketError(ws) { await this.gone(ws); }
@@ -88,4 +102,18 @@ export class Table extends DurableObject {
       try { ws.send(JSON.stringify(g.view(id))); } catch {}
     }
   }
+}
+
+// Gratistid per gäst och dygn (UTC). Raderas två dygn efter senaste användning.
+export class Usage extends DurableObject {
+  today() { return new Date().toISOString().slice(0, 10); }
+  async get() { const u = await this.ctx.storage.get('u'); return u && u.day === this.today() ? u.ms : 0; }
+  async add(ms) {
+    const day = this.today(), u = (await this.ctx.storage.get('u')) || {};
+    const next = { day, ms: (u.day === day ? u.ms : 0) + Math.max(0, Math.min(ms, 5 * 60 * 1000)) };
+    await this.ctx.storage.put('u', next);
+    await this.ctx.storage.setAlarm(Date.now() + 2 * 86400000);
+    return next.ms;
+  }
+  async alarm() { await this.ctx.storage.deleteAll(); }
 }

@@ -1,6 +1,8 @@
 // 21Mentor – spelregler för "Spela med kompis". Ren logik utan nätverk, så att den kan testas i node.
 export const MAX_SEATS = 4;
 export const TURN_MS = 60000;
+export const GUEST_MS = 60 * 60 * 1000; // gratistid per dag för gäster utan Pro
+export const TICK_MAX = 5 * 60 * 1000;
 
 export function val(c) { return Math.min(c.r, 10); }
 export function hilo(c) { const v = val(c); return v >= 2 && v <= 6 ? 1 : v === 10 || v === 1 ? -1 : 0; }
@@ -45,7 +47,7 @@ export class Game {
     if (i >= 0) { this.s.seats[i].online = true; this.s.seats[i].left = false; return i; }
     i = this.s.seats.findIndex(p => !p);
     if (i < 0) return -1;
-    this.s.seats[i] = { id, online: true, left: false, ready: false, inRound: false, hands: [], res: null };
+    this.s.seats[i] = { id, online: true, left: false, ready: false, inRound: false, hands: [], res: null, guest: false, used: 0, blocked: false, tick: 0 };
     return i;
   }
 
@@ -66,7 +68,7 @@ export class Game {
   }
 
   ready(id) {
-    const i = this.seatOf(id); if (i < 0 || this.s.phase === 'playing') return false;
+    const i = this.seatOf(id); if (i < 0 || this.s.phase === 'playing' || this.s.seats[i].blocked) return false;
     this.s.seats[i].ready = true;
     this.maybeDeal();
     return true;
@@ -74,7 +76,7 @@ export class Game {
 
   maybeDeal() {
     if (this.s.phase === 'playing') return;
-    const on = this.s.seats.filter(p => p && p.online);
+    const on = this.s.seats.filter(p => p && p.online && !p.blocked);
     if (on.length && on.every(p => p.ready)) this.deal();
   }
 
@@ -169,6 +171,19 @@ export class Game {
     s.seats.forEach((p, i) => { if (p && (p.left || !p.online)) s.seats[i] = null; });
   }
 
+  // Gästers speltid: räknas vid varje giv, högst 5 min åt gången. Returnerar gäster som fått ny tid.
+  tickGuests() {
+    const now = this.now(), out = [];
+    for (const p of this.s.seats) {
+      if (!p || !p.guest || !p.inRound) continue;
+      const d = p.tick ? Math.min(now - p.tick, TICK_MAX) : 0;
+      p.tick = now;
+      if (d > 0) out.push([p, d]);
+    }
+    return out;
+  }
+  setUsed(p, used) { p.used = used; p.blocked = p.guest && used >= (this.s.limit || GUEST_MS); if (p.blocked) p.ready = false; }
+
   // Det som skickas till en spelare. Skon och dealerns dolda kort skickas aldrig.
   view(id) {
     const s = this.s, hidden = s.phase === 'playing';
@@ -179,9 +194,9 @@ export class Game {
     for (let v = 1; v <= 10; v++) rc += s.seen[v] * (v >= 2 && v <= 6 ? 1 : v === 10 || v === 1 ? -1 : 0);
     return {
       t: 'state', code: s.code, rules: s.rules, phase: s.phase, round: s.round, reshuffled: s.reshuffled,
-      you: this.seatOf(id), turn: s.turn, left: s.shoe.length + (hidden ? 1 : 0), pool, rc,
+      you: this.seatOf(id), turn: s.turn, guestLeft: (p => p && p.guest ? Math.max(0, (s.limit || GUEST_MS) - p.used) : null)(s.seats[this.seatOf(id)]), left: s.shoe.length + (hidden ? 1 : 0), pool, rc,
       dealer: hidden ? [s.dealer[0], null] : s.dealer,
-      seats: s.seats.map(p => p && { online: p.online, ready: p.ready, inRound: p.inRound, res: p.res,
+      seats: s.seats.map(p => p && { online: p.online, ready: p.ready, inRound: p.inRound, res: p.res, blocked: !!p.blocked,
         hands: p.hands.map(h => ({ cards: h.cards, stake: h.stake, surr: !!h.surr, done: !!h.done, fromSplit: !!h.fromSplit, lock: !!h.lock })) }),
     };
   }

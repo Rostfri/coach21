@@ -155,3 +155,24 @@ test('löpande räkning och osedda kort stämmer över många omgångar', () => 
     assert.equal(v.left, all.length);
   }
 });
+
+test('gäst utan Pro: tid räknas per giv och spärrad gäst hindrar inte bordet', async () => {
+  const { GUEST_MS } = await import('../src/game.js');
+  let t = 1000; const g = new Game(newTable('ABCD', {}), Math.random, () => t);
+  const [a, b] = seat(g, 2);
+  g.s.seats[1].guest = true;
+  const play = () => { let n = 0; while (g.s.phase === 'playing' && n++ < 50) { const tt = g.s.turn; g.act([a, b][tt.seat], 'stand'); } };
+  g.ready(a); g.ready(b); play();
+  assert.deepEqual(g.tickGuests().length, 0, 'första given ger ingen tid');
+  t += 10 * 60 * 1000;
+  g.ready(a); g.ready(b); play();
+  const ticks = g.tickGuests();
+  assert.equal(ticks.length, 1); assert.equal(ticks[0][1], 5 * 60 * 1000, 'högst 5 min per giv');
+  g.setUsed(g.s.seats[1], GUEST_MS);
+  assert.equal(g.view(b).guestLeft, 0);
+  assert.equal(g.ready(b), false, 'spärrad gäst kan inte vara redo');
+  g.ready(a);
+  assert.equal(g.s.phase, 'playing', 'bordet delar ut utan den spärrade gästen');
+  assert.equal(g.s.seats[1].inRound, false);
+  assert.equal(g.view(a).guestLeft, null);
+});
