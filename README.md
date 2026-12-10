@@ -17,7 +17,7 @@ Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstra
 - Panelen **Sannolikheter** visar, utifrån korten som är kvar i leken, risken att bli tjock om du tar ett kort, chansen att hamna på 17–21, chansen att dealern blir tjock och hur det går om du stannar nu. Siffrorna uppdateras för varje kort.
 - **Korträkning (Hi-Lo):** spelet delar ut ur en kortsko med snittkort. Running count, true count och lekar kvar kan visas eller döljas.
 - **Fokusträning:** träna bara på hårda händer, mjuka händer eller par.
-- **Lekpengar:** du börjar med 1 000 marker och väljer insats (5, 10, 25 eller 100) före varje hand. Vinster och förluster följer insatsen, och blackjack betalar 3:2. Tar markerna slut fyller du på gratis. Markerna kan aldrig köpas eller växlas till riktiga pengar.
+- **Lekpengar:** du börjar med 1 000 marker och väljer insats (5, 10, 25 eller 100) före varje hand. Vinster och förluster följer insatsen, och blackjack betalar 3:2. Tar markerna slut fyller du på gratis. Markerna kan aldrig köpas eller växlas till riktiga pengar. Lekpengarna kan slås av under Inställningar.
 - **Historik:** se dina tidigare beslut och filtrera fram dina misstag.
 - **Inställningar:** 4, 6 eller 8 lekar, om dealern stannar eller drar på mjuk 17, surrender och blandningssätt. Coachen anpassar strategin efter reglerna.
 - Statistiken visar antal omgångar, träningspoäng och hur stor andel av dina beslut som var rätt.
