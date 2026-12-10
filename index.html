@@ -42,6 +42,8 @@ footer{margin-top:20px;color:#b4c7c0;font-size:13px}
 .bar i{display:block;height:100%;transition:width .4s}
 .g{background:#4caf7a}.y{background:#c9a94f}.r{background:#c2484f}
 .odds small{display:block;margin-top:8px}
+.print{display:block;width:100%;max-width:420px;margin:2px auto 0;overflow:visible}.print text{fill:#e1cb93;fill-opacity:.85;font:600 15px Georgia,serif;letter-spacing:3px}.print .p2{font:11px system-ui,sans-serif;letter-spacing:1px;fill-opacity:.7;text-transform:uppercase}
+.back{position:relative;background:#f7f4ec!important;overflow:hidden}.back::before{content:'';position:absolute;inset:5px;border-radius:5px;background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.22) 5px 6px),repeating-linear-gradient(-45deg,transparent 0 5px,rgba(255,255,255,.22) 5px 6px),linear-gradient(var(--b1,#24476b),var(--b2,#41648a));box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}.back span{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--b1,#24476b);border:2px solid rgba(255,255,255,.75);color:#fff;font:bold 13px Georgia,serif}
 .toggle{float:right;font-size:14px}[dir=rtl] .toggle{float:left}.card{direction:ltr}[dir=rtl] #shoeInfo{right:auto;left:20px}
 .countNums{clear:both;display:flex;gap:30px;margin-top:10px;font-size:15px}
 .countNums b{color:#e6c88b;font-size:22px;display:block}
@@ -63,7 +65,7 @@ details summary{cursor:pointer;font-weight:bold}
 <section class="felt">
 <span id="shoeInfo"></span>
 <p id="dealerLabel"></p><div class="cards" id="dealer"></div>
-<p style="color:#cdbb8e;letter-spacing:3px">BLACKJACK · 3:2</p>
+<svg class="print" viewBox="0 0 400 104" aria-hidden="true"><path d="M14,4 Q200,74 386,4" fill="none" stroke="#d8c08a" stroke-opacity=".45" stroke-width="1.3"/><path id="arc1" d="M30,16 Q200,80 370,16" fill="none"/><path id="arc2" d="M30,44 Q200,104 370,44" fill="none"/><path d="M20,58 Q200,126 380,58" fill="none" stroke="#d8c08a" stroke-opacity=".3" stroke-width="1"/><text class="p1"><textPath href="#arc1" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3:2</textPath></text><text class="p2"><textPath href="#arc2" startOffset="50%" text-anchor="middle" id="printRule"></textPath></text></svg>
 <p id="playerLabel"></p><div id="player" class="cards"></div>
 <p id="result" aria-live="polite"></p>
 <div class="actions"><button id="hit"></button><button id="stand"></button><button id="double"></button><button id="split"></button><button id="surrender"></button><button id="next"></button></div>
@@ -232,9 +234,10 @@ function changeRules(){R.focus=$('focus').value;R.decks=+$('decks').value;R.h17=
 function card(c){return `<div class="card ${['♥','♦'].includes(c.s)?'red':''}">${RANKS[c.r]}${c.s}</div>`}
 function render(){
  let n=names();
- $('dealer').innerHTML=dealer.map((c,i)=>!done&&i===1?'<div class="card back">◆</div>':card(c)).join('');
+ $('dealer').innerHTML=dealer.map((c,i)=>!done&&i===1?'<div class="card back"><span>21</span></div>':card(c)).join('');
  $('dealerLabel').textContent=tr('Dealern','Dealer')+' · '+(done?total(dealer).n:total([dealer[0]]).n);
  $('player').innerHTML=hands.map((h,i)=>`<div style="padding:8px;border:1px solid ${i===idx&&!done?'#e6c88b':'transparent'};border-radius:10px"><small>${tr('Hand','Hand')} ${i+1} · ${total(h.cards).n}</small><div class="cards">${h.cards.map(card).join('')}</div></div>`).join('');
+ $('printRule').textContent=tr('Dealern på mjuk 17','Dealer on soft 17')+': '+(R.h17?tr('Drar kort','Hits'):tr('Stannar','Stands'));
  $('playerLabel').textContent=tr('Dina kort','Your cards');
  $('shoeInfo').textContent=useShoe()?(reshuffled?tr('Ny sko blandad','New shoe shuffled'):`${tr('Kort kvar','Cards left')}: ${deck.length}`):'';
  $('stats').textContent=`${tr('Omgångar','Rounds')}: ${rounds}  ·  ${tr('Träningspoäng','Practice points')}: ${LTR(points)}  ·  ${tr('Rätt beslut','Correct decisions')}: ${decisions?Math.round(correct/decisions*100)+'%':'–'}`;
