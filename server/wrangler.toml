@@ -1,0 +1,13 @@
+name = "21mentor-play"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+routes = [{ pattern = "play.21mentor.com", custom_domain = true }]
+
+[[durable_objects.bindings]]
+name = "TABLE"
+class_name = "Table"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Table"]
