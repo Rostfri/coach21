@@ -4,7 +4,7 @@ Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstra
 
 ## Spela
 
-Öppna `index.html` i valfri webbläsare, eller spela via GitHub Pages: https://rostfri.github.io/coach21/
+Öppna `index.html` i valfri webbläsare, eller spela via GitHub Pages: https://21mentor.com/
 
 ## Installera som app
 
