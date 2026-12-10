@@ -287,7 +287,7 @@ function renderStats(){$('statTitle').textContent=tr('Statistik','Statistics')+(
 /* ---------- Räkningsövning ---------- */
 let drill={cards:[],timer:null,best:+(localStorage.getItem('c21drill')||0)};
 function renderDrill(){$('drillTitle').textContent=proTag(tr('Räkningsövning','Counting drill'));$('drillBody').hidden=!hasPro();$('drillLock').textContent=hasPro()?'':tr('Räkningsövningen ingår i Pro.','The counting drill is part of Pro.');
- if(!$('drSpeed').options.length){opts('drSpeed',[1000,800,600,400].map(v=>[v,'⏱ '+fmtN(v/1000)+' s']),800);opts('drN',[10,20,30,52].map(v=>[v,'🂠 '+v]),20)}
+ if(!$('drSpeed').options.length){opts('drSpeed',[2000,1000,800,600,400].map(v=>[v,'⏱ '+fmtN(v/1000)+' s']),800);opts('drN',[10,20,30,52].map(v=>[v,'🂠 '+v]),20)}
  else{for(const o of $('drSpeed').options)o.textContent='⏱ '+fmtN(o.value/1000)+' s'}}
 function drillGo(){clearInterval(drill.timer);let n=+$('drN').value,ms=+$('drSpeed').value,suits=['♠','♥','♦','♣'];drill.cards=Array.from({length:n},()=>({r:1+Math.floor(Math.random()*13),s:suits[Math.floor(Math.random()*4)]}));
  $('drAsk').hidden=true;$('drRes').textContent='';let i=0;$('drCard').innerHTML=card(drill.cards[0]);
