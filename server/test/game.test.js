@@ -176,3 +176,17 @@ test('gäst utan Pro: tid räknas per giv och spärrad gäst hindrar inte bordet
   assert.equal(g.s.seats[1].inRound, false);
   assert.equal(g.view(a).guestLeft, null);
 });
+
+test('värdens månadspott: när den är slut spärras alla gäster vid bordet', async () => {
+  const { HOST_MS } = await import('../src/game.js');
+  const g = new Game(newTable('ABCD', {}), Math.random, () => 1000);
+  const [a, b, c] = seat(g, 3);
+  g.s.host = a; g.s.seats[1].guest = true; g.s.seats[2].guest = true;
+  g.setHostUsed(HOST_MS - 60000);
+  assert.equal(g.view(b).guestLeft, 60000, 'gästens tid begränsas av potten');
+  assert.equal(g.view(a).hostLeft, 60000); assert.equal(g.view(b).hostLeft, null);
+  g.setHostUsed(HOST_MS);
+  assert.equal(g.s.seats[1].blocked && g.s.seats[2].blocked, true);
+  assert.equal(g.view(c).why, 'host');
+  g.ready(a); assert.equal(g.s.phase, 'playing');
+});

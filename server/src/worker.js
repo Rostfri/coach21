@@ -38,8 +38,11 @@ export class Table extends DurableObject {
     if (q.get('create') === '1') {
       if (live) return fail('exists');
       this.state = newTable(code, { decks: q.get('decks'), h17: q.get('h17') === '1', surr: q.get('surr') === '1' });
+      this.state.host = id;
+      this.state.hostUsed = await this.usage('host:' + id).get('month');
     } else if (!this.state) return fail('notfound');
     if (this.env.GUEST_MIN) this.state.limit = +this.env.GUEST_MIN * 60000;
+    if (this.env.HOST_MIN) this.state.hostCap = +this.env.HOST_MIN * 60000;
     const g = this.game(), seat = g.join(id);
     if (seat < 0) return fail('full');
     const p = this.state.seats[seat];
@@ -57,7 +60,10 @@ export class Table extends DurableObject {
     const round = this.state.round;
     if (m.t === 'ready') {
       const p = this.state.seats[g.seatOf(id)];
-      if (p && p.guest) g.setUsed(p, await this.usage(id).get());
+      if (p && p.guest) {
+        if (this.state.host) this.state.hostUsed = await this.usage('host:' + this.state.host).get('month');
+        g.setUsed(p, await this.usage(id).get());
+      }
       if (p && p.blocked) { ws.send('{"t":"error","e":"limit"}'); await this.commit(); return; }
       g.ready(id);
     }
@@ -65,7 +71,11 @@ export class Table extends DurableObject {
     else if (m.t === 'leave') { g.drop(id, true); ws.close(1000, 'left'); }
     else if (m.t === 'ping') { ws.send('{"t":"pong"}'); return; }
     if (this.state && this.state.round !== round)
-      for (const [p, d] of g.tickGuests()) g.setUsed(p, await this.usage(p.id).add(d));
+    {
+      let sum = 0;
+      for (const [p, d] of g.tickGuests()) { sum += d; g.setUsed(p, await this.usage(p.id).add(d)); }
+      if (sum && this.state.host) g.setHostUsed(await this.usage('host:' + this.state.host).add(sum, 'month'));
+    }
     await this.commit();
   }
 
@@ -104,15 +114,16 @@ export class Table extends DurableObject {
   }
 }
 
-// Gratistid per gäst och dygn (UTC). Raderas två dygn efter senaste användning.
+// Gratistid: per gäst och dygn, och per Pro-värd och månad. Raderas 2 resp. 40 dygn efter senaste användning.
 export class Usage extends DurableObject {
-  today() { return new Date().toISOString().slice(0, 10); }
-  async get() { const u = await this.ctx.storage.get('u'); return u && u.day === this.today() ? u.ms : 0; }
-  async add(ms) {
-    const day = this.today(), u = (await this.ctx.storage.get('u')) || {};
-    const next = { day, ms: (u.day === day ? u.ms : 0) + Math.max(0, Math.min(ms, 5 * 60 * 1000)) };
+  // period 'day' (gäst) eller 'month' (värdens pott), räknat i UTC.
+  key(period) { return new Date().toISOString().slice(0, period === 'month' ? 7 : 10); }
+  async get(period = 'day') { const u = await this.ctx.storage.get('u'); return u && u.day === this.key(period) ? u.ms : 0; }
+  async add(ms, period = 'day') {
+    const day = this.key(period), u = (await this.ctx.storage.get('u')) || {};
+    const next = { day, ms: (u.day === day ? u.ms : 0) + Math.max(0, Math.min(ms, 4 * 5 * 60 * 1000)) };
     await this.ctx.storage.put('u', next);
-    await this.ctx.storage.setAlarm(Date.now() + 2 * 86400000);
+    await this.ctx.storage.setAlarm(Date.now() + (period === 'month' ? 40 : 2) * 86400000);
     return next.ms;
   }
   async alarm() { await this.ctx.storage.deleteAll(); }
