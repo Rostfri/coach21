@@ -20,7 +20,7 @@ Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstra
 - **Historik:** se dina tidigare beslut och filtrera fram dina misstag.
 - **Inställningar:** 4, 6 eller 8 lekar, om dealern stannar eller drar på mjuk 17, surrender och blandningssätt. Coachen anpassar strategin efter reglerna.
 - Statistiken visar antal omgångar, träningspoäng och hur stor andel av dina beslut som var rätt.
-- Språk: svenska, engelska, norska, danska, finska, tyska, spanska, portugisiska, franska och italienska. Spelet väljer webbläsarens språk automatiskt första gången. Översättningarna finns i objektet `T` i `index.html`.
+- Språk: svenska, engelska, norska, danska, finska, tyska, spanska, portugisiska, franska, italienska, nederländska, polska, turkiska och japanska. Spelet väljer webbläsarens språk automatiskt första gången. Översättningarna finns i objektet `T` i `index.html`.
 
 ## Regler
 
