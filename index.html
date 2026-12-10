@@ -33,6 +33,7 @@ button:disabled{opacity:.35;cursor:default}
 #refill{padding:8px 12px}
 #betSpot{display:flex;justify-content:center;align-items:flex-end;gap:18px;min-height:62px;margin-top:10px;padding-bottom:18px}.stack{position:relative;width:84px;height:60px}.stack i,.fly{position:absolute;left:0;width:34px;height:34px;border-radius:50%;border:3px dashed rgba(255,255,255,.75);box-shadow:0 2px 4px #0007}.stack small{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font-size:12px;color:#e6c88b;white-space:nowrap}.fly{position:fixed;z-index:50;pointer-events:none}
 .panel{padding:20px;border-radius:16px;margin-bottom:20px}
+.pro{background:#2a2414;border:1px solid #c9a24a}.pro p{margin:8px 0 12px}
 .coach{background:#20332f;border:1px solid #46665b}
 .odds{background:#1b2b33;border:1px solid #3d5866}
 .count{background:#2a2620;border:1px solid #6b5a3a}
@@ -81,6 +82,7 @@ details summary{cursor:pointer;font-weight:bold}
 <p id="result" aria-live="polite"></p>
 <div class="actions"><button id="hit"></button><button id="stand"></button><button id="double"></button><button id="split"></button><button id="surrender"></button><button id="next"></button></div><div class="bank"><span id="bankInfo"></span><span id="chips"></span><button id="betClear"></button><button id="refill"></button></div>
 </section>
+<section class="panel pro" id="proBox" hidden><strong>21Mentor Pro</strong><p id="proText"></p><button id="proBuy"></button> <button id="proClose">✕</button></section>
 <section class="panel coach"><strong id="coachTitle"></strong><p id="coach" aria-live="polite"></p><label><input type="checkbox" id="hide"> <span id="hideLabel"></span></label></section>
 <section class="panel odds"><strong id="oddsTitle"></strong> <label class="toggle"><input type="checkbox" id="showOdds" checked> <span id="showOddsLabel"></span></label><div id="odds"></div></section>
 <section class="panel count"><strong id="countTitle"></strong> <label class="toggle"><input type="checkbox" id="showCount"> <span id="showCountLabel"></span></label><div id="count"></div></section>
@@ -110,13 +112,21 @@ const RANKS=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 function save(){localStorage.setItem('c21rules',JSON.stringify(R))}
 
 /* ---------- Kortlek och kortsko ---------- */
-function shuffle(){deck=[];dealt=[];for(let d=0;d<R.decks;d++)for(let s of ['♠','♥','♦','♣'])for(let r=1;r<=13;r++)deck.push({r,s});for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+function shuffle(){trialShoe=false;if(!hasPro()&&useShoe()){let d=new Date().toISOString().slice(0,10);if(localStorage.getItem('c21trial')!==d){localStorage.setItem('c21trial',d);trialShoe=true}}deck=[];dealt=[];for(let d=0;d<R.decks;d++)for(let s of ['♠','♥','♦','♣'])for(let r=1;r<=13;r++)deck.push({r,s});for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
 function draw(){if(!deck.length)shuffle();let c=deck.pop();dealt.push(c);return c}
 function take(pred){for(let i=deck.length-1;i>=0;i--)if(pred(deck[i])){let c=deck.splice(i,1)[0];dealt.push(c);return c}return draw()}
 function val(c){return Math.min(c.r,10)}
 function hilo(c){let v=val(c);return v>=2&&v<=6?1:v===10||v===1?-1:0}
 function total(a){let n=a.reduce((s,c)=>s+val(c),0),soft=a.some(c=>c.r===1)&&n+10<=21;return {n:n+(soft?10:0),soft}}
 function natural(h){return !h.fromSplit&&h.cards.length===2&&total(h.cards).n===21}
+/* ---------- Pro (PRO_LOCK=false: allt öppet tills köpet finns i apparna) ---------- */
+const PRO_LOCK=false;let pro=localStorage.getItem('c21pro')==='1',trialShoe=false;
+function hasPro(){return !PRO_LOCK||pro}
+function proTag(t){return hasPro()?t:t+' 🔒'}
+function canCount(){return hasPro()||trialShoe}
+function showPro(){$('proBox').hidden=false;$('proText').textContent=tr('Pro låser upp korträkning med avvikelser, fokusträning, statistik över dina misstag, räkningsövning och alla bord och kortbaksidor. Ett köp, inga prenumerationer.','Pro unlocks card counting with deviations, focus training, mistake statistics, counting drills and all tables and card backs. One purchase, no subscription.');$('proBuy').textContent=tr('Lås upp Pro','Unlock Pro');$('proBox').scrollIntoView({behavior:'smooth',block:'center'})}
+function buyPro(){if(window.c21Purchase)return window.c21Purchase();$('proText').textContent=tr('Pro köps i appen 21Mentor för iPhone och Android.','Pro is purchased in the 21Mentor app for iPhone and Android.')}
+function unlockPro(){pro=true;localStorage.setItem('c21pro','1');$('proBox').hidden=true;render()}
 function useShoe(){return R.shoe&&R.focus==='all'}
 function cutReached(){return deck.length<R.decks*52*0.25}
 function runningCount(){let rc=dealt.reduce((s,c)=>s+hilo(c),0);if(!done&&dealer[1])rc-=hilo(dealer[1]);return rc}
@@ -220,6 +230,7 @@ function renderOdds(){
 /* ---------- Korträkning (Hi-Lo) ---------- */
 function renderCount(){
  $('countTitle').textContent=tr('Korträkning (Hi-Lo)','Card counting (Hi-Lo)');$('showCountLabel').textContent=tr('Visa räkning','Show count');
+ if(!canCount()){$('count').innerHTML=`<small style="display:block;margin-top:8px">${tr('Korträkning ingår i Pro. Du kan prova en sko gratis varje dag.','Card counting is part of Pro. You can try one shoe for free every day.')}</small>`;return}
  let help=`<small style="display:block;margin-top:8px">${tr('2–6 = +1, 7–9 = 0, 10/klädda/ess = −1. True count = running count delat med antal lekar kvar. Ju högre true count, desto bättre för dig.','2–6 = +1, 7–9 = 0, 10/faces/aces = −1. True count = running count divided by decks remaining. The higher the true count, the better for you.')}</small>`;
  if(!useShoe()){$('count').innerHTML=`<small style="display:block;margin-top:8px">${tr('Korträkning kräver en kortsko. Välj "Kortsko med snittkort" och "Alla händer" under Inställningar.','Card counting needs a shoe. Choose "Shoe with cut card" and "All hands" under Settings.')}</small>`;return}
  if(!$('showCount').checked){$('count').innerHTML=`<small style="display:block;margin-top:8px">${tr('Räkna själv i huvudet och kryssa i "Visa räkning" för att kontrollera dig.','Count in your head and tick "Show count" to check yourself.')}</small>`+help;return}
@@ -240,19 +251,19 @@ function opts(sel,list,value){$(sel).innerHTML=list.map(([v,t])=>`<option value=
 function renderSettings(){
  $('setTitle').textContent=tr('Inställningar och träningsläge','Settings and training mode');
  $('lFocus').textContent=tr('Träna på','Practice');$('lDecks').textContent=tr('Antal kortlekar','Number of decks');$('lH17').textContent=tr('Dealern på mjuk 17','Dealer on soft 17');$('lSurr').textContent=tr('Ge upp (surrender)','Surrender');$('lShoe').textContent=tr('Blandning','Shuffling');
- opts('focus',[['all',tr('Alla händer','All hands')],['hard',tr('Hårda händer','Hard hands')],['soft',tr('Mjuka händer (med ess)','Soft hands (with ace)')],['pairs',tr('Par','Pairs')]],R.focus);
+ opts('focus',[['all',tr('Alla händer','All hands')],['hard',proTag(tr('Hårda händer','Hard hands'))],['soft',proTag(tr('Mjuka händer (med ess)','Soft hands (with ace)'))],['pairs',proTag(tr('Par','Pairs'))]],R.focus);$('onlyMistakes').disabled=!hasPro();
  $('decks').value=String(R.decks);
  opts('h17',[['0',tr('Stannar','Stands')],['1',tr('Drar kort','Hits')]],R.h17?1:0);
  opts('surr',[['0',tr('Inte tillåtet','Not allowed')],['1',tr('Tillåtet','Allowed')]],R.surr?1:0);
  $('lTable').textContent=tr('Bord','Table');$('lBack').textContent=tr('Kortbaksida','Card back');
- opts('table',Object.entries(TABLES).map(([k,v])=>[k,v[2]]),LOOK.table);opts('back',Object.entries(BACKS).map(([k,v])=>[k,v[2]]),LOOK.back);$('lMoney').textContent=tr('Lekpengar','Play money');opts('money',[['1',tr('På','On')],['0',tr('Av','Off')]],useMoney?1:0);
+ opts('table',Object.entries(TABLES).map(([k,v])=>[k,k==='green'?v[2]:proTag(v[2])]),LOOK.table);opts('back',Object.entries(BACKS).map(([k,v])=>[k,k==='blue'?v[2]:proTag(v[2])]),LOOK.back);$('lMoney').textContent=tr('Lekpengar','Play money');opts('money',[['1',tr('På','On')],['0',tr('Av','Off')]],useMoney?1:0);
  opts('shoe',[['1',tr('Kortsko med snittkort (75 %)','Shoe with cut card (75%)')],['0',tr('Blanda varje hand','Shuffle every hand')]],R.shoe?1:0)}
 const TABLES={green:['#205e48','#10372d','🟢'],blue:['#1f4e79','#0e2740','🔵'],red:['#7a2330','#3d1118','🔴'],black:['#30363a','#141819','⚫'],purple:['#4f2f73','#26163a','🟣']};
 const BACKS={blue:['#24476b','#41648a','🔵'],red:['#7a1f2b','#a33a47','🔴'],black:['#1b1f22','#3a4146','⚫'],gold:['#8a6a22','#c9a24a','🟡'],green:['#1d5a3f','#3a7d5e','🟢']};
 let LOOK=Object.assign({table:'green',back:'blue'},JSON.parse(localStorage.getItem('c21look')||'{}'));
 function applyLook(){let t=TABLES[LOOK.table]||TABLES.green,b=BACKS[LOOK.back]||BACKS.blue,r=document.documentElement.style;r.setProperty('--f1',t[0]);r.setProperty('--f2',t[1]);r.setProperty('--b1',b[0]);r.setProperty('--b2',b[1])}
-function changeLook(){LOOK.table=$('table').value;LOOK.back=$('back').value;localStorage.setItem('c21look',JSON.stringify(LOOK));applyLook()}
-function changeRules(){R.focus=$('focus').value;R.decks=+$('decks').value;R.h17=$('h17').value==='1';R.surr=$('surr').value==='1';R.shoe=$('shoe').value==='1';save();deck=[];start()}
+function changeLook(){if(!hasPro()&&($('table').value!=='green'||$('back').value!=='blue')){$('table').value=LOOK.table;$('back').value=LOOK.back;showPro();return}LOOK.table=$('table').value;LOOK.back=$('back').value;localStorage.setItem('c21look',JSON.stringify(LOOK));applyLook()}
+function changeRules(){if(!hasPro()&&$('focus').value!=='all'){$('focus').value='all';showPro()}R.focus=$('focus').value;R.decks=+$('decks').value;R.h17=$('h17').value==='1';R.surr=$('surr').value==='1';R.shoe=$('shoe').value==='1';save();deck=[];start()}
 
 /* ---------- Rendering ---------- */
 function card(c){return `<div class="card ${['♥','♦'].includes(c.s)?'red':''}">${RANKS[c.r]}${c.s}</div>`}
@@ -278,6 +289,8 @@ function render(){
 
 for(let a of ACTS)$(a).onclick=()=>act(a);
 $('next').onclick=start;
+$('proBuy').onclick=buyPro;$('proClose').onclick=()=>{$('proBox').hidden=true};
+if(!hasPro()){if(R.focus!=='all')R.focus='all';LOOK={table:'green',back:'blue'}}
 $('chips').onclick=e=>{let c=+(e.target.dataset||{}).c;if(!c||!done)return;if(freshBet){freshBet=false;bet=0;betChips=[]}let nb=Math.min(bet+c,bank);if(nb>bet){if(nb===bet+c)betChips.push(c);bet=nb;saveBank();fly(e.target,$('betSpot'),c);render()}};
 $('betClear').onclick=()=>{if(!done)return;bet=0;saveBank();render()};
 $('refill').onclick=()=>{bank=1000;saveBank();render();fly($('dealer'),$('bankInfo'),1000)};
