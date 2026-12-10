@@ -240,7 +240,7 @@ function render(){
  $('printRule').textContent=tr('Dealern på mjuk 17','Dealer on soft 17')+': '+(R.h17?tr('Drar kort','Hits'):tr('Stannar','Stands'));
  $('playerLabel').textContent=tr('Dina kort','Your cards');
  $('shoeInfo').textContent=useShoe()?(reshuffled?tr('Ny sko blandad','New shoe shuffled'):`${tr('Kort kvar','Cards left')}: ${deck.length}`):'';
- $('stats').textContent=`${tr('Omgångar','Rounds')}: ${rounds}  ·  ${tr('Träningspoäng','Practice points')}: ${LTR(points)}  ·  ${tr('Rätt beslut','Correct decisions')}: ${decisions?Math.round(correct/decisions*100)+'%':'–'}`;
+ $('stats').textContent=`${tr('Omgångar','Rounds')}: ${rounds}  ·  ${tr('Träningspoäng','Practice points')}: ${LTR(String(points).replace('.',['en','ja','ko','zh','zht','hi','th','ar','he','ms','tl','fa','ur','bn','sw','ne','af'].includes(lang)?'.':','))}  ·  ${tr('Rätt beslut','Correct decisions')}: ${decisions?Math.round(correct/decisions*100)+'%':'–'}`;
  for(let a of ACTS){$(a).textContent=n[a];$(a).disabled=done||!legal(hands[idx])[a];$(a).style.display=a==='surrender'&&!R.surr?'none':''}
  $('next').textContent=tr('Ny hand','New hand');$('next').disabled=!done;
  $('result').textContent=done?outcome.map((v,i)=>`${tr('Hand','Hand')} ${i+1}: ${hands[i].surr?tr('Gav upp','Surrendered'):v>0?tr('Vinst','Win'):v<0?tr('Förlust','Loss'):tr('Oavgjort','Push')} (${LTR((v>0?'+':'')+v)})`).join(' · '):'';
