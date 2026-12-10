@@ -179,7 +179,7 @@ function dealerDist(c){
  for(let v=1;v<=10;v++)if(ok(v))tot+=c[v];
  for(let v=1;v<=10;v++){if(!ok(v))continue;let s=f(u+v,u===1||v===1);for(let i=0;i<6;i++)r[i]+=c[v]/tot*s[i]}
  return r}
-const LTR=x=>'\u2066'+x+'\u2069';function setDir(){document.documentElement.lang=lang==='zht'?'zh-Hant':lang;document.documentElement.dir=['ar','he','fa','ur'].includes(lang)?'rtl':'ltr'}
+const LTR=x=>'\u2066'+x+'\u2069';function orderLangs(){const sel=$('lang'),nm=o=>o.textContent.replace(/^\S+\s/,''),c=new Intl.Collator('en',{sensitivity:'base'});const os=[...sel.options].sort((x,y)=>(x.value===lang?-2:x.value==='en'?-1:0)-(y.value===lang?-2:y.value==='en'?-1:0)||c.compare(nm(x),nm(y)));os.forEach(o=>sel.appendChild(o));sel.value=lang}function setDir(){orderLangs();document.documentElement.lang=lang==='zht'?'zh-Hant':lang;document.documentElement.dir=['ar','he','fa','ur'].includes(lang)?'rtl':'ltr'}
 function pct(x){return LTR((x*100).toFixed(1).replace('.',(['en','ja','ko','zh','zht','hi','th','ar','he','ms','tl','fa','ur','bn','sw','ne','af'].includes(lang)?'.':','))+' %')}
 function bar(label,x,cls){return `<div class="row"><div class="lbl"><span>${label}</span><b>${pct(x)}</b></div><div class="bar"><i class="${cls}" style="width:${(x*100).toFixed(1)}%"></i></div></div>`}
 function bar3(label,w,p,l){return `<div class="row"><div class="lbl"><span>${label}</span><b>${tr('V','W')} ${pct(w)} · ${tr('O','P')} ${pct(p)} · ${tr('F','L')} ${pct(l)}</b></div><div class="bar"><i class="g" style="width:${w*100}%"></i><i class="y" style="width:${p*100}%"></i><i class="r" style="width:${l*100}%"></i></div></div>`}
