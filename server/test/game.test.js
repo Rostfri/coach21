@@ -190,3 +190,17 @@ test('värdens månadspott: när den är slut spärras alla gäster vid bordet',
   assert.equal(g.view(c).why, 'host');
   g.ready(a); assert.equal(g.s.phase, 'playing');
 });
+
+test('värdens veckotid: när den är slut delas inga fler kort ut, utom med Pro Plus', async () => {
+  const { WEEK_MS } = await import('../src/game.js');
+  let t = 1000; const g = new Game(newTable('ABCD', {}), Math.random, () => t);
+  const [a] = seat(g, 1); g.s.host = a;
+  const play = () => { let n = 0; while (g.s.phase === 'playing' && n++ < 50) g.act(a, 'stand'); };
+  g.ready(a); play();
+  assert.equal(g.tickTable(), 0); t += 60000; assert.equal(g.tickTable(), 60000);
+  g.s.hostWeek = WEEK_MS;
+  assert.equal(g.view(a).weekLeft, 0);
+  g.ready(a); assert.notEqual(g.s.phase, 'playing'); assert.equal(g.view(a).paused, 'week');
+  g.s.hostSub = true; g.ready(a);
+  assert.equal(g.s.phase, 'playing'); assert.equal(g.view(a).weekLeft, null);
+});

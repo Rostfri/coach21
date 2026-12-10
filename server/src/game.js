@@ -3,6 +3,7 @@ export const MAX_SEATS = 4;
 export const TURN_MS = 60000;
 export const GUEST_MS = 60 * 60 * 1000; // gratistid per dag för gäster utan Pro
 export const HOST_MS = 10 * 60 * 60 * 1000; // gratistid en Pro-värd kan ge bort per månad
+export const WEEK_MS = 5 * 60 * 60 * 1000; // bordstid per vecka som ingår i Pro (Pro Plus: obegränsat)
 export const TICK_MAX = 5 * 60 * 1000;
 
 export function val(c) { return Math.min(c.r, 10); }
@@ -78,6 +79,8 @@ export class Game {
   maybeDeal() {
     if (this.s.phase === 'playing') return;
     const on = this.s.seats.filter(p => p && p.online && !p.blocked);
+    if (this.weekOut()) { this.s.paused = 'week'; return; }
+    this.s.paused = null;
     if (on.length && on.every(p => p.ready)) this.deal();
   }
 
@@ -183,7 +186,14 @@ export class Game {
     }
     return out;
   }
-  hostLeft() { return Math.max(0, (this.s.hostCap || HOST_MS) - (this.s.hostUsed || 0)); }
+  weekLeft() { return this.s.hostSub ? null : Math.max(0, (this.s.weekCap || WEEK_MS) - (this.s.hostWeek || 0)); }
+  weekOut() { const l = this.weekLeft(); return l !== null && l <= 0; }
+  // Bordets speltid (en gång per bord, inte per spelare) räknas mot värdens veckotid.
+  tickTable() {
+    const now = this.now(), d = this.s.tableTick ? Math.min(now - this.s.tableTick, TICK_MAX) : 0;
+    this.s.tableTick = now; return d;
+  }
+  hostLeft() { if (this.s.hostSub) return Infinity; return Math.max(0, (this.s.hostCap || HOST_MS) - (this.s.hostUsed || 0)); }
   setUsed(p, used) {
     p.used = used;
     const day = p.guest && used >= (this.s.limit || GUEST_MS), host = p.guest && this.hostLeft() <= 0;
@@ -203,7 +213,8 @@ export class Game {
     return {
       t: 'state', code: s.code, rules: s.rules, phase: s.phase, round: s.round, reshuffled: s.reshuffled,
       you: this.seatOf(id), turn: s.turn, guestLeft: (p => p && p.guest ? Math.max(0, Math.min((s.limit || GUEST_MS) - p.used, this.hostLeft())) : null)(s.seats[this.seatOf(id)]),
-      why: (p => p && p.why || null)(s.seats[this.seatOf(id)]), hostLeft: s.host && s.host === id ? this.hostLeft() : null, left: s.shoe.length + (hidden ? 1 : 0), pool, rc,
+      why: (p => p && p.why || null)(s.seats[this.seatOf(id)]), hostLeft: s.host && s.host === id ? this.hostLeft() : null,
+      weekLeft: s.host && s.host === id ? this.weekLeft() : null, paused: s.paused || null, left: s.shoe.length + (hidden ? 1 : 0), pool, rc,
       dealer: hidden ? [s.dealer[0], null] : s.dealer,
       seats: s.seats.map(p => p && { online: p.online, ready: p.ready, inRound: p.inRound, res: p.res, blocked: !!p.blocked,
         hands: p.hands.map(h => ({ cards: h.cards, stake: h.stake, surr: !!h.surr, done: !!h.done, fromSplit: !!h.fromSplit, lock: !!h.lock })) }),
