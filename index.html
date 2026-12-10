@@ -166,7 +166,7 @@ function finish(){
 const CHIPS=[5,10,25,100];let bank=+(localStorage.getItem('c21bank')||1000),best=+(localStorage.getItem('c21best')||1000),bet=+(localStorage.getItem('c21bet')||10),curBet=bet;
 function saveBank(){localStorage.setItem('c21bank',bank);localStorage.setItem('c21best',best);localStorage.setItem('c21bet',bet)}
 function fmtN(x){return LTR(new Intl.NumberFormat(({zht:'zh-TW',tl:'fil',no:'nb'}[lang]||lang)+'-u-nu-latn',{maximumFractionDigits:1}).format(x))}
-function renderBank(){$('bankInfo').innerHTML=`${tr('Marker','Chips')}: <b>${fmtN(bank)}</b> · ${tr('Insats','Bet')}: <b>${fmtN(done?bet:curBet)}</b> · ${tr('Rekord','Best')}: ${fmtN(best)}`;$('chips').innerHTML=CHIPS.map(c=>`<button class="chip c${c}${c===bet?' sel':''}" data-c="${c}" ${done?'':'disabled'} aria-label="${c}">${c}</button>`).join('');$('refill').textContent=tr('Fyll på','Refill')+' '+fmtN(1000);$('refill').style.display=done&&bank<CHIPS[0]?'':'none'}
+function renderBank(){$('bankInfo').innerHTML=`${tr('Marker','Chips')}: <b>${fmtN(bank)}</b> · ${tr('Insats','Bet')}: <b>${fmtN(done?bet:curBet)}</b> · ${tr('Rekord','Best')}: ${fmtN(best)}`;$('chips').innerHTML=CHIPS.map(c=>`<button class="chip c${c}${c===bet?' sel':''}" data-c="${c}" aria-label="${c}">${c}</button>`).join('');$('refill').textContent=tr('Fyll på','Refill')+' '+fmtN(1000);$('refill').style.display=done&&bank<CHIPS[0]?'':'none'}
 function act(a){
  if(done)return;let h=hands[idx];if(!legal(h)[a])return;
  let best=advice();decisions++;if(a===best)correct++;feedback=a===best?'ok':best;
@@ -263,7 +263,7 @@ function render(){
 
 for(let a of ACTS)$(a).onclick=()=>act(a);
 $('next').onclick=start;
-$('chips').onclick=e=>{let c=+(e.target.dataset||{}).c;if(c&&done){bet=c;saveBank();render()}};
+$('chips').onclick=e=>{let c=+(e.target.dataset||{}).c;if(c){bet=c;saveBank();render()}};
 $('refill').onclick=()=>{bank=1000;saveBank();render()};
 $('lang').value=lang;setDir();
 $('lang').onchange=e=>{lang=e.target.value;localStorage.setItem('c21lang',lang);setDir();render()};
