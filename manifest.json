@@ -1,6 +1,6 @@
 {
-  "name": "Coach21 – Blackjack Academy",
-  "short_name": "Coach21",
+  "name": "21Mentor – Blackjack Trainer",
+  "short_name": "21Mentor",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

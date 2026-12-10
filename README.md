@@ -1,4 +1,4 @@
-# Coach21 – Blackjack Academy
+# 21Mentor – Blackjack Trainer
 
 Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstrategi** (basic strategy).
 
