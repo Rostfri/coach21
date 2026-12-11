@@ -2,7 +2,7 @@
 export const MAX_SEATS = 4;
 export const TURN_MS = 60000;
 export const GUEST_MS = 60 * 60 * 1000; // gratistid per dag för gäster utan Pro
-export const HOST_MS = 10 * 60 * 60 * 1000; // gratistid en Pro-värd kan ge bort per månad
+export const HOST_MS = 20 * 60 * 60 * 1000; // gratistid en Pro-värd kan ge bort per månad
 export const WEEK_MS = 10 * 60 * 60 * 1000; // bordstid per vecka som ingår i Pro (Pro Plus: obegränsat)
 export const TICK_MAX = 5 * 60 * 1000;
 
