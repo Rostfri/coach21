@@ -33,6 +33,11 @@ button:disabled{opacity:.35;cursor:default}
 #refill{padding:8px 12px}
 #betSpot{display:flex;justify-content:center;align-items:flex-end;gap:18px;min-height:62px;margin-top:10px;padding-bottom:18px}.stack{position:relative;width:84px;height:60px}.stack i,.fly{position:absolute;left:0;width:34px;height:34px;border-radius:50%;border:3px dashed rgba(255,255,255,.75);box-shadow:0 2px 4px #0007}.stack small{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font-size:12px;color:#e6c88b;white-space:nowrap}.fly{position:fixed;z-index:50;pointer-events:none}
 .panel{padding:20px;border-radius:16px;margin-bottom:20px}
+.modeSw{display:flex;gap:0;margin:8px auto 0;max-width:360px;border:1px solid #77988a;border-radius:999px;overflow:hidden}.modeSw button{flex:1;border:0;border-radius:0;padding:6px 10px;background:transparent;color:#c9dcd3;font:inherit;font-size:15px;cursor:pointer;margin:0}.modeSw button.on{background:#e6c88b;color:#16262b;font-weight:700}
+.fHud{position:relative;z-index:3;text-align:start;font-size:13px;color:#e6c88b;line-height:1.45;max-width:64%;min-height:20px;margin:-6px 0 1px}.fHud b{font-size:16px}.fHud button{padding:4px 10px;font-size:13px;margin:0}.fHud input{width:58px;padding:4px 6px;font:inherit;border-radius:8px;border:1px solid #77988a;background:#203d37;color:#fff}.fHud .od{color:#cfe3da}
+.fStage{position:absolute;inset:0;z-index:6;background:inherit;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 18px 18px;text-align:center}.fStage[hidden]{display:none}.stX{position:absolute;top:10px;right:14px;padding:4px 10px;margin:0}[dir=rtl] .stX{right:auto;left:14px}#stBody{width:100%}#stBody .cards{justify-content:center}.stHead{color:#e6c88b;font-size:15px;margin-bottom:10px}
+@media (max-width:370px) and (max-height:940px){.cm .felt{padding-bottom:8px}}
+@media (max-height:940px){.cm .felt .print{display:none}.cm #dealer{margin-top:2px}}
 .modeAsk{position:fixed;inset:0;z-index:50;background:rgba(6,12,14,.86);display:grid;place-items:center;padding:20px}.modeAsk[hidden]{display:none}.mBox{max-width:420px;width:100%;background:#16262b;border:1px solid #d8c08a;border-radius:20px;padding:24px;text-align:center}.mBox h2{margin:0 0 18px;font-family:Georgia,serif;color:#f1d58f}.mOpt{display:block;width:100%;text-align:start;margin:0 0 12px;padding:16px 18px;border-radius:14px;border:1px solid #77988a;background:#203d37;color:#fff;font:inherit;cursor:pointer}.mOpt b{display:block;font-size:18px;margin-bottom:4px}.mOpt small{color:#c9dcd3;font-size:14px;line-height:1.35}.mBox p{font-size:13px;color:#9fb8ad;margin:6px 0 0}
 .pro{background:#2a2414;border:1px solid #c9a24a}.pro p{margin:8px 0 12px}
 .drillCtl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.drillCtl select{padding:8px}#drCard{min-height:90px;margin:8px 0}#drRes{min-height:22px;color:#e6c88b}
@@ -45,9 +50,9 @@ p{line-height:1.5}
 #result{min-height:24px;color:#ffe0a0}
 #betClear{width:34px;height:34px;padding:0;border-radius:50%;font-size:14px}
 .felt>p{margin:10px 0}
-@media (max-height:940px){main{padding-top:max(12px,env(safe-area-inset-top))}.stats{margin:8px 0;font-size:14px;gap:10px}.felt{padding:14px 16px;margin:10px 0}.felt>p{margin:6px 0}.card{width:62px;height:87px;font-size:26px}.cards{min-height:87px}#playerLabel{margin-top:10px!important}.print{max-height:72px}#betSpot{min-height:50px;margin-top:4px}#result{margin:14px 0 4px;min-height:20px}.actions{margin-top:6px}.actions button{padding:10px 14px}.bank{margin-top:10px;gap:8px}.chip{width:38px;height:38px}}
+@media (max-height:940px){main{padding-top:max(12px,env(safe-area-inset-top))}.stats{margin:8px 0;font-size:14px;gap:10px}.felt{padding:14px 16px;margin:10px 0}.felt>p{margin:6px 0}.card{width:62px;height:87px;font-size:26px}.cards{min-height:87px}#playerLabel{margin-top:10px!important}.print{max-height:50px}#betSpot{min-height:50px;margin-top:4px}#result{margin:14px 0 4px;min-height:20px}.actions{margin-top:6px}.actions button{padding:10px 14px}.bank{margin-top:10px;gap:8px}.chip{width:38px;height:38px}}
 @media (max-width:370px) and (max-height:940px){.card{width:55px;height:77px;font-size:23px}.cards{min-height:77px}}
-@media (max-height:740px){header .logo small{display:none}.stats{font-size:13px;margin:6px 0}.felt{padding:10px 12px;border-radius:22px}.felt>p{margin:3px 0;font-size:14px}.card{width:58px;height:81px;font-size:24px;border-radius:8px}.cards{min-height:81px;gap:8px}.back span{width:28px;height:28px;font-size:12px}#playerLabel{margin-top:10px!important}.print{max-height:56px}#player small{font-size:12px}#player>div{padding:4px!important}#betSpot{min-height:44px}.stack i{width:30px;height:30px}.stack{height:50px;width:76px}#result{margin:12px 0 2px;font-size:14px}.actions{gap:6px}.actions button{padding:8px 11px;font-size:15px}.bank{margin-top:8px;font-size:13px}.chip{width:34px;height:34px;font-size:12px}#betClear{width:30px;height:30px}#shoeInfo{top:8px;font-size:12px}}
+@media (max-height:740px){header .logo small{display:none}.stats{font-size:13px;margin:6px 0}.felt{padding:10px 12px;border-radius:22px}.felt>p{margin:3px 0;font-size:14px}.card{width:58px;height:81px;font-size:24px;border-radius:8px}.cards{min-height:81px;gap:8px}.back span{width:28px;height:28px;font-size:12px}#playerLabel{margin-top:10px!important}.print{max-height:38px}#player small{font-size:12px}#player>div{padding:4px!important}#betSpot{min-height:44px}.stack i{width:30px;height:30px}.stack{height:50px;width:76px}#result{margin:12px 0 2px;font-size:14px}.actions{gap:6px}.actions button{padding:8px 11px;font-size:15px}.bank{margin-top:8px;font-size:13px}.chip{width:34px;height:34px;font-size:12px}#betClear{width:30px;height:30px}#shoeInfo{top:8px;font-size:12px}}
 #shoeInfo{position:absolute;top:14px;right:20px;font-size:13px;color:#cdbb8e}
 footer{margin-top:20px;color:#b4c7c0;font-size:13px}
 .row{margin:10px 0}
@@ -81,7 +86,9 @@ details summary{cursor:pointer;font-weight:bold}
 <header><div class="logo" aria-label="21Mentor"><span class="badge">21</span><div><h1>Mentor</h1><small id="tagline">BLACKJACK TRAINER</small></div></div>
 <select id="lang"><option value="sv">🇸🇪 Svenska</option><option value="en">🇬🇧 English</option><option value="no">🇳🇴 Norsk</option><option value="da">🇩🇰 Dansk</option><option value="fi">🇫🇮 Suomi</option><option value="de">🇩🇪 Deutsch</option><option value="ca">🇦🇩 Català</option><option value="es">🇪🇸 Español</option><option value="pt">🇧🇷 Português</option><option value="fr">🇫🇷 Français</option><option value="it">🇮🇹 Italiano</option><option value="af">🇿🇦 Afrikaans</option><option value="nl">🇳🇱 Nederlands</option><option value="pl">🇵🇱 Polski</option><option value="az">🇦🇿 Azərbaycanca</option><option value="tr">🇹🇷 Türkçe</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="zh">🇨🇳 简体中文</option><option value="zht">🇭🇰 繁體中文</option><option value="hi">🇮🇳 हिन्दी</option><option value="ne">🇳🇵 नेपाली</option><option value="bn">🇧🇩 বাংলা</option><option value="ur">🇵🇰 اردو</option><option value="uz">🇺🇿 Oʻzbekcha</option><option value="kk">🇰🇿 Қазақша</option><option value="ka">🇬🇪 ქართული</option><option value="ru">🇷🇺 Русский</option><option value="uk">🇺🇦 Українська</option><option value="cs">🇨🇿 Čeština</option><option value="sk">🇸🇰 Slovenčina</option><option value="bs">🇧🇦 Bosanski</option><option value="hr">🇭🇷 Hrvatski</option><option value="sr">🇷🇸 Srpski</option><option value="sl">🇸🇮 Slovenščina</option><option value="lt">🇱🇹 Lietuvių</option><option value="lv">🇱🇻 Latviešu</option><option value="et">🇪🇪 Eesti</option><option value="sq">🇦🇱 Shqip</option><option value="is">🇮🇸 Íslenska</option><option value="mk">🇲🇰 Македонски</option><option value="bg">🇧🇬 Български</option><option value="el">🇬🇷 Ελληνικά</option><option value="ro">🇷🇴 Română</option><option value="hu">🇭🇺 Magyar</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ms">🇲🇾 Bahasa Melayu</option><option value="tl">🇵🇭 Filipino</option><option value="sw">🇰🇪 Kiswahili</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="th">🇹🇭 ไทย</option><option value="ar">🇸🇦 العربية</option><option value="he">🇮🇱 עברית</option><option value="fa">🇮🇷 فارسی</option></select></header>
 <div class="stats" id="stats"></div>
+<div class="modeSw" id="modeSw"><button data-m="play">Mentor</button><button data-m="count" id="msCount"></button></div>
 <section class="felt" id="felt">
+<div id="fHud" class="fHud" hidden></div><div id="fStage" class="fStage" hidden><button id="stX" class="stX" aria-label="close">✕</button><div id="stBody"></div></div>
 <span id="shoeInfo"></span>
 <p id="dealerLabel"></p><div class="cards" id="dealer"></div>
 <svg class="print" viewBox="0 0 400 104" aria-hidden="true"><path d="M8,-2 Q200,58 392,-2" fill="none" stroke="#d8c08a" stroke-opacity=".45" stroke-width="1.3"/><path id="arc1" d="M30,22 Q200,82 370,22" fill="none"/><path id="arc2" d="M30,46 Q200,106 370,46" fill="none"/><path d="M8,60 Q200,124 392,60" fill="none" stroke="#d8c08a" stroke-opacity=".3" stroke-width="1"/><text class="p1"><textPath href="#arc1" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3:2</textPath></text><text class="p2"><textPath href="#arc2" startOffset="50%" text-anchor="middle" id="printRule"></textPath></text></svg>
@@ -255,7 +262,7 @@ function renderOdds(){
 
 /* ---------- Korträkning (Hi-Lo) ---------- */
 function renderCount(){
- $('countTitle').textContent=tr('Korträkning (Hi-Lo)','Card counting (Hi-Lo)');modeTexts();$('showCountLabel').textContent=tr('Visa räkning','Show count');
+ $('countTitle').textContent=tr('Korträkning (Hi-Lo)','Card counting (Hi-Lo)');modeTexts();renderHud();$('showCountLabel').textContent=tr('Visa räkning','Show count');
  if(!canCount()){$('count').innerHTML=`<small style="display:block;margin-top:8px">${tr('Korträkning ingår i Pro. Du kan prova en sko gratis varje dag.','Card counting is part of Pro. You can try one shoe for free every day.')}</small>`;return}
  let help=`<small style="display:block;margin-top:8px">${tr('2–6 = +1, 7–9 = 0, 10/klädda/ess = −1. True count = running count delat med antal lekar kvar. Ju högre true count, desto bättre för dig.','2–6 = +1, 7–9 = 0, 10/faces/aces = −1. True count = running count divided by decks remaining. The higher the true count, the better for you.')}</small>`;
  if(!useShoe()){$('count').innerHTML=`<small style="display:block;margin-top:8px">${tr('Korträkning kräver en kortsko. Välj "Kortsko med snittkort" och "Alla händer" under Inställningar.','Card counting needs a shoe. Choose "Shoe with cut card" and "All hands" under Settings.')}</small>`;return}
@@ -293,7 +300,7 @@ function renderDrill(){$('drillTitle').textContent=proTag(tr('Räkningsövning',
  if(!$('drSpeed').options.length){opts('drSpeed',[2000,1000,800,600,400].map(v=>[v,'⏱ '+fmtN(v/1000)+' s']),800);opts('drN',[10,20,30,52].map(v=>[v,'🂠 '+v]),20)}
  else{for(const o of $('drSpeed').options)o.textContent='⏱ '+fmtN(o.value/1000)+' s'}}
 function drillGo(){clearInterval(drill.timer);let n=+$('drN').value,ms=+$('drSpeed').value,suits=['♠','♥','♦','♣'];drill.cards=Array.from({length:n},()=>({r:1+Math.floor(Math.random()*13),s:suits[Math.floor(Math.random()*4)]}));
- $('drAsk').hidden=true;$('drRes').textContent='';let i=0;$('drCard').innerHTML=card(drill.cards[0]);
+ $('drAsk').hidden=true;$('drRes').textContent='';if(MODE==='count'){stageShow('drill','');$('stBody').append($('drCard'),$('drAsk'),$('drRes'));$('felt').scrollIntoView({behavior:'smooth',block:'center'})}let i=0;$('drCard').innerHTML=card(drill.cards[0]);
  drill.timer=setInterval(()=>{i++;if(i<n){$('drCard').innerHTML=card(drill.cards[i])}else{clearInterval(drill.timer);$('drCard').innerHTML='';$('drAsk').hidden=false;$('drIn').value='';$('drIn').focus()}},ms)}
 function drillCheck(){let rc=drill.cards.reduce((a,c)=>a+hilo(c),0),g=parseInt($('drIn').value,10),ok=g===rc,f=x=>LTR((x>0?'+':'')+x);
  if(ok){let sc=drill.cards.length*1000/ +$('drSpeed').value;if(sc>drill.best){drill.best=sc;localStorage.setItem('c21drill',sc)}}
@@ -397,10 +404,12 @@ function renderSchool(){let pack=hasPack();$('scTitle').textContent='🎓 '+tr('
  else if(sq.showing)body='';
  else if(sq.deck){body=sq.i<sq.deck.length?`<div class="cards" id="scDeck">${card(sq.deck[sq.i])}</div><small>${sq.i}/51 · ${tr('Tryck på kortet eller mellanslag','Tap the card or press space')}</small>`:`<p>${tr('Vilket sorts kort är kvar?','Which kind of card is left?')}</p>`+sq.opts.map(([v,l])=>`<button class="scA" data-v="${v}">${l}</button>`).join(' ')}
  else body=(sq.html||'')+(sq.input?`<div class="scIn"><input id="scIn" type="number" inputmode="numeric" placeholder="Running count"><button id="scOk">OK</button></div>`:(sq.opts||[]).map(([v,l])=>`<button class="scA" data-v="${v}">${l}</button>`).join(' '));
- b.innerHTML=`<div class="scList">${list}</div><h3>${L.t()}</h3><p>${L.x()}</p>${sq?`<p class="scProg">${tr('I rad','In a row')}: <b>${sStreak}/${L.need}</b></p>`:''}<div id="scQ">${body}</div><p class="scFb">${sFb}</p>`;
+ let onT=MODE==='count'&&sq&&!sq.exam,q=`<div id="scQ">${body}</div><p class="scFb">${sFb}</p>`;
+ b.innerHTML=`<div class="scList">${list}</div><h3>${L.t()}</h3><p>${L.x()}</p>${sq?`<p class="scProg">${tr('I rad','In a row')}: <b>${sStreak}/${L.need}</b></p>`:''}`+(onT?'':q);
+ if(onT){stageShow('school',`<div class="stHead">${L.t()} · ${tr('I rad','In a row')}: <b>${sStreak}/${L.need}</b></div>`+q)}else if(stage==='school')stageHide();
  b.querySelectorAll('.scL').forEach(e=>e.onclick=()=>scOpen(+e.dataset.i));
- if($('scStart'))$('scStart').onclick=()=>{sStreak=0;sFb='';scNext();renderSchool()};
- b.querySelectorAll('.scA').forEach(e=>e.onclick=()=>{let v=e.dataset.v;scAnswer(isNaN(+v)?v:+v)});
+ if($('scStart'))$('scStart').onclick=()=>{sStreak=0;sFb='';scNext();renderSchool();if(MODE==='count')$('felt').scrollIntoView({behavior:'smooth',block:'center'})};
+ document.querySelectorAll('.scA').forEach(e=>e.onclick=()=>{let v=e.dataset.v;scAnswer(isNaN(+v)?v:+v)});
  if($('scOk')){let go=()=>{let v=parseInt($('scIn').value,10);if(!isNaN(v))scAnswer(v)};$('scOk').onclick=go;$('scIn').onkeydown=e=>{if(e.key==='Enter')go()}}
  if($('scDeck')){if(!sq.t0)sq.t0=performance.now();$('scDeck').onclick=scFlip}}
 function scFlip(){if(!sq||!sq.deck||sq.i>=sq.deck.length)return;sq.i++;let el=$('scDeck');if(el&&sq.i<sq.deck.length){el.innerHTML=card(sq.deck[sq.i]);el.nextElementSibling.textContent=`${sq.i}/51 · ${tr('Tryck på kortet eller mellanslag','Tap the card or press space')}`}else renderSchool()}
@@ -463,15 +472,33 @@ const MURL=MQ==='count'||MQ==='play'?MQ:null;
 let MODE=MURL||localStorage.getItem('c21mode')||'play';
 if(MURL&&!localStorage.getItem('c21mode'))localStorage.setItem('c21mode',MURL);
 if(MURL==='count'){let l=document.querySelector('link[rel=manifest]');if(l)l.href='manifest-count.json'}
+let stage=null,hudAsk=false,hudMsg='';
+function stageShow(k,html){if(stage==='drill'&&k!=='drill')stageHide();stage=k;$('fStage').hidden=false;if(k!=='drill')$('stBody').innerHTML=html}
+function stageHide(){if(stage==='drill'){clearInterval(drill.timer);$('drillBody').append($('drCard'),$('drAsk'),$('drRes'));$('drCard').innerHTML=''}stage=null;$('fStage').hidden=true;$('stBody').innerHTML=''}
+function plusView(){return !PRO_LOCK||hasPlus()}
+function renderHud(){let h=$('fHud');
+ document.querySelectorAll('#modeSw button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));$('msCount').textContent=tr('Räkna kort','Count cards');
+ if(MODE!=='count'||!canCount()||!useShoe()){h.hidden=true;return}h.hidden=false;
+ let rc=runningCount(),dl=decksLeft(),tc=rc/dl,sg=x=>(x>0?'+':'')+x,dp=['en','ja','ko','zh','zht','hi','th','ar','he','ms','tl','fa','ur','bn','sw','ne','af'].includes(lang)?'.':',',x='';
+ if($('showCount').checked)x=LTR(`RC <b>${sg(rc)}</b>`)+' · '+LTR(`TC <b>${sg(+tc.toFixed(1)).replace('.',dp)}</b>`)+(hasPack()?` · ${fmtN(betUnits(Math.trunc(tc)))} ${tr('enh.','u.')}`:'');
+ else if(hudMsg)x=hudMsg;
+ else if(hudAsk)x=`<input id="hudIn" type="number" inputmode="numeric" placeholder="RC"> <button id="hudOk">OK</button>`;
+ else x=`<button id="hudQ">Running count ?</button>`;
+ if(plusView()&&!done&&!(isMP()&&!myTurn())){let c=pool(),N=c.reduce((a,b)=>a+b,0),hd=hands[idx],bust=0;for(let v=1;v<=10;v++)if(total([...hd.cards,{r:v}]).n>21)bust+=c[v]/N;let d=dealerDist(c),pc=v=>LTR(Math.round(v*100)+' %');x+=`<div class="od">${tr('Du','You')} 💥 ${pc(bust)} · ${tr('Dealern','Dealer')} 💥 ${pc(d[5])}</div>`}
+ h.innerHTML=x;
+ if($('hudQ'))$('hudQ').onclick=()=>{hudAsk=true;renderHud();$('hudIn').focus()};
+ if($('hudOk')){let go=()=>{let v=parseInt($('hudIn').value,10);if(isNaN(v))return;hudAsk=false;hudMsg=v===rc?'✓ '+tr('Rätt!','Correct!'):`✗ ${tr('Rätt running count var','The correct running count was')} <b>${LTR(sg(rc))}</b>`;renderHud();setTimeout(()=>{hudMsg='';renderHud()},2600)};$('hudOk').onclick=go;$('hudIn').onkeydown=e=>{if(e.key==='Enter')go()}}}
+$('stX').onclick=()=>{if(stage==='school'){clearInterval(sTimer);sq=null;sStreak=0;sFb='';stageHide();renderSchool()}else stageHide()};
+document.querySelectorAll('#modeSw button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 function modeTexts(){$('tagline').textContent=MODE==='count'?'CARD COUNTING TRAINER':'BLACKJACK TRAINER';
  $('maT').textContent=tr('Vad vill du lära dig?','What do you want to learn?');
  $('maPlay').querySelector('b').textContent=tr('Spela rätt','Play blackjack right');$('maPlay').querySelector('small').textContent=tr('Coach för grundstrategi och sannolikheter för varje drag','Basic strategy coach and the odds for every move');
  $('maCount').querySelector('b').textContent=tr('Räkna kort','Count cards');$('maCount').querySelector('small').textContent=tr('Räkneskola från grunden, räkningsövning och insatscoach','Counting School from scratch, counting drills and bet coach');
  $('maNote').textContent=tr('Coachen och sannolikheterna finns med i båda. Du kan byta när som helst under Inställningar.','The coach and the odds are included in both. You can switch anytime under Settings.')}
-function applyMode(fresh){const c=$('countSec');
+function applyMode(fresh){const c=$('countSec');document.body.classList.toggle('cm',MODE==='count');
  if(MODE==='count'){$('felt').after(c);if(fresh){$('schoolBox').open=true;if(!useShoe()&&!isMP()){R.shoe=true;R.focus='all';save();deck=[];return true}}}
  else $('mpBox').after(c);return false}
-function setMode(m){MODE=m;localStorage.setItem('c21mode',m);$('modeAsk').hidden=true;let re=applyMode(true);if(re)start();else render();if(m==='count')$('countSec').scrollIntoView({behavior:'smooth',block:'start'})}
+function setMode(m){if(m!=='count'&&stage)$('stX').onclick();MODE=m;localStorage.setItem('c21mode',m);$('modeAsk').hidden=true;let re=applyMode(true);if(re)start();else render();if(m==='count')$('countSec').scrollIntoView({behavior:'smooth',block:'start'})}
 $('maPlay').onclick=()=>setMode('play');$('maCount').onclick=()=>setMode('count');
 $('mode').onchange=e=>setMode(e.target.value);
 applyMode(MURL==='count');
