@@ -1,0 +1,42 @@
+{
+  "name": "21Mentor Count – Card Counting Trainer",
+  "short_name": "21Mentor Count",
+  "start_url": "./?mode=count",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b20",
+  "theme_color": "#101b20",
+  "lang": "sv",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/?mode=count",
+  "description": "Learn card counting from scratch: Hi-Lo counting school, drills, true count and bet coach, plus a basic strategy coach. Virtual points only, no real money.",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "orientation": "portrait"
+}
