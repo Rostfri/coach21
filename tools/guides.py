@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from guides_content import C
 SITE='https://21mentor.com'
 SLUGS=['how-to-count-cards','basic-strategy','illustrious-18']
+HL={'zh':'zh-Hans','zh-tw':'zh-Hant'}
+NAV={'zh-tw':'繁中','zh':'简中'}
 UP=[2,3,4,5,6,7,8,9,10,11]
 def lab(u): return 'A' if u==11 else str(u)
 # Grundstrategi, 6 lekar S17 DAS, ingen surrender
@@ -38,7 +40,7 @@ def idx(n): return ('+%d'%n) if n>0 else ('0' if n==0 else '−%d'%(-n))
 CSS='''*{box-sizing:border-box}body{margin:0;background:#101b20;color:#e8efe9;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 a{color:#9fd8bd}header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #23363a;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:#f1d98a;font:700 20px Georgia,serif}.logo b{display:inline-block;background:#1f6b46;border:2px solid #d9b85c;border-radius:7px;padding:0 6px;color:#fff;font:italic 800 17px system-ui}
-nav.lang{font-size:14px}nav.lang a{margin-left:8px;text-decoration:none}nav.lang a.on{color:#f1d98a;font-weight:700}
+nav.lang{font-size:14px;line-height:1.9}nav.lang a{margin:0 3px;text-decoration:none}nav.lang a.on{color:#f1d98a;font-weight:700}
 main{max-width:760px;margin:0 auto;padding:18px 16px 40px}h1{font:700 32px/1.2 Georgia,serif;color:#f1d98a;margin:10px 0 14px}h2{font:700 22px/1.3 Georgia,serif;color:#f1d98a;margin:28px 0 8px}
 .crumb{font-size:14px;color:#9fb3ac}.cta{background:#163a2c;border:1px solid #2f6b50;border-radius:14px;padding:16px 18px;margin:26px 0}.cta strong{font-size:19px;color:#fff}.cta p{margin:4px 0 12px;color:#cfe0d8}
 .btn{display:inline-block;background:#d9b85c;color:#14241c;font-weight:700;text-decoration:none;padding:10px 18px;border-radius:10px}
@@ -63,31 +65,32 @@ def chart(u):
     return out+'<p class="small">%s</p>'%e(u['rules'])
 def dev(u,lang):
     lc=(lambda x:x) if lang=='de' else (lambda x:x[0].lower()+x[1:])
-    A={'S':u['S'],'H':u['H'],'Dbl':u['D'].split(',')[0],'P':u['P']}
+    A={'S':u['S'],'H':u['H'],'Dbl':u.get('Dbl',u['D'].split(',')[0].split('،')[0]),'P':u['P']}
+    F=u.get('fmt','<b>{a}</b>, %s {b}'%u['otherwise'])
     h='<div class="tw"><table class="dev"><tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr>'%(e(u['hand']),e(u['up']),e(u['at']),e(u['act']))
-    h+='<tr><td>%s</td><td>A</td><td>%s</td><td>%s</td></tr>'%(e(u['ins']),'+3',e(u['ins']))
-    for hd,vs,n,a,b in DEVQ: h+='<tr><td>%s</td><td>%s</td><td>%s</td><td><b>%s</b>, %s %s</td></tr>'%(hd,lab(vs),idx(n),e(A[a]),e(u['otherwise']),e(lc(A[b])))
+    h+='<tr><td>%s</td><td>A</td><td dir="ltr">%s</td><td>%s</td></tr>'%(e(u['ins']),'+3',e(u['ins']))
+    for hd,vs,n,a,b in DEVQ: h+='<tr><td>%s</td><td>%s</td><td dir="ltr">%s</td><td>%s</td></tr>'%(hd,lab(vs),idx(n),F.format(a=e(A[a]),b=e(lc(A[b]))))
     h+='<tr><th colspan="4">Fab 4 (%s)</th></tr>'%e(u['sur'])
-    for hd,vs,n in FAB: h+='<tr><td>%d</td><td>%s</td><td>%s</td><td><b>%s</b>, %s %s</td></tr>'%(hd,lab(vs),idx(n),e(u['sur']),e(u['otherwise']),e(lc(u['H'])))
+    for hd,vs,n in FAB: h+='<tr><td>%d</td><td>%s</td><td dir="ltr">%s</td><td>%s</td></tr>'%(hd,lab(vs),idx(n),F.format(a=e(u['sur']),b=e(lc(u['H']))))
     return h+'</table></div>'
 def cta(u): return '<div class="cta"><strong>%s</strong><p>%s</p><a class="btn" href="/count/">%s</a></div>'%(e(u['cta']),e(u['ctasub']),e(u['open']))
 def alts(slug):
     f=(slug+'.html') if slug else ''
-    s=''.join('<link rel="alternate" hreflang="%s" href="%s/guide/%s/%s">'%(l,SITE,l,f) for l in C)
+    s=''.join('<link rel="alternate" hreflang="%s" href="%s/guide/%s/%s">'%(HL.get(l,l),SITE,l,f) for l in C)
     return s+'<link rel="alternate" hreflang="x-default" href="%s/guide/en/%s">'%(SITE,f)
 def langnav(lang,slug):
     f=(slug+'.html') if slug else ''
-    return '<nav class="lang">'+''.join('<a href="../%s/%s"%s>%s</a>'%(l,f,' class="on"' if l==lang else '',l.upper()) for l in C)+'</nav>'
+    return '<nav class="lang">'+' '.join('<a href="../%s/%s"%s>%s</a>'%(l,f,' class="on"' if l==lang else '',NAV.get(l,l.upper())) for l in C)+'</nav>'
 def page(lang,slug,title,desc,body):
     u=C[lang]['ui']; f=(slug+'.html') if slug else ''
     return '''<!DOCTYPE html>
-<html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="%s"%s><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s/guide/%s/%s">%s
 <meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:type" content="article"><meta property="og:url" content="%s/guide/%s/%s"><meta property="og:image" content="%s/icon-512.png">
 <meta name="theme-color" content="#101b20"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>%s</style></head>
 <body><header><a class="logo" href="/"><b>21</b>Mentor</a>%s</header><main>%s</main>
-<footer>%s <a href="/privacy.html">Privacy</a></footer></body></html>
-'''%(lang,e(title),e(desc),SITE,lang,f,alts(slug),e(title),e(desc),SITE,lang,f,SITE,CSS,langnav(lang,slug),body,e(u['disc']))
+<footer>%s <a href="/privacy/%s.html">Privacy</a></footer></body></html>
+'''%(HL.get(lang,lang),' dir="rtl"' if C[lang].get('dir')=='rtl' else '',e(title),e(desc),SITE,lang,f,alts(slug),e(title),e(desc),SITE,lang,f,SITE,CSS,langnav(lang,slug),body,e(u['disc']),lang)
 def build(root):
     urls=[]
     for lang,c in C.items():
