@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mentor21.app",
+      "sha256_cert_fingerprints": [
+        "1D:8F:06:50:18:76:FD:B3:A4:E3:5E:B8:9B:79:A0:0E:14:46:BC:A7:3F:74:F0:35:19:F7:A6:C8:43:30:8C:F3"
+      ]
+    }
+  }
+]
