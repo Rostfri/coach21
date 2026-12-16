@@ -129,7 +129,7 @@ test('tidsgräns: handen stannar efter 60 s', () => {
 });
 
 test('bordet är fullt vid fyra spelare, och samma id återansluter till samma plats', () => {
-  const g = new Game(newTable('ABCD', {}));
+  const g = new Game(newTable('ABCD', {}), seeded());
   const ids = seat(g, 4);
   assert.equal(g.join('another0000000000000'), -1);
   g.drop(ids[2]);
@@ -138,7 +138,7 @@ test('bordet är fullt vid fyra spelare, och samma id återansluter till samma p
 });
 
 test('löpande räkning och osedda kort stämmer över många omgångar', () => {
-  const g = new Game(newTable('ABCD', { decks: 2 }));
+  const g = new Game(newTable('ABCD', { decks: 2 }), seeded());
   const [a, b] = seat(g, 2);
   for (let r = 0; r < 300; r++) {
     g.ready(a); g.ready(b);
