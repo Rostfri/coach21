@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { Game, newTable, total, natural, hilo, val } from '../src/game.js';
 
 const C = (r, s = '♠') => ({ r, s });
+// Fast slumpfrö, så att testerna ger samma kortföljd varje gång.
+const seeded = (seed = 21) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 // Bygg en sko där korten dras i given ordning (pop tar från slutet).
 function rigged(rules, cards) {
   const st = newTable('ABCD', rules);
-  const g = new Game(st, Math.random, () => 1000);
+  const g = new Game(st, seeded(), () => 1000);
   g.shuffle = function () { this.s.shoe = Array.from({ length: 300 }, () => C(5)); this.s.seen = Array(11).fill(0); };
   g.shuffle();
   st.shoe.push(...cards.slice().reverse());
@@ -117,7 +119,7 @@ test('frånkoppling under egen tur: handen stannar och spelet går vidare', () =
 
 test('tidsgräns: handen stannar efter 60 s', () => {
   const st = newTable('ABCD', {}); let t = 0;
-  const g = new Game(st, Math.random, () => t);
+  const g = new Game(st, seeded(), () => t);
   const [a, b] = seat(g, 2); g.ready(a); g.ready(b);
   if (g.s.phase !== 'playing') return;
   const before = JSON.stringify(g.s.turn);
@@ -158,7 +160,7 @@ test('löpande räkning och osedda kort stämmer över många omgångar', () => 
 
 test('gäst utan Pro: tid räknas per giv och spärrad gäst hindrar inte bordet', async () => {
   const { GUEST_MS } = await import('../src/game.js');
-  let t = 1000; const g = new Game(newTable('ABCD', {}), Math.random, () => t);
+  let t = 1000; const g = new Game(newTable('ABCD', {}), seeded(), () => t);
   const [a, b] = seat(g, 2);
   g.s.seats[1].guest = true;
   const play = () => { let n = 0; while (g.s.phase === 'playing' && n++ < 50) { const tt = g.s.turn; g.act([a, b][tt.seat], 'stand'); } };
@@ -179,7 +181,7 @@ test('gäst utan Pro: tid räknas per giv och spärrad gäst hindrar inte bordet
 
 test('värdens månadspott: när den är slut spärras alla gäster vid bordet', async () => {
   const { HOST_MS } = await import('../src/game.js');
-  const g = new Game(newTable('ABCD', {}), Math.random, () => 1000);
+  const g = new Game(newTable('ABCD', {}), seeded(), () => 1000);
   const [a, b, c] = seat(g, 3);
   g.s.host = a; g.s.seats[1].guest = true; g.s.seats[2].guest = true;
   g.setHostUsed(HOST_MS - 60000);
@@ -193,7 +195,7 @@ test('värdens månadspott: när den är slut spärras alla gäster vid bordet',
 
 test('värdens veckotid: när den är slut delas inga fler kort ut, utom med Pro Plus', async () => {
   const { WEEK_MS } = await import('../src/game.js');
-  let t = 1000; const g = new Game(newTable('ABCD', {}), Math.random, () => t);
+  let t = 1000; const g = new Game(newTable('ABCD', {}), seeded(), () => t);
   const [a] = seat(g, 1); g.s.host = a;
   const play = () => { let n = 0; while (g.s.phase === 'playing' && n++ < 50) g.act(a, 'stand'); };
   g.ready(a); play();
@@ -202,5 +204,7 @@ test('värdens veckotid: när den är slut delas inga fler kort ut, utom med Pro
   assert.equal(g.view(a).weekLeft, 0);
   g.ready(a); assert.notEqual(g.s.phase, 'playing'); assert.equal(g.view(a).paused, 'week');
   g.s.hostSub = true; g.ready(a);
-  assert.equal(g.s.phase, 'playing'); assert.equal(g.view(a).weekLeft, null);
+  // Rundan har delats ut. Vid blackjack direkt är den redan klar ('done'), annars pågår den.
+  assert.ok(['playing', 'done'].includes(g.s.phase), g.s.phase); assert.notEqual(g.view(a).paused, 'week');
+  assert.equal(g.view(a).weekLeft, null);
 });
