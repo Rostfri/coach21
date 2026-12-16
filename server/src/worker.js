@@ -1,6 +1,7 @@
 // 21Mentor spelserver: en Durable Object per bord. Bordet finns bara medan någon spelar och raderas sedan.
 import { DurableObject } from 'cloudflare:workers';
 import { Game, newTable } from './game.js';
+import { handleVerify } from './play.js';
 
 const ORIGINS = /^https:\/\/(21mentor\.com|www\.21mentor\.com|rostfri\.github\.io)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const IDLE_MS = 30 * 60 * 1000;
@@ -8,6 +9,11 @@ const IDLE_MS = 30 * 60 * 1000;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/play/verify') {
+      const origin = req.headers.get('Origin') || '';
+      const cors = { 'Access-Control-Allow-Origin': ORIGINS.test(origin) ? origin : 'https://21mentor.com', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' };
+      return handleVerify(req, env, cors);
+    }
     const m = url.pathname.match(/^\/ws\/([A-Z2-9]{4})$/);
     if (!m) return new Response('21Mentor play server', { status: url.pathname === '/' ? 200 : 404 });
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Expected WebSocket', { status: 426 });
