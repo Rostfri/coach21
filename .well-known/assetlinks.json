@@ -1,11 +1,15 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.mentor21.app",
       "sha256_cert_fingerprints": [
-        "1D:8F:06:50:18:76:FD:B3:A4:E3:5E:B8:9B:79:A0:0E:14:46:BC:A7:3F:74:F0:35:19:F7:A6:C8:43:30:8C:F3"
+        "2C:DE:81:F3:D7:98:8E:AA:FE:BD:D4:9F:86:59:94:DE:12:A1:EA:13:A6:16:6E:84:8C:DC:49:BE:46:DC:5A:1F",
+        "1D:8F:06:50:18:76:FD:B3:A4:E3:5E:B8:9B:79:A0:0E:14:46:BC:A7:3F:74:F0:35:19:F7:A6:C8:43:30:8C:F3",
+        "BC:5B:BE:7C:BD:14:9D:34:03:CF:F3:DF:A0:A3:55:C5:0D:ED:2B:72:C3:0A:37:A7:BA:5A:CF:55:4D:32:56:10"
       ]
     }
   }
