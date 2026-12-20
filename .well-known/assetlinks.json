@@ -21,7 +21,8 @@
       "namespace": "android_app",
       "package_name": "com.mentor21.yatzy",
       "sha256_cert_fingerprints": [
-        "2C:DE:81:F3:D7:98:8E:AA:FE:BD:D4:9F:86:59:94:DE:12:A1:EA:13:A6:16:6E:84:8C:DC:49:BE:46:DC:5A:1F"
+        "2C:DE:81:F3:D7:98:8E:AA:FE:BD:D4:9F:86:59:94:DE:12:A1:EA:13:A6:16:6E:84:8C:DC:49:BE:46:DC:5A:1F",
+        "26:E3:B3:B1:33:8D:7D:2D:7C:83:C4:7E:39:DE:B0:50:56:86:3B:58:6F:D2:2E:61:CA:63:AD:41:A7:77:43:04"
       ]
     }
   }
