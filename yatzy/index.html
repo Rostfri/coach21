@@ -82,6 +82,8 @@ dialog::backdrop{background:rgba(20,5,8,.6)}
 .dlg ul{padding-left:20px;margin:6px 0}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .dlg .row .btn{flex:1}
+#proBuy{flex:1 1 100%}
+#proList li{margin:4px 0}
 .dlg .solid{background:var(--bg);color:#fff}
 .dlg .plain{background:light-dark(#f2eaea,#2c2124);color:var(--ink)}
 .menu-list{display:grid;gap:8px;margin-top:6px}
@@ -327,6 +329,7 @@ $('trialBtn').addEventListener('click',showPro);
 function showPro(){
   $('proText').textContent=pro?t('proThanks'):trialLeft()>0&&PRO_LOCK?t('proTextTrial'):t('proText');
   $('proMsg').textContent='';
+  $('proList').innerHTML=pro?'':(L[lang].proFeatures||L.en.proFeatures).map(x=>`<li>${x}</li>`).join('');
   const b=$('proBuy');
   if(pro){b.hidden=true;$('proRestore').hidden=true}
   else if(window.ymPurchase){b.hidden=false;b.disabled=false;b.textContent=proPrice?t('unlockPrice',{p:proPrice}):t('unlock');$('proRestore').hidden=!IOS_APP}

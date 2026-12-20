@@ -1,6 +1,7 @@
 /* Yatzy Mentor – texter på svenska, engelska, norska, danska och finska. */
 window.YM_I18N = {
 sv: {
+  proFeatures: ["Coachens råd vid varje drag", "Förklaring och kostnad för varje misstag", "Genomgång av hela partiet", "Snittförlust mot perfekt spel i statistiken"],
   langName: 'Svenska',
   cats: ['Ettor','Tvåor','Treor','Fyror','Femmor','Sexor','Ett par','Två par','Tretal','Fyrtal','Liten stege','Stor stege','Kåk','Chans','Yatzy'],
   tag: 'Skandinavisk Yatzy med en coach som visar bästa draget',
@@ -47,6 +48,7 @@ sv: {
 <p>Med perfekt spel blir snittet 248,4 poäng per parti.</p>`
 },
 en: {
+  proFeatures: ["The coach's advice on every move", "Explanation and cost of every mistake", "Review of the whole game", "Average loss vs perfect play in your statistics"],
   langName: 'English',
   cats: ['Ones','Twos','Threes','Fours','Fives','Sixes','One pair','Two pairs','Three of a kind','Four of a kind','Small straight','Large straight','Full house','Chance','Yatzy'],
   tag: 'Scandinavian Yatzy with a coach that shows the best move',
@@ -93,6 +95,7 @@ en: {
 <p>Perfect play averages 248.4 points per game.</p>`
 },
 no: {
+  proFeatures: ["Coachens råd ved hvert trekk", "Forklaring og kostnad for hver feil", "Gjennomgang av hele partiet", "Snittap mot perfekt spill i statistikken"],
   langName: 'Norsk',
   cats: ['Enere','Toere','Treere','Firere','Femmere','Seksere','Ett par','To par','Tre like','Fire like','Liten straight','Stor straight','Hus','Sjanse','Yatzy'],
   tag: 'Skandinavisk Yatzy med en coach som viser beste trekk',
@@ -139,6 +142,7 @@ no: {
 <p>Med perfekt spill blir snittet 248,4 poeng per parti.</p>`
 },
 da: {
+  proFeatures: ["Coachens råd ved hvert træk", "Forklaring og pris for hver fejl", "Gennemgang af hele spillet", "Gennemsnitligt tab mod perfekt spil i statistikken"],
   langName: 'Dansk',
   cats: ['Enere','Toere','Treere','Firere','Femmere','Seksere','Et par','To par','Tre ens','Fire ens','Lille straight','Store straight','Fuldt hus','Chance','Yatzy'],
   tag: 'Skandinavisk Yatzy med en coach, der viser det bedste træk',
@@ -185,6 +189,7 @@ da: {
 <p>Med perfekt spil bliver snittet 248,4 point pr. spil.</p>`
 },
 fi: {
+  proFeatures: ["Valmentajan neuvo joka siirrossa", "Selitys ja hinta jokaiselle virheelle", "Koko pelin läpikäynti", "Keskimääräinen menetys tilastoissa"],
   langName: 'Suomi',
   cats: ['Ykköset','Kakkoset','Kolmoset','Neloset','Vitoset','Kuutoset','Pari','Kaksi paria','Kolme samaa','Neljä samaa','Pieni suora','Iso suora','Täyskäsi','Sattuma','Yatzy'],
   tag: 'Pohjoismainen Yatzy ja valmentaja, joka näyttää parhaan siirron',
