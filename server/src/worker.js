@@ -3,7 +3,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { Game, newTable } from './game.js';
 import { handleVerify } from './play.js';
 
-const ORIGINS = /^https:\/\/(21mentor\.com|www\.21mentor\.com|rostfri\.github\.io)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+// mentor21://app är iPhone-appen (sidan visas från appens egna filer).
+const ORIGINS = /^https:\/\/(21mentor\.com|www\.21mentor\.com|rostfri\.github\.io)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^mentor21:\/\/app$/;
 const IDLE_MS = 30 * 60 * 1000;
 
 export default {
