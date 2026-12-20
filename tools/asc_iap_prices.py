@@ -13,15 +13,18 @@ import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 import jwt  # PyJWT
 
 API = "https://api.appstoreconnect.apple.com"
-IAP_ID = "6849775181"  # 21Mentor Pro (produkt-id "pro")
-BASE = ("SWE", "49")
+# Standard: 21Mentor Pro. För Yatzy Mentor Pro: IAP_ID=6849907131 BASE_PRICE=29 LOW_USD=0.99 MID_USD=1.99 POL_USD=1.99
+IAP_ID = os.environ.get("IAP_ID") or "6849775181"
+BASE = ("SWE", os.environ.get("BASE_PRICE") or "49")
 
 LOW = """IND IDN VNM PHL PAK EGY NGA COL BGD KEN MAR UKR PER AGO TCD COM COG COD DJI ERI GMB GIN
 HTI LBR MOZ RWA SLE SOM UGA ZMB ZWE NPL KHM LAO KGZ TJK TKM NIC HND PNG SLB VUT LBN VEN BEN BFA CAF
 GNB MLI NER TGO SEN CIV CMR ETH GHA TZA MMR LKA UZB BOL""".split()
 MID = """BRA MEX CHL ZAF MYS THA ROU HUN TUR ARG ALB ARM BLR BIH MKD MDA ECU GTM SLV DOM TUN BWA NAM
 CPV FJI RUS SRB GEO AZE KAZ MNG IRQ JOR PRY CRI GAB""".split()
-TIERS = {"1.99": LOW, "2.99": MID, "3.99": ["POL"]}
+TIERS = {}
+for usd, terrs in ((os.environ.get("LOW_USD") or "1.99", LOW), (os.environ.get("MID_USD") or "2.99", MID), (os.environ.get("POL_USD") or "3.99", ["POL"])):
+    TIERS.setdefault(usd, []).extend(terrs)
 
 
 def token():
