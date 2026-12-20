@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths: ["android-yatzy/**", ".github/workflows/android-yatzy.yml"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,3 +40,13 @@ jobs:
           name: yatzymentor-aab
           path: android-yatzy/app/build/outputs/bundle/release/*.aab
           retention-days: 30
+      - name: Spara .aab i grenen builds-yatzy (för uppladdning till Play Console)
+        run: |
+          f=$(ls android-yatzy/app/build/outputs/bundle/release/*.aab | head -1)
+          cp "$f" /tmp/yatzymentor.aab
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout --orphan builds-tmp
+          git rm -rq --cached . && git clean -fdq
+          cp /tmp/yatzymentor.aab yatzymentor.aab
+          git add yatzymentor.aab && git commit -qm "Yatzy Mentor .aab ${GITHUB_SHA::7}"
+          git push -f origin builds-tmp:builds-yatzy
