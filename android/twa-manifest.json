@@ -1,0 +1,51 @@
+{
+  "packageId": "com.mentor21.app",
+  "host": "21mentor.com",
+  "name": "21Mentor – Blackjack Trainer",
+  "launcherName": "21Mentor",
+  "display": "standalone",
+  "themeColor": "#101B20",
+  "themeColorDark": "#000000",
+  "navigationColor": "#101B20",
+  "navigationColorDark": "#101B20",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#101B20",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://21mentor.com/icon-512.png",
+  "maskableIconUrl": "https://21mentor.com/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./upload.keystore",
+    "alias": "upload"
+  },
+  "appVersionName": "1.1.0",
+  "appVersionCode": 2,
+  "shortcuts": [],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://21mentor.com/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://21mentor.com/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.1.0"
+}

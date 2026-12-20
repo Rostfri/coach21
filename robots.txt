@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://21mentor.com/sitemap.xml

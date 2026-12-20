@@ -1,0 +1,52 @@
+name: Android-paket Yatzy Mentor (Google Play)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android-yatzy/**", ".github/workflows/android-yatzy.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Hämta uppladdningsnyckeln
+        env:
+          KS: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+            echo "UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Hemligheten UPLOAD_KEYSTORE_B64 saknas, bygger osignerat (bara för test)."
+          fi
+      - name: Bygg .aab
+        working-directory: android-yatzy
+        env:
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yatzymentor-aab
+          path: android-yatzy/app/build/outputs/bundle/release/*.aab
+          retention-days: 30
+      - name: Spara .aab i grenen builds-yatzy (för uppladdning till Play Console)
+        run: |
+          f=$(ls android-yatzy/app/build/outputs/bundle/release/*.aab | head -1)
+          cp "$f" /tmp/yatzymentor.aab
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout --orphan builds-tmp
+          git rm -rq --cached . && git clean -fdq
+          cp /tmp/yatzymentor.aab yatzymentor.aab
+          git add yatzymentor.aab && git commit -qm "Yatzy Mentor .aab ${GITHUB_SHA::7}"
+          git push -f origin builds-tmp:builds-yatzy

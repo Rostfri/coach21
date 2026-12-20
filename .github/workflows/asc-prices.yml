@@ -1,0 +1,34 @@
+# Sätter priserna för 21Mentor Pro i App Store per land (tools/asc_iap_prices.py).
+# Startas med "Run workflow" under fliken Actions. apply=false visar bara vad som skulle sparas.
+name: App Store-priser för Pro (21Mentor eller Yatzy Mentor)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Spara priserna (true) eller bara visa (false)"
+        required: true
+        default: "false"
+      app:
+        description: "Vilken app: 21mentor eller yatzy"
+        required: true
+        default: "21mentor"
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - name: Priser
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          if [ "${{ inputs.app }}" = "yatzy" ]; then
+            export IAP_ID=6849907131 BASE_PRICE=29 LOW_USD=0.99 MID_USD=1.99 POL_USD=1.99
+          fi
+          python3 tools/asc_iap_prices.py

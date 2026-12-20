@@ -1,0 +1,51 @@
+{
+  "packageId": "com.mentor21.yatzy",
+  "host": "21mentor.com",
+  "name": "Yatzy Mentor",
+  "launcherName": "Yatzy Mentor",
+  "display": "standalone",
+  "themeColor": "#7A141B",
+  "themeColorDark": "#000000",
+  "navigationColor": "#7A141B",
+  "navigationColorDark": "#33070B",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#7A141B",
+  "enableNotifications": false,
+  "startUrl": "/yatzy/",
+  "iconUrl": "https://21mentor.com/yatzy/icon-512.png",
+  "maskableIconUrl": "https://21mentor.com/yatzy/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./upload.keystore",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://21mentor.com/yatzy/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://21mentor.com/yatzy/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

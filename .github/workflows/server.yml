@@ -1,0 +1,37 @@
+name: Spelserver (Spela med kompis)
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT != '' }}
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - name: Ladda upp till Cloudflare
+        if: ${{ env.HAS_TOKEN == 'true' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: server
+      # Nyckeln för kontroll av Google Play-köp (tjänstekontots JSON) sparas som hemlighet i Cloudflare.
+      - name: Spara Play-nyckeln i Cloudflare
+        if: ${{ env.HAS_TOKEN == 'true' && env.HAS_PLAY == 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        run: printf '%s' "$PLAY_SERVICE_ACCOUNT" | npx wrangler secret put PLAY_SERVICE_ACCOUNT

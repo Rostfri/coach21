@@ -1,0 +1,33 @@
+{
+  "identifier" : "C21A0001",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "49.0",
+      "familyShareable" : false,
+      "internalID" : "C21A0002",
+      "localizations" : [
+        {
+          "description" : "Unlock all training modes. One-time purchase, no subscription.",
+          "displayName" : "21Mentor Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "pro",
+      "referenceName" : "21Mentor Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 2,
+    "minor" : 0
+  }
+}
