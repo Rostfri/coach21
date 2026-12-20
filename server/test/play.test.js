@@ -85,3 +85,14 @@ test('felaktiga anrop och saknad nyckel', async () => {
   assert.equal((await handleVerify(new Request('https://x/play/verify'), env, cors, g)).status, 405);
   assert.equal(g.calls.length, 0);
 });
+
+test('Yatzy Mentor: eget paketnamn och egen produkt', async () => {
+  const g = fakeGoogle({ purchaseState: 0, acknowledgementState: 0 });
+  const r = await handleVerify(post({ pkg: 'com.mentor21.yatzy', sku: 'yatzy_pro', token: TOKEN }), env, cors, g);
+  assert.deepEqual(await r.json(), { ok: true });
+  assert.ok(g.calls.some(c => c.url.includes(`/applications/com.mentor21.yatzy/purchases/products/yatzy_pro/tokens/${TOKEN}`)));
+  const wrongSku = await handleVerify(post({ pkg: 'com.mentor21.yatzy', sku: 'pro', token: TOKEN }), env, cors, g);
+  assert.equal(wrongSku.status, 400);
+  const unknown = await handleVerify(post({ pkg: 'com.evil.app', sku: 'pro', token: TOKEN }), env, cors, g);
+  assert.equal(unknown.status, 400);
+});

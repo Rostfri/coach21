@@ -3,7 +3,9 @@
 // Kräver hemligheten PLAY_SERVICE_ACCOUNT: JSON-nyckeln för ett tjänstekonto med åtkomst i Play Console.
 
 export const PACKAGE = 'com.mentor21.app';
-export const SKUS = new Set(['pro']);
+// Appar och deras engångsköp. Appen skickar sitt paketnamn i fältet pkg (saknas det gäller 21Mentor).
+export const PRODUCTS = { 'com.mentor21.app': new Set(['pro']), 'com.mentor21.yatzy': new Set(['yatzy_pro']) };
+export const SKUS = PRODUCTS[PACKAGE];
 const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
@@ -52,11 +54,11 @@ export async function handleVerify(req, env, cors, fetchFn = fetch) {
   if (!env.PLAY_SERVICE_ACCOUNT) return out({ ok: false, e: 'unconfigured' }, 503);
   let b;
   try { b = await req.json(); } catch { return out({ ok: false }, 400); }
-  const sku = String((b && b.sku) || ''), token = String((b && b.token) || '');
-  if (!SKUS.has(sku) || !/^[A-Za-z0-9._\-]{10,1000}$/.test(token)) return out({ ok: false }, 400);
+  const sku = String((b && b.sku) || ''), token = String((b && b.token) || ''), pkg = String((b && b.pkg) || PACKAGE);
+  if (!PRODUCTS[pkg] || !PRODUCTS[pkg].has(sku) || !/^[A-Za-z0-9._\-]{10,1000}$/.test(token)) return out({ ok: false }, 400);
   let at;
   try { at = await accessToken(env, fetchFn); } catch { return out({ ok: false, e: 'auth' }, 503); }
-  const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE}/purchases/products/${sku}/tokens/${token}`;
+  const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pkg}/purchases/products/${sku}/tokens/${token}`;
   const r = await fetchFn(url, { headers: { Authorization: 'Bearer ' + at } });
   if (r.status === 400 || r.status === 404 || r.status === 410) return out({ ok: false });
   if (!r.ok) return out({ ok: false, e: 'google' }, 503);

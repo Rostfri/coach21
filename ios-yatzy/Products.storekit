@@ -1,0 +1,27 @@
+{
+  "identifier": "C21A0001",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "29.0",
+      "familyShareable": false,
+      "internalID": "C21A0002",
+      "localizations": [
+        {
+          "description": "Coach advice all the time, mistake explanations and game review. One-time purchase.",
+          "displayName": "Yatzy Mentor Pro",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "yatzy_pro",
+      "referenceName": "Yatzy Mentor Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {
+    "major": 2,
+    "minor": 0
+  }
+}
