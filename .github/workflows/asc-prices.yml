@@ -1,0 +1,26 @@
+# Sätter priserna för 21Mentor Pro i App Store per land (tools/asc_iap_prices.py).
+# Startas med "Run workflow" under fliken Actions. apply=false visar bara vad som skulle sparas.
+name: App Store-priser för Pro
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Spara priserna (true) eller bara visa (false)"
+        required: true
+        default: "false"
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - name: Priser
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLY: ${{ inputs.apply }}
+        run: python3 tools/asc_iap_prices.py
