@@ -117,7 +117,6 @@ footer a{color:#ffd9dc}
  <div class="actions">
   <button class="btn primary" id="rollBtn" disabled></button>
   <button class="btn ghost" id="tipBtn" hidden></button>
-  <button class="btn ghost" id="newBtn" data-t="newGame"></button>
  </div>
  <label class="toggle" id="hintsRow"><input type="checkbox" id="hints"> <span data-t="hintsToggle"></span></label>
  <div class="coach" id="coach" aria-live="polite"></div>
@@ -135,10 +134,11 @@ footer a{color:#ffd9dc}
 <dialog id="statsDlg"><div class="dlg"><h2 data-t="stats"></h2><div id="statsBody"></div><div class="row"><button class="btn plain" id="resetStats" data-t="resetStats"></button><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="rulesDlg"><div class="dlg"><h2 data-t="rules"></h2><div id="rulesBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="menuDlg"><div class="dlg"><h2 data-t="menu"></h2><div class="menu-list">
- <button id="mStats" data-t="stats"></button><button id="mRules" data-t="rules"></button><button id="mPro">⭐ Pro</button>
+ <button id="newBtn" data-t="newGame"></button><button id="mStats" data-t="stats"></button><button id="mRules" data-t="rules"></button><button id="mPro">⭐ Pro</button>
  <label style="display:grid;gap:4px;margin-top:6px"><span class="muted" data-t="language"></span><select id="langSel"></select></label>
  <a href="../privacy.html" data-t="privacy"></a><a href="mailto:hello21mentor@gmail.com?subject=Yatzy%20Mentor" data-t="support"></a>
 </div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
+<dialog id="confirmNewDlg"><div class="dlg"><h2 data-t="newGame"></h2><p data-t="confirmNew"></p><div class="row"><button class="btn plain" data-close data-t="cancel"></button><button class="btn solid" id="confirmNewBtn" data-t="newGame"></button></div></div></dialog>
 <dialog id="introDlg"><div class="dlg"><h2 data-t="introTitle"></h2><p data-t="introText"></p><p><b data-t="introTrial"></b></p><div class="row"><button class="btn plain" id="introRules" data-t="rules"></button><button class="btn solid" data-close data-t="start"></button></div></div></dialog>
 <dialog id="proDlg"><div class="dlg"><h2 data-t="proTitle"></h2><p id="proText"></p><ul id="proList"></ul><p id="proMsg" class="muted"></p><div class="row" id="proRow"><button class="btn solid" id="proBuy"></button><button class="btn plain" id="proRestore" hidden data-t="restore"></button><button class="btn plain" data-close data-t="close"></button></div></div></dialog>
 
@@ -296,7 +296,9 @@ $('rollBtn').addEventListener('click',doRoll);
 $('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachBox(`<p id="coachText"></p>`);render(false)});
 $('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro()});
 const newGame=()=>{S=fresh();cache=null;close('endDlg');coachBox(`<p id="coachText">${t('newGameMsg')}</p>`);render(false)};
-$('newBtn').addEventListener('click',newGame);$('againBtn').addEventListener('click',newGame);
+const inProgress=()=>S.round<=15&&(S.round>1||S.rollNo>0);
+$('newBtn').addEventListener('click',()=>{close('menuDlg');if(inProgress())open('confirmNewDlg');else newGame()});
+$('confirmNewBtn').addEventListener('click',()=>{close('confirmNewDlg');newGame()});$('againBtn').addEventListener('click',newGame);
 $('hints').addEventListener('change',()=>render(false));
 $('reviewBtn').addEventListener('click',()=>{close('endDlg');showReview()});
 // --- review, stats, menu ---
