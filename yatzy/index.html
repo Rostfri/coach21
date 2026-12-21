@@ -72,6 +72,11 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .sheet tr.open:hover td{background:light-dark(#fff4d6,#2e2418)}
 .sheet tr.open td.n{color:var(--soft)}
 .sheet tr.open.can td.n{color:var(--ink);font-weight:600}
+.sheet tr.open.can.pts td{background:light-dark(#fff6df,#2b2317)}
+.sheet tr.open.can.pts:hover td{background:light-dark(#ffecbf,#3a2e1b)}
+.sheet .pt{display:inline-block;min-width:2.3em;text-align:center;padding:2px 8px;border-radius:999px;background:var(--gold);color:#3a2400;font-weight:700}
+.sheet tr.open.can.zero td{color:var(--soft)}
+.sheet tr.open.can.zero td.n{color:var(--soft);font-weight:400}
 .sheet tr.done td{color:var(--ink);background:light-dark(#eaf4ea,#1c2a1e)}
 .sheet tr.done td:first-child::before{content:"✓ ";color:light-dark(#2e7d32,#7fd08a);font-weight:700}
 .sheet tr.done td.n{color:light-dark(#1b5e20,#a5e0ac);font-weight:700}
@@ -257,7 +262,8 @@ const render=anim=>{
     if(S.sheet[k]!=null)return `<tr class="done${k===S.justK?' just':''}" data-k="${k}"><td>${cat(k)}</td><td class="n">${S.sheet[k]}</td></tr>`;
     const can=S.rollNo>0&&S.round<=15,sc=can&&a?SC[a.r][k]:'',isBest=hints&&a&&a.catBest&&a.cats[0][0]===k;
     const ev=hints&&a?`<span class="ev">${t('avg',{x:fmt(S.scored+a.cats.find(x=>x[0]===k)[1])})}</span>`:'';
-    return `<tr class="open${can?' can':''}${isBest?' best':''}" data-k="${k}" tabindex="${can?0:-1}"><td>${cat(k)}${ev}</td><td class="n">${sc}</td></tr>`};
+    const cls=can&&a?(sc>0?' pts':' zero'):'',scH=can&&a&&sc>0?`<b class="pt">${sc}</b>`:sc;
+    return `<tr class="open${can?' can':''}${cls}${isBest?' best':''}" data-k="${k}" tabindex="${can?0:-1}"><td>${cat(k)}${ev}</td><td class="n">${scH}</td></tr>`};
   for(let k=0;k<6;k++)rows.push(catRow(k));
   const upSum=S.sheet.slice(0,6).reduce((x,y)=>x+(y||0),0);
   rows.push(`<tr class="sum"><td>${t('sum')} <small>${upSum>=63||S.mask%64===63?'':'('+t('toBonus',{n:63-upSum})+')'}</small></td><td class="n">${upSum}</td></tr>`);
