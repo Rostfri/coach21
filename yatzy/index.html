@@ -31,10 +31,11 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .table{align-self:start;background:var(--deep);border-radius:22px;padding:clamp(16px,3vw,28px);color:#fff;display:flex;flex-direction:column;gap:16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.06)}
 .status{display:flex;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;font-size:15px;color:#ffd9dc}
 .status b{color:#fff;font-weight:600}
-.dice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,2vw,16px);padding:8px 0 4px}
+.dice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,2vw,16px);padding:26px 0 4px}
 .die{aspect-ratio:1;border:0;border-radius:18%;background:#fff;padding:0;position:relative;box-shadow:0 6px 0 #c9c1c2,0 10px 16px rgba(0,0,0,.35);transition:transform .15s}
 .die svg{width:100%;height:100%;display:block}
 .die.held{transform:translateY(-10px);box-shadow:0 0 0 4px var(--gold),0 6px 0 #c9c1c2,0 14px 18px rgba(0,0,0,.4)}
+.die.held::before{content:attr(data-tag);position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--gold);white-space:nowrap}
 .die.best::after{content:"";position:absolute;left:30%;right:30%;bottom:-16px;height:5px;border-radius:3px;background:var(--gold)}
 .die:disabled{cursor:default;opacity:.35}
 .die.roll{animation:wob .35s}
@@ -67,8 +68,13 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .sheet tr.open:hover td{background:light-dark(#fff4d6,#2e2418)}
 .sheet tr.open td.n{color:var(--soft)}
 .sheet tr.open.can td.n{color:var(--ink);font-weight:600}
-.sheet tr.done td{color:var(--soft)}
-.sheet tr.done td.n{color:var(--ink);font-weight:600}
+.sheet tr.done td{color:var(--ink);background:light-dark(#eaf4ea,#1c2a1e)}
+.sheet tr.done td:first-child::before{content:"✓ ";color:light-dark(#2e7d32,#7fd08a);font-weight:700}
+.sheet tr.done td.n{color:light-dark(#1b5e20,#a5e0ac);font-weight:700}
+.sheet tr.pick td{background:var(--gold)!important;color:#3a2400!important;font-weight:700;animation:pickPulse .32s ease-out}
+@keyframes pickPulse{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.sheet tr.just td{animation:justDone 1.2s ease-out}
+@keyframes justDone{0%{background:var(--gold)}100%{}}
 .sheet tr.best td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .sheet tr.sum td{font-weight:600;background:light-dark(#f7f1f1,#251b1d)}
 .sheet small,.muted{color:var(--soft);font-size:13px}
@@ -229,7 +235,7 @@ const render=anim=>{
   const a=analysis(),hints=showHints(),p=hasPro();
   let bestHeld=null;
   if(a&&hints&&!a.catBest&&S.rollNo<3){const kc=keeps[a.bestKeep].slice();bestHeld=S.dice.map(v=>{if(kc[v-1]>0){kc[v-1]--;return true}return false})}
-  $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" ${S.rollNo===0||S.rollNo===3||S.round>15?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
+  $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" data-tag="${t('heldTag')}" ${S.rollNo===0||S.rollNo===3||S.round>15?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
   $('round').textContent=Math.min(S.round,15);$('rollNo').textContent=S.rollNo;$('score').textContent=S.scored;
   $('expect').textContent=T?(a?fmt(S.scored+a.best):S.round>15?S.scored:fmt(S.scored+E(S.mask,S.up))):'–';
   const rb=$('rollBtn');
@@ -243,7 +249,7 @@ const render=anim=>{
   if(!p){tb.textContent=S.tips>0?t('tipBtn',{n:S.tips}):t('tipNone');tb.disabled=S.tips<=0||!a||S.tipOn}
   const rows=[];
   const catRow=k=>{
-    if(S.sheet[k]!=null)return `<tr class="done"><td>${cat(k)}</td><td class="n">${S.sheet[k]}</td></tr>`;
+    if(S.sheet[k]!=null)return `<tr class="done${k===S.justK?' just':''}" data-k="${k}"><td>${cat(k)}</td><td class="n">${S.sheet[k]}</td></tr>`;
     const can=S.rollNo>0&&S.round<=15,sc=can&&a?SC[a.r][k]:'',isBest=hints&&a&&a.catBest&&a.cats[0][0]===k;
     const ev=hints&&a?`<span class="ev">${t('avg',{x:fmt(S.scored+a.cats.find(x=>x[0]===k)[1])})}</span>`:'';
     return `<tr class="open${can?' can':''}${isBest?' best':''}" data-k="${k}" tabindex="${can?0:-1}"><td>${cat(k)}${ev}</td><td class="n">${sc}</td></tr>`};
@@ -276,9 +282,9 @@ const doScore=k=>{
   record({t:'cat',k,s},a,loss);
   if(loss<0.005)say(true,t('youScored',{s,c:cat(k)})+' '+t('right'));
   else say(false,t('youScored',{s,c:cat(k)})+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}));
-  S.sheet[k]=s;S.scored+=s;S.mask|=1<<k;
+  S.sheet[k]=s;S.scored+=s;S.mask|=1<<k;S.justK=k;
   if(k<6){const nu=S.up+s;if(nu>=63&&S.up<63){S.bonus=50;S.scored+=50}S.up=Math.min(63,nu)}
-  S.tipOn=false;S.round++;S.rollNo=0;S.held=[false,false,false,false,false];cache=null;render(false);
+  S.tipOn=false;S.round++;S.rollNo=0;S.held=[false,false,false,false,false];cache=null;render(false);S.justK=null;
   if(S.round>15)finish()};
 const finish=()=>{
   if(!S.done){S.done=true;const st=store.get('stats',[]);const prevBest=st.reduce((m,g)=>Math.max(m,g.s),0);
@@ -290,8 +296,10 @@ const open=id=>{const d=$(id);if(!d.open)d.showModal()};
 const close=id=>{const d=$(id);if(d.open)d.close()};
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
 $('dice').addEventListener('click',e=>{const b=e.target.closest('.die');if(!b||b.disabled)return;const i=+b.dataset.i;S.held[i]=!S.held[i];render(false)});
-$('sheet').addEventListener('click',e=>{const r=e.target.closest('tr.open');if(r)doScore(+r.dataset.k)});
-$('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('tr.open');if(r){e.preventDefault();doScore(+r.dataset.k)}});
+let picking=false;
+const pickRow=r=>{if(picking||!r.classList.contains('can'))return;picking=true;r.classList.add('pick');setTimeout(()=>{picking=false;doScore(+r.dataset.k)},320)};
+$('sheet').addEventListener('click',e=>{const r=e.target.closest('tr.open');if(r)pickRow(r)});
+$('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('tr.open');if(r){e.preventDefault();pickRow(r)}});
 $('rollBtn').addEventListener('click',doRoll);
 $('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachBox(`<p id="coachText"></p>`);render(false)});
 $('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro()});
