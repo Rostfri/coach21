@@ -37,7 +37,11 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .die.held{transform:translateY(-10px);box-shadow:0 0 0 4px var(--gold),0 6px 0 #c9c1c2,0 14px 18px rgba(0,0,0,.4)}
 .die.held::before{content:attr(data-tag);position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--gold);white-space:nowrap}
 .die.best::after{content:"";position:absolute;left:30%;right:30%;bottom:-16px;height:5px;border-radius:3px;background:var(--gold)}
-.die:disabled{cursor:default;opacity:.35}
+.die:disabled{cursor:default}
+.die.idle{background:light-dark(#fbeff0,#fbeff0);box-shadow:0 6px 0 #c9c1c2,0 10px 16px rgba(0,0,0,.25);animation:breathe 2.4s ease-in-out infinite}
+.die.idle svg{opacity:0}
+@keyframes breathe{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.die.idle{animation:none}}
 .die.roll{animation:wob .35s}
 @keyframes wob{30%{transform:rotate(-12deg) scale(.92)}70%{transform:rotate(8deg)}}
 .held-note{font-size:14px;color:#ffd9dc;text-align:center;min-height:21px;margin:0}
@@ -235,7 +239,8 @@ const render=anim=>{
   const a=analysis(),hints=showHints(),p=hasPro();
   let bestHeld=null;
   if(a&&hints&&!a.catBest&&S.rollNo<3){const kc=keeps[a.bestKeep].slice();bestHeld=S.dice.map(v=>{if(kc[v-1]>0){kc[v-1]--;return true}return false})}
-  $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" data-tag="${t('heldTag')}" ${S.rollNo===0||S.rollNo===3||S.round>15?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
+  const idle=S.rollNo===0&&S.round<=15;
+  $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${idle?' idle':''}${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" data-tag="${t('heldTag')}" ${S.rollNo===0||S.rollNo===3||S.round>15?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
   $('round').textContent=Math.min(S.round,15);$('rollNo').textContent=S.rollNo;$('score').textContent=S.scored;
   $('expect').textContent=T?(a?fmt(S.scored+a.best):S.round>15?S.scored:fmt(S.scored+E(S.mask,S.up))):'–';
   const rb=$('rollBtn');
