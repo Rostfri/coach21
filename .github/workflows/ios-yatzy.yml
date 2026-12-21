@@ -5,6 +5,10 @@ name: iPhone-app Yatzy Mentor (TestFlight)
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Mac-dator (byt till macos-15-intel om macos-latest saknar kapacitet)"
+        default: macos-latest
 
 concurrency:
   group: ios-yatzy
@@ -12,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
