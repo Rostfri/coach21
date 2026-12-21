@@ -127,7 +127,7 @@ footer a{color:#ffd9dc}
  <p><small data-t="sheetNote"></small></p>
 </section>
 </main>
-<footer><a href="../privacy.html" data-t="privacy"></a> · Yatzy Mentor <span id="ver"></span></footer>
+<footer><a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a> · Yatzy Mentor <span id="ver"></span></footer>
 
 <dialog id="endDlg"><div class="dlg"><h2 id="endTitle"></h2><p id="endText"></p><p id="endExtra" class="muted"></p><div class="row"><button class="btn plain" id="reviewBtn" data-t="reviewBtn"></button><button class="btn solid" id="againBtn" data-t="playAgain"></button></div></div></dialog>
 <dialog id="reviewDlg"><div class="dlg"><h2 data-t="reviewTitle"></h2><div id="reviewBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
@@ -136,7 +136,7 @@ footer a{color:#ffd9dc}
 <dialog id="menuDlg"><div class="dlg"><h2 data-t="menu"></h2><div class="menu-list">
  <button id="newBtn" data-t="newGame"></button><button id="mStats" data-t="stats"></button><button id="mRules" data-t="rules"></button><button id="mPro">⭐ Pro</button>
  <label style="display:grid;gap:4px;margin-top:6px"><span class="muted" data-t="language"></span><select id="langSel"></select></label>
- <a href="../privacy.html" data-t="privacy"></a><a href="mailto:hello21mentor@gmail.com?subject=Yatzy%20Mentor" data-t="support"></a>
+ <a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a><a href="mailto:hello21mentor@gmail.com?subject=Yatzy%20Mentor" data-t="support"></a>
 </div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="confirmNewDlg"><div class="dlg"><h2 data-t="newGame"></h2><p data-t="confirmNew"></p><div class="row"><button class="btn plain" data-close data-t="cancel"></button><button class="btn solid" id="confirmNewBtn" data-t="newGame"></button></div></div></dialog>
 <dialog id="introDlg"><div class="dlg"><h2 data-t="introTitle"></h2><p data-t="introText"></p><p><b data-t="introTrial"></b></p><div class="row"><button class="btn plain" id="introRules" data-t="rules"></button><button class="btn solid" data-close data-t="start"></button></div></div></dialog>
@@ -222,7 +222,7 @@ const showHints=()=>hasPro()?$('hints').checked:S.tipOn;
 const applyTexts=()=>{
   document.documentElement.lang={no:'nb'}[lang]||lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
-  $('tag').textContent=t('tag');$('rulesBody').innerHTML=t('rulesHtml');$('ver').textContent=VERSION;
+  document.querySelectorAll('.privLink').forEach(a=>a.href='https://21mentor.com/yatzy/privacy.html#'+lang);$('tag').textContent=t('tag');$('rulesBody').innerHTML=t('rulesHtml');$('ver').textContent=VERSION;
   $('langSel').innerHTML=Object.keys(L).map(k=>`<option value="${k}"${k===lang?' selected':''}>${L[k].langName}</option>`).join('')};
 const renderTrial=()=>{const b=$('trialBtn');if(!PRO_LOCK){b.hidden=true;return}b.hidden=false;b.textContent=pro?t('proLine'):trialLeft()>0?t('trialLine',{n:trialLeft()}):'⭐ '+t('unlock')};
 const render=anim=>{
