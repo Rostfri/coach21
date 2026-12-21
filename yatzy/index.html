@@ -102,6 +102,9 @@ dialog::backdrop{background:rgba(20,5,8,.6)}
 .dlg .solid{background:var(--bg);color:#fff}
 .dlg .plain{background:light-dark(#f2eaea,#2c2124);color:var(--ink)}
 .menu-list{display:grid;gap:8px;margin-top:6px}
+button:not(.die),.menu-list a{transition:transform .08s ease,filter .08s ease,box-shadow .08s ease;-webkit-tap-highlight-color:transparent}
+button:not(.die):not(:disabled):active,button:not(.die).tap,.menu-list a:active,.menu-list a.tap{transform:scale(.96);filter:brightness(.85)}
+dialog button.tap,.menu-list a.tap{box-shadow:0 0 0 3px var(--gold)}
 .menu-list button,.menu-list a{min-height:48px;border-radius:12px;border:0;background:light-dark(#f6eff0,#2a1f22);color:var(--ink);text-align:left;padding:0 16px;font-weight:600;display:flex;align-items:center;text-decoration:none}
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
 .stat{background:light-dark(#f6eff0,#2a1f22);border-radius:14px;padding:12px}
@@ -308,6 +311,14 @@ const finish=()=>{
   open('endDlg');$('againBtn').focus()};
 const open=id=>{const d=$(id);if(!d.open)d.showModal()};
 const close=id=>{const d=$(id);if(d.open)d.close()};
+// tryckmarkering: knappar reagerar synligt, och val i rutor visas en kort stund innan de utförs
+document.addEventListener('touchstart',()=>{},{passive:true});
+const tapOff=b=>setTimeout(()=>b.classList.remove('tap'),220);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button:not(.die),.menu-list a');if(b&&!b.disabled)b.classList.add('tap')},true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{document.querySelectorAll('.tap').forEach(b=>{if(!b.dataset.go)tapOff(b)})},true));
+document.addEventListener('click',e=>{const b=e.target.closest('dialog button,dialog .menu-list a');if(!b||b.disabled||b.dataset.go)return;
+  e.preventDefault();e.stopImmediatePropagation();b.dataset.go='1';b.classList.add('tap');
+  setTimeout(()=>{b.click();delete b.dataset.go;tapOff(b)},160)},true);
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
 $('dice').addEventListener('click',e=>{const b=e.target.closest('.die');if(!b||b.disabled)return;const i=+b.dataset.i;S.held[i]=!S.held[i];render(false)});
 let picking=false;
