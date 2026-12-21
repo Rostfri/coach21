@@ -254,8 +254,8 @@ const render=anim=>{
   const rb=$('rollBtn');
   if(!T){rb.disabled=true;rb.textContent=loadPct<0?t('loadFail'):t('loading',{p:loadPct})}
   else if(S.round>15){rb.disabled=true;rb.textContent=t('btnOver')}
-  else{rb.disabled=S.rollNo>=3;rb.textContent=S.rollNo===0?t('btnRoll'):S.rollNo>=3?t('btnPick'):S.held.every(h=>h)?t('btnAllHeld'):t('btnRollAgain')}
-  $('heldNote').textContent=S.round>15?'':S.rollNo===0?t('noteStart'):S.rollNo<3?t('noteMid'):t('noteLast');
+  else{const allH=S.rollNo>0&&S.held.every(h=>h);rb.disabled=S.rollNo>=3||allH;rb.textContent=S.rollNo===0?t('btnRoll'):S.rollNo>=3||allH?t('btnPick'):t('btnRollAgain')}
+  $('heldNote').textContent=S.round>15?'':S.rollNo===0?t('noteStart'):S.rollNo<3?(S.held.every(h=>h)?t('noteAllHeld'):t('noteMid')):t('noteLast');
   // hints toggle (Pro) or tip button (free)
   $('hintsRow').hidden=!p;
   const tb=$('tipBtn');tb.hidden=p;
@@ -283,7 +283,7 @@ const say=(ok,detail)=>{
 // --- actions ---
 const record=(did,a,loss)=>{S.log.push({r:S.round,n:S.rollNo,did,best:bestMove(a),loss:Math.round(loss*100)/100})};
 const doRoll=()=>{
-  if(!T||S.rollNo>=3||S.round>15)return;
+  if(!T||S.rollNo>=3||S.round>15||(S.rollNo>0&&S.held.every(h=>h)))return;
   if(S.rollNo>0){const a=analysis();const kept=[0,0,0,0,0,0];S.dice.forEach((v,i)=>{if(S.held[i])kept[v-1]++});const ki=keepIx.get(kept.join(''));const loss=Math.max(0,a.best-a.kv[ki]);S.loss+=loss;
     record({t:'keep',k:ki},a,loss);
     if(loss<0.005)say(true,t('youKept',{k:keepText(kept)})+' '+t('right'));
