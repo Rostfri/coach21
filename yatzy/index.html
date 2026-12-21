@@ -243,7 +243,9 @@ const renderTrial=()=>{const b=$('trialBtn');if(!PRO_LOCK){b.hidden=true;return}
 const render=anim=>{
   const a=analysis(),hints=showHints(),p=hasPro();
   let bestHeld=null;
-  if(a&&hints&&a.catBest&&S.rollNo<3)bestHeld=[true,true,true,true,true];
+  if(a&&hints&&a.catBest&&S.rollNo<=3){const k=a.cats[0][0],c=[0,0,0,0,0,0];S.dice.forEach(v=>c[v-1]++);const u=[0,0,0,0,0,0];
+    if(SC[a.r][k]>0){if(k<6)u[k]=c[k];else if(k<=9){const n=[2,2,3,4][k-6];let f=0;for(let v=5;v>=0&&f<(k===7?2:1);v--)if(c[v]>=n){u[v]=n;f++}}else u.forEach((_,i)=>u[i]=c[i])}
+    bestHeld=S.dice.map(v=>{if(u[v-1]>0){u[v-1]--;return true}return false})}
   else if(a&&hints&&!a.catBest&&S.rollNo<3){const kc=keeps[a.bestKeep].slice();bestHeld=S.dice.map(v=>{if(kc[v-1]>0){kc[v-1]--;return true}return false})}
   const idle=S.rollNo===0&&S.round<=15;
   $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${idle?' idle':''}${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" data-tag="${t('heldTag')}" ${S.rollNo===0||S.rollNo===3||S.round>15?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
