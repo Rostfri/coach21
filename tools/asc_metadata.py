@@ -2,7 +2,8 @@
 """Visar eller sparar Yatzy Mentors texter i App Store Connect. Skickar aldrig något till granskning.
 
 Texterna tas från butik/yatzy/appstore.json: {"version": "1.1", "locales": {"sv": {"description": ..., "whatsNew": ...}}}.
-Saknas versionen skapas den (släpps manuellt). Språk som inte finns i appen hoppas över.
+Saknas versionen byter en redan öppen version nummer, annars skapas den (släpps manuellt). Nya språk läggs till;
+namn och undertitel för dem tas från "appInfo".
 Körs från .github/workflows/asc-metadata.yml. APPLY=true sparar, annars visas bara nuläget.
 """
 import json, os, sys, urllib.error
@@ -39,17 +40,34 @@ def main():
     if v and v["attributes"]["appStoreState"] not in EDITABLE:
         sys.exit("Versionen går inte att ändra: " + v["attributes"]["appStoreState"])
     if not v:
-        busy = [x["attributes"]["versionString"] for x in vs if x["attributes"]["appStoreState"] in EDITABLE]
-        if busy:
-            sys.exit(f"En annan version är redan öppen för ändring: {busy}")
+        v = next((x for x in vs if x["attributes"]["appStoreState"] in EDITABLE), None)
+        if v:
+            call("PATCH", f"/v1/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"],
+                 "attributes": {"versionString": data["version"]}}})
+            print("Bytte versionsnummer", v["attributes"]["versionString"], "->", data["version"])
+            v["attributes"]["versionString"] = data["version"]
+    if not v:
         v = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions",
             "attributes": {"platform": "IOS", "versionString": data["version"], "releaseType": "MANUAL"},
             "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})["data"]
         print("Skapade version", data["version"])
+    info = next((i for i in all_pages(f"/v1/apps/{app['id']}/appInfos")[0] if i["attributes"].get("appStoreState") in EDITABLE), None)
+    if data.get("appInfo") and info:
+        have = {l["attributes"]["locale"]: l["id"] for l in all_pages(f"/v1/appInfos/{info['id']}/appInfoLocalizations")[0]}
+        for loc, a in data["appInfo"].items():
+            if loc in have:
+                call("PATCH", f"/v1/appInfoLocalizations/{have[loc]}", {"data": {"type": "appInfoLocalizations", "id": have[loc], "attributes": a}})
+            else:
+                call("POST", "/v1/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": {"locale": loc, **a},
+                     "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info["id"]}}}}})
+            print("Namn och undertitel sparat:", loc)
     locs = {l["attributes"]["locale"]: l for l in all_pages(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")[0]}
     for loc, texts in data["locales"].items():
         if loc not in locs:
-            print("Språket finns inte i App Store, hoppas över:", loc)
+            call("POST", "/v1/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations",
+                 "attributes": {"locale": loc, **texts},
+                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+            print("Nytt språk:", loc)
             continue
         call("PATCH", f"/v1/appStoreVersionLocalizations/{locs[loc]['id']}",
              {"data": {"type": "appStoreVersionLocalizations", "id": locs[loc]["id"], "attributes": texts}})
