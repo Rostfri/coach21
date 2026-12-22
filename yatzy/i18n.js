@@ -1,4 +1,4 @@
-/* Yatzy Mentor – texter på svenska, engelska, norska, danska och finska. */
+/* Yatzy Mentor – texter på svenska, engelska, norska, danska, finska och tyska. */
 window.YM_I18N = {
 sv: {
   proFeatures: ["Coachens råd vid varje drag", "Förklaring och kostnad för varje misstag", "Genomgång av hela partiet", "Snittförlust mot perfekt spel i statistiken"],
@@ -39,10 +39,17 @@ sv: {
   resetStats: 'Nollställ statistik', confirmReset: 'Nollställa statistiken för {r} regler?',
   rules: 'Regler', settings: 'Inställningar', language: 'Språk', privacy: 'Integritetspolicy', support: 'Support och kontakt', version: 'Version',
   introTitle: 'Välkommen till Yatzy Mentor',
-  introText: 'Spela Yatzy med skandinaviska eller amerikanska regler. Coachen räknar ut det bästa draget i varje läge och visar vad dina val kostar, så att du blir bättre för varje parti.',
+  introText: 'Spela Yatzy med skandinaviska, amerikanska eller tyska regler. Coachen räknar ut det bästa draget i varje läge och visar vad dina val kostar, så att du blir bättre för varje parti.',
   introTrial: 'Allt ingår gratis de första 7 dagarna.', start: 'Kom igång',
   dieLabel: 'Tärning {v}', heldLabel: ', sparad', menu: 'Meny',
-  ruleSet: 'Regler för spelet', ruleSc: 'Skandinaviska', ruleUs: 'Amerikanska', ruleKeep: 'Ett pågående parti sparas när du byter regler.', introRule: 'Välj regler. Du kan byta när du vill i menyn.', tagUs: 'Yatzy med amerikanska regler och en coach som visar bästa draget', yBonus: 'Yatzy-bonus', jokerPlus: '+100 poäng i Yatzy-bonus!', jokerUp: 'Fem lika igen: den måste föras in på {c}.', jokerLow: 'Joker! Välj en ledig ruta i undre delen. Kåk och stegar ger full poäng.', jokerZero: 'Fem lika igen, men bara övre delen är ledig: välj en ruta att nolla.',
+  ruleSet: 'Regler för spelet', ruleSc: 'Skandinaviska', ruleUs: 'Amerikanska', ruleKeep: 'Ett pågående parti sparas när du byter regler.', introRule: 'Välj regler. Du kan byta när du vill i menyn.', tagUs: 'Yatzy med amerikanska regler och en coach som visar bästa draget', yBonus: 'Yatzy-bonus', jokerPlus: '+{p} poäng i Yatzy-bonus!', jokerUp: 'Fem lika igen: den måste föras in på {c}.', jokerLow: 'Joker! Välj en ledig ruta i undre delen. Kåk och stegar ger full poäng.', jokerZero: 'Fem lika igen, men bara övre delen är ledig: välj en ruta att nolla.',
+  ruleDe: 'Tyska', tagDe: 'Yatzy med tyska regler och en coach som visar bästa draget',
+  jokerFree: 'Extra Yatzy! Välj vilken ledig ruta du vill – den får sin högsta möjliga poäng.',
+  rulesHtmlDe: `<p>Du har 13 rundor. I varje runda slår du fem tärningar upp till tre gånger. Mellan slagen sparar du de tärningar du vill behålla. Efter sista slaget (eller tidigare) för du in resultatet på en ledig rad. En rad som inte passar ger 0 poäng.</p>
+<h3>Övre delen</h3><p>Ettor till sexor: summan av tärningarna med det värdet. Får du minst 63 poäng här får du 35 poäng i bonus.</p>
+<h3>Undre delen</h3><ul><li><b>Tretal / Fyrtal:</b> minst tre eller fyra lika, summan av alla tärningar.</li><li><b>Kåk:</b> tretal och par av olika värden, 25 poäng.</li><li><b>Liten stege:</b> fyra i följd, till exempel 2-3-4-5, 30 poäng.</li><li><b>Stor stege:</b> fem i följd, 40 poäng.</li><li><b>Yatzy:</b> fem lika, 50 poäng.</li><li><b>Chans:</b> summan av alla tärningar.</li></ul>
+<h3>Extra Yatzy</h3><p>Slår du fem lika igen när du redan har 50 poäng på Yatzy får du 50 poäng extra varje gång. Dessutom väljer du en valfri ledig ruta, som får sin högsta möjliga poäng oavsett vilka siffror du slog: till exempel 25 på Femmor, 40 på Stor stege eller 30 på Chans.</p><p>Har du nollat Yatzy räknas fem lika som ett vanligt slag.</p>
+<p>Med perfekt spel blir snittet 250,8 poäng per parti.</p>`,
   rulesHtmlUs: `<p>Du har 13 rundor. I varje runda slår du fem tärningar upp till tre gånger. Mellan slagen sparar du de tärningar du vill behålla. Efter sista slaget (eller tidigare) för du in resultatet på en ledig rad. En rad som inte passar ger 0 poäng.</p>
 <h3>Övre delen</h3><p>Ettor till sexor: summan av tärningarna med det värdet. Får du minst 63 poäng här får du 35 poäng i bonus.</p>
 <h3>Undre delen</h3><ul><li><b>Tretal / Fyrtal:</b> minst tre eller fyra lika, summan av alla tärningar.</li><li><b>Kåk:</b> tretal och par av olika värden, 25 poäng.</li><li><b>Liten stege:</b> fyra i följd, till exempel 2-3-4-5, 30 poäng.</li><li><b>Stor stege:</b> fem i följd, 40 poäng.</li><li><b>Yatzy:</b> fem lika, 50 poäng.</li><li><b>Chans:</b> summan av alla tärningar.</li></ul>
@@ -92,10 +99,17 @@ en: {
   resetStats: 'Reset statistics', confirmReset: 'Reset the statistics for {r} rules?',
   rules: 'Rules', settings: 'Settings', language: 'Language', privacy: 'Privacy policy', support: 'Support and contact', version: 'Version',
   introTitle: 'Welcome to Yatzy Mentor',
-  introText: 'Play Yatzy with Scandinavian or American rules. The coach works out the best move in every position and shows what your choices cost, so you get better with every game.',
+  introText: 'Play Yatzy with Scandinavian, American or German rules. The coach works out the best move in every position and shows what your choices cost, so you get better with every game.',
   introTrial: 'Everything is free for the first 7 days.', start: 'Get started',
   dieLabel: 'Die {v}', heldLabel: ', kept', menu: 'Menu',
-  ruleSet: 'Rules for the game', ruleSc: 'Scandinavian', ruleUs: 'American', ruleKeep: 'A game in progress is saved when you switch rules.', introRule: 'Choose your rules. You can switch at any time in the menu.', tagUs: 'Yatzy with American rules and a coach that shows the best move', yBonus: 'Yatzy bonus', jokerPlus: '+100 points Yatzy bonus!', jokerUp: 'Another five of a kind: it must be scored on {c}.', jokerLow: 'Joker! Pick a free box in the lower section. Full house and straights score full points.', jokerZero: 'Another five of a kind, but only the upper section is free: pick a box to score 0.',
+  ruleSet: 'Rules for the game', ruleSc: 'Scandinavian', ruleUs: 'American', ruleKeep: 'A game in progress is saved when you switch rules.', introRule: 'Choose your rules. You can switch at any time in the menu.', tagUs: 'Yatzy with American rules and a coach that shows the best move', yBonus: 'Yatzy bonus', jokerPlus: '+{p} points Yatzy bonus!', jokerUp: 'Another five of a kind: it must be scored on {c}.', jokerLow: 'Joker! Pick a free box in the lower section. Full house and straights score full points.', jokerZero: 'Another five of a kind, but only the upper section is free: pick a box to score 0.',
+  ruleDe: 'German', tagDe: 'Yatzy with German rules and a coach that shows the best move',
+  jokerFree: 'Extra Yatzy! Pick any free box – it scores its maximum.',
+  rulesHtmlDe: `<p>You have 13 rounds. Each round you roll five dice up to three times, keeping the dice you want between rolls. After the last roll (or earlier) you enter the result in a free box. A box that does not fit scores 0.</p>
+<h3>Upper section</h3><p>Ones to Sixes: the sum of the dice with that value. 63 points or more here gives a 35-point bonus.</p>
+<h3>Lower section</h3><ul><li><b>Three / Four of a kind:</b> at least three or four equal dice, sum of all dice.</li><li><b>Full house:</b> three of a kind plus a pair of different values, 25 points.</li><li><b>Small straight:</b> four in a row, for example 2-3-4-5, 30 points.</li><li><b>Large straight:</b> five in a row, 40 points.</li><li><b>Yatzy:</b> five of a kind, 50 points.</li><li><b>Chance:</b> sum of all dice.</li></ul>
+<h3>Extra Yatzy</h3><p>If you roll five of a kind again when you already have 50 points on Yatzy, you get 50 extra points every time. You also pick any free box, which scores its maximum whatever numbers you rolled: for example 25 on Fives, 40 on Large straight or 30 on Chance.</p><p>If you scored 0 on Yatzy, five of a kind counts as an ordinary roll.</p>
+<p>Perfect play averages 250.8 points per game.</p>`,
   rulesHtmlUs: `<p>You have 13 rounds. Each round you roll five dice up to three times, keeping the dice you want between rolls. After the last roll (or earlier) you enter the result in a free box. A box that does not fit scores 0.</p>
 <h3>Upper section</h3><p>Ones to Sixes: the sum of the dice with that value. 63 points or more here gives a 35-point bonus.</p>
 <h3>Lower section</h3><ul><li><b>Three / Four of a kind:</b> at least three or four equal dice, sum of all dice.</li><li><b>Full house:</b> three of a kind plus a pair of different values, 25 points.</li><li><b>Small straight:</b> four in a row, for example 2-3-4-5, 30 points.</li><li><b>Large straight:</b> five in a row, 40 points.</li><li><b>Yatzy:</b> five of a kind, 50 points.</li><li><b>Chance:</b> sum of all dice.</li></ul>
@@ -145,10 +159,17 @@ no: {
   resetStats: 'Nullstill statistikk', confirmReset: 'Nullstille statistikken for {r} regler?',
   rules: 'Regler', settings: 'Innstillinger', language: 'Språk', privacy: 'Personvern', support: 'Støtte og kontakt', version: 'Versjon',
   introTitle: 'Velkommen til Yatzy Mentor',
-  introText: 'Spill Yatzy med skandinaviske eller amerikanske regler. Coachen regner ut beste trekk i hver situasjon og viser hva valgene dine koster, så du blir bedre for hvert parti.',
+  introText: 'Spill Yatzy med skandinaviske, amerikanske eller tyske regler. Coachen regner ut beste trekk i hver situasjon og viser hva valgene dine koster, så du blir bedre for hvert parti.',
   introTrial: 'Alt er gratis de første 7 dagene.', start: 'Kom i gang',
   dieLabel: 'Terning {v}', heldLabel: ', beholdt', menu: 'Meny',
-  ruleSet: 'Regler for spillet', ruleSc: 'Skandinaviske', ruleUs: 'Amerikanske', ruleKeep: 'Et pågående parti lagres når du bytter regler.', introRule: 'Velg regler. Du kan bytte når du vil i menyen.', tagUs: 'Yatzy med amerikanske regler og en coach som viser beste trekk', yBonus: 'Yatzy-bonus', jokerPlus: '+100 poeng i Yatzy-bonus!', jokerUp: 'Fem like igjen: de må føres inn på {c}.', jokerLow: 'Joker! Velg en ledig rute i nedre del. Hus og straighter gir full poengsum.', jokerZero: 'Fem like igjen, men bare øvre del er ledig: velg en rute som får 0 poeng.',
+  ruleSet: 'Regler for spillet', ruleSc: 'Skandinaviske', ruleUs: 'Amerikanske', ruleKeep: 'Et pågående parti lagres når du bytter regler.', introRule: 'Velg regler. Du kan bytte når du vil i menyen.', tagUs: 'Yatzy med amerikanske regler og en coach som viser beste trekk', yBonus: 'Yatzy-bonus', jokerPlus: '+{p} poeng i Yatzy-bonus!', jokerUp: 'Fem like igjen: de må føres inn på {c}.', jokerLow: 'Joker! Velg en ledig rute i nedre del. Hus og straighter gir full poengsum.', jokerZero: 'Fem like igjen, men bare øvre del er ledig: velg en rute som får 0 poeng.',
+  ruleDe: 'Tyske', tagDe: 'Yatzy med tyske regler og en coach som viser beste trekk',
+  jokerFree: 'Ekstra Yatzy! Velg hvilken ledig rute du vil – den får høyest mulig poengsum.',
+  rulesHtmlDe: `<p>Du har 13 runder. I hver runde kaster du fem terninger opptil tre ganger og beholder terningene du vil mellom kastene. Etter siste kast (eller tidligere) fører du resultatet inn i en ledig rute. En rute som ikke passer gir 0 poeng.</p>
+<h3>Øvre del</h3><p>Enere til seksere: summen av terningene med den verdien. Minst 63 poeng her gir 35 poeng i bonus.</p>
+<h3>Nedre del</h3><ul><li><b>Tre / Fire like:</b> minst tre eller fire like, summen av alle terningene.</li><li><b>Hus:</b> tre like og et par med ulike verdier, 25 poeng.</li><li><b>Liten straight:</b> fire på rad, for eksempel 2-3-4-5, 30 poeng.</li><li><b>Stor straight:</b> fem på rad, 40 poeng.</li><li><b>Yatzy:</b> fem like, 50 poeng.</li><li><b>Sjanse:</b> summen av alle terningene.</li></ul>
+<h3>Ekstra Yatzy</h3><p>Får du fem like igjen når du allerede har 50 poeng på Yatzy, får du 50 poeng ekstra hver gang. I tillegg velger du en valgfri ledig rute, som får høyest mulig poengsum uansett hvilke tall du kastet: for eksempel 25 på Femmere, 40 på Stor straight eller 30 på Sjanse.</p><p>Har du ført 0 på Yatzy, regnes fem like som et vanlig kast.</p>
+<p>Med perfekt spill blir snittet 250,8 poeng per parti.</p>`,
   rulesHtmlUs: `<p>Du har 13 runder. I hver runde kaster du fem terninger opptil tre ganger og beholder terningene du vil mellom kastene. Etter siste kast (eller tidligere) fører du resultatet inn i en ledig rute. En rute som ikke passer gir 0 poeng.</p>
 <h3>Øvre del</h3><p>Enere til seksere: summen av terningene med den verdien. Minst 63 poeng her gir 35 poeng i bonus.</p>
 <h3>Nedre del</h3><ul><li><b>Tre / Fire like:</b> minst tre eller fire like, summen av alle terningene.</li><li><b>Hus:</b> tre like og et par med ulike verdier, 25 poeng.</li><li><b>Liten straight:</b> fire på rad, for eksempel 2-3-4-5, 30 poeng.</li><li><b>Stor straight:</b> fem på rad, 40 poeng.</li><li><b>Yatzy:</b> fem like, 50 poeng.</li><li><b>Sjanse:</b> summen av alle terningene.</li></ul>
@@ -198,10 +219,17 @@ da: {
   resetStats: 'Nulstil statistik', confirmReset: 'Nulstille statistikken for {r} regler?',
   rules: 'Regler', settings: 'Indstillinger', language: 'Sprog', privacy: 'Privatlivspolitik', support: 'Support og kontakt', version: 'Version',
   introTitle: 'Velkommen til Yatzy Mentor',
-  introText: 'Spil Yatzy med skandinaviske eller amerikanske regler. Coachen regner det bedste træk ud i hver situation og viser, hvad dine valg koster, så du bliver bedre for hvert spil.',
+  introText: 'Spil Yatzy med skandinaviske, amerikanske eller tyske regler. Coachen regner det bedste træk ud i hver situation og viser, hvad dine valg koster, så du bliver bedre for hvert spil.',
   introTrial: 'Alt er gratis de første 7 dage.', start: 'Kom i gang',
   dieLabel: 'Terning {v}', heldLabel: ', holdt', menu: 'Menu',
-  ruleSet: 'Regler for spillet', ruleSc: 'Skandinaviske', ruleUs: 'Amerikanske', ruleKeep: 'Et igangværende spil gemmes, når du skifter regler.', introRule: 'Vælg regler. Du kan skifte, når du vil, i menuen.', tagUs: 'Yatzy med amerikanske regler og en coach, der viser det bedste træk', yBonus: 'Yatzy-bonus', jokerPlus: '+100 point i Yatzy-bonus!', jokerUp: 'Fem ens igen: de skal skrives på {c}.', jokerLow: 'Joker! Vælg et ledigt felt i nederste del. Fuldt hus og straights giver fulde point.', jokerZero: 'Fem ens igen, men kun øverste del er ledig: vælg et felt, der får 0 point.',
+  ruleSet: 'Regler for spillet', ruleSc: 'Skandinaviske', ruleUs: 'Amerikanske', ruleKeep: 'Et igangværende spil gemmes, når du skifter regler.', introRule: 'Vælg regler. Du kan skifte, når du vil, i menuen.', tagUs: 'Yatzy med amerikanske regler og en coach, der viser det bedste træk', yBonus: 'Yatzy-bonus', jokerPlus: '+{p} point i Yatzy-bonus!', jokerUp: 'Fem ens igen: de skal skrives på {c}.', jokerLow: 'Joker! Vælg et ledigt felt i nederste del. Fuldt hus og straights giver fulde point.', jokerZero: 'Fem ens igen, men kun øverste del er ledig: vælg et felt, der får 0 point.',
+  ruleDe: 'Tyske', tagDe: 'Yatzy med tyske regler og en coach, der viser det bedste træk',
+  jokerFree: 'Ekstra Yatzy! Vælg et hvilket som helst ledigt felt – det får sit højest mulige antal point.',
+  rulesHtmlDe: `<p>Du har 13 runder. I hver runde slår du med fem terninger op til tre gange og holder de terninger, du vil beholde, mellem slagene. Efter sidste slag (eller før) skriver du resultatet i et ledigt felt. Et felt, der ikke passer, giver 0 point.</p>
+<h3>Øverste del</h3><p>Enere til seksere: summen af terningerne med den værdi. Mindst 63 point her giver 35 point i bonus.</p>
+<h3>Nederste del</h3><ul><li><b>Tre / Fire ens:</b> mindst tre eller fire ens, summen af alle terninger.</li><li><b>Fuldt hus:</b> tre ens og et par af forskellige værdier, 25 point.</li><li><b>Lille straight:</b> fire i træk, for eksempel 2-3-4-5, 30 point.</li><li><b>Store straight:</b> fem i træk, 40 point.</li><li><b>Yatzy:</b> fem ens, 50 point.</li><li><b>Chance:</b> summen af alle terninger.</li></ul>
+<h3>Ekstra Yatzy</h3><p>Slår du fem ens igen, når du allerede har 50 point på Yatzy, får du 50 point ekstra hver gang. Desuden vælger du et valgfrit ledigt felt, som får sit højest mulige antal point, uanset hvilke tal du slog: for eksempel 25 på Femmere, 40 på Store straight eller 30 på Chance.</p><p>Har du skrevet 0 på Yatzy, tæller fem ens som et almindeligt slag.</p>
+<p>Med perfekt spil bliver snittet 250,8 point pr. spil.</p>`,
   rulesHtmlUs: `<p>Du har 13 runder. I hver runde slår du med fem terninger op til tre gange og holder de terninger, du vil beholde, mellem slagene. Efter sidste slag (eller før) skriver du resultatet i et ledigt felt. Et felt, der ikke passer, giver 0 point.</p>
 <h3>Øverste del</h3><p>Enere til seksere: summen af terningerne med den værdi. Mindst 63 point her giver 35 point i bonus.</p>
 <h3>Nederste del</h3><ul><li><b>Tre / Fire ens:</b> mindst tre eller fire ens, summen af alle terninger.</li><li><b>Fuldt hus:</b> tre ens og et par af forskellige værdier, 25 point.</li><li><b>Lille straight:</b> fire i træk, for eksempel 2-3-4-5, 30 point.</li><li><b>Store straight:</b> fem i træk, 40 point.</li><li><b>Yatzy:</b> fem ens, 50 point.</li><li><b>Chance:</b> summen af alle terninger.</li></ul>
@@ -251,10 +279,17 @@ fi: {
   resetStats: 'Nollaa tilastot', confirmReset: 'Nollataanko tilastot ({r} säännöt)?',
   rules: 'Säännöt', settings: 'Asetukset', language: 'Kieli', privacy: 'Tietosuojakäytäntö', support: 'Tuki ja yhteystiedot', version: 'Versio',
   introTitle: 'Tervetuloa Yatzy Mentoriin',
-  introText: 'Pelaa Yatzya pohjoismaisilla tai amerikkalaisilla säännöillä. Valmentaja laskee parhaan siirron joka tilanteessa ja näyttää, mitä valintasi maksavat, joten kehityt joka pelissä.',
+  introText: 'Pelaa Yatzya pohjoismaisilla, amerikkalaisilla tai saksalaisilla säännöillä. Valmentaja laskee parhaan siirron joka tilanteessa ja näyttää, mitä valintasi maksavat, joten kehityt joka pelissä.',
   introTrial: 'Kaikki on ilmaista ensimmäiset 7 päivää.', start: 'Aloita',
   dieLabel: 'Noppa {v}', heldLabel: ', pidetty', menu: 'Valikko',
-  ruleSet: 'Pelin säännöt', ruleSc: 'Pohjoismaiset', ruleUs: 'Amerikkalaiset', ruleKeep: 'Kesken oleva peli tallentuu, kun vaihdat sääntöjä.', introRule: 'Valitse säännöt. Voit vaihtaa ne milloin tahansa valikosta.', tagUs: 'Yatzy amerikkalaisilla säännöillä ja valmentaja, joka näyttää parhaan siirron', yBonus: 'Yatzy-bonus', jokerPlus: '+100 pistettä Yatzy-bonusta!', jokerUp: 'Taas viisi samaa: ne on merkittävä kohtaan {c}.', jokerLow: 'Jokeri! Valitse vapaa kohta alaosasta. Täyskäsi ja suorat antavat täydet pisteet.', jokerZero: 'Taas viisi samaa, mutta vain yläosassa on tilaa: valitse kohta, joka saa 0 pistettä.',
+  ruleSet: 'Pelin säännöt', ruleSc: 'Pohjoismaiset', ruleUs: 'Amerikkalaiset', ruleKeep: 'Kesken oleva peli tallentuu, kun vaihdat sääntöjä.', introRule: 'Valitse säännöt. Voit vaihtaa ne milloin tahansa valikosta.', tagUs: 'Yatzy amerikkalaisilla säännöillä ja valmentaja, joka näyttää parhaan siirron', yBonus: 'Yatzy-bonus', jokerPlus: '+{p} pistettä Yatzy-bonusta!', jokerUp: 'Taas viisi samaa: ne on merkittävä kohtaan {c}.', jokerLow: 'Jokeri! Valitse vapaa kohta alaosasta. Täyskäsi ja suorat antavat täydet pisteet.', jokerZero: 'Taas viisi samaa, mutta vain yläosassa on tilaa: valitse kohta, joka saa 0 pistettä.',
+  ruleDe: 'Saksalaiset', tagDe: 'Yatzy saksalaisilla säännöillä ja valmentaja, joka näyttää parhaan siirron',
+  jokerFree: 'Ylimääräinen Yatzy! Valitse mikä tahansa vapaa kohta – se saa enimmäispisteensä.',
+  rulesHtmlDe: `<p>Pelissä on 13 kierrosta. Joka kierroksella heität viittä noppaa enintään kolme kertaa ja pidät heittojen välissä haluamasi nopat. Viimeisen heiton jälkeen (tai aiemmin) merkitset tuloksen vapaaseen kohtaan. Sopimaton kohta antaa 0 pistettä.</p>
+<h3>Yläosa</h3><p>Ykköset–kuutoset: kyseisen silmäluvun noppien summa. Vähintään 63 pistettä yläosasta antaa 35 pisteen bonuksen.</p>
+<h3>Alaosa</h3><ul><li><b>Kolme / Neljä samaa:</b> vähintään kolme tai neljä samaa, kaikkien noppien summa.</li><li><b>Täyskäsi:</b> kolme samaa ja eri silmäluvun pari, 25 pistettä.</li><li><b>Pieni suora:</b> neljä peräkkäistä, esimerkiksi 2-3-4-5, 30 pistettä.</li><li><b>Iso suora:</b> viisi peräkkäistä, 40 pistettä.</li><li><b>Yatzy:</b> viisi samaa, 50 pistettä.</li><li><b>Sattuma:</b> kaikkien noppien summa.</li></ul>
+<h3>Ylimääräinen Yatzy</h3><p>Jos heität uudelleen viisi samaa, kun Yatzy-kohdassa on jo 50 pistettä, saat joka kerta 50 lisäpistettä. Lisäksi valitset minkä tahansa vapaan kohdan, joka saa enimmäispisteensä heitetyistä silmäluvuista riippumatta: esimerkiksi Vitoset 25, Iso suora 40 tai Sattuma 30.</p><p>Jos Yatzy-kohdassa on 0, viisi samaa lasketaan tavallisena heittona.</p>
+<p>Täydellisellä pelillä keskiarvo on 250,8 pistettä per peli.</p>`,
   rulesHtmlUs: `<p>Pelissä on 13 kierrosta. Joka kierroksella heität viittä noppaa enintään kolme kertaa ja pidät heittojen välissä haluamasi nopat. Viimeisen heiton jälkeen (tai aiemmin) merkitset tuloksen vapaaseen kohtaan. Sopimaton kohta antaa 0 pistettä.</p>
 <h3>Yläosa</h3><p>Ykköset–kuutoset: kyseisen silmäluvun noppien summa. Vähintään 63 pistettä yläosasta antaa 35 pisteen bonuksen.</p>
 <h3>Alaosa</h3><ul><li><b>Kolme / Neljä samaa:</b> vähintään kolme tai neljä samaa, kaikkien noppien summa.</li><li><b>Täyskäsi:</b> kolme samaa ja eri silmäluvun pari, 25 pistettä.</li><li><b>Pieni suora:</b> neljä peräkkäistä, esimerkiksi 2-3-4-5, 30 pistettä.</li><li><b>Iso suora:</b> viisi peräkkäistä, 40 pistettä.</li><li><b>Yatzy:</b> viisi samaa, 50 pistettä.</li><li><b>Sattuma:</b> kaikkien noppien summa.</li></ul>
@@ -264,5 +299,67 @@ fi: {
 <h3>Yläosa</h3><p>Ykköset–kuutoset: kyseisen silmäluvun noppien summa. Vähintään 63 pistettä yläosasta antaa 50 pisteen bonuksen.</p>
 <h3>Alaosa</h3><ul><li><b>Pari:</b> kahden samanlaisen summa (korkein pari).</li><li><b>Kaksi paria:</b> kaksi eri paria.</li><li><b>Kolme / Neljä samaa:</b> kolme tai neljä samaa noppaa.</li><li><b>Pieni suora:</b> 1-2-3-4-5, 15 pistettä.</li><li><b>Iso suora:</b> 2-3-4-5-6, 20 pistettä.</li><li><b>Täyskäsi:</b> kolme samaa ja eri silmäluvun pari, kaikkien noppien summa.</li><li><b>Sattuma:</b> kaikkien noppien summa.</li><li><b>Yatzy:</b> viisi samaa, 50 pistettä.</li></ul>
 <p>Täydellisellä pelillä keskiarvo on 248,4 pistettä per peli.</p>`
+},
+de: {
+  proFeatures: ["Der Rat des Coachs bei jedem Zug", "Erklärung und Kosten jedes Fehlers", "Analyse der ganzen Partie", "Durchschnittlicher Verlust gegenüber perfektem Spiel in der Statistik"],
+  langName: 'Deutsch',
+  cats: ['Einser','Zweier','Dreier','Vierer','Fünfer','Sechser','Ein Paar','Zwei Paare','Dreierpasch','Viererpasch','Kleine Straße','Große Straße','Full House','Chance','Yatzy'],
+  tag: 'Skandinavisches Yatzy mit einem Coach, der den besten Zug zeigt',
+  round: 'Runde', of: 'von', roll: 'Wurf', score: 'Punkte', expect: 'Erwartet',
+  loading: 'Strategie wird geladen … {p} %', loadFail: 'Die Strategie konnte nicht geladen werden. Prüfe die Verbindung und lade neu.',
+  btnRoll: 'Würfeln', btnRollAgain: 'Nochmal würfeln', btnAllHeld: 'Würfeln (alle behalten)', btnPick: 'Feld wählen', btnOver: 'Spiel beendet', newGame: 'Neues Spiel',
+  noteStart: 'Tippe auf Würfeln, um die Runde zu beginnen.', noteAllHeld: 'Alle Würfel sind behalten. Wähle ein Feld auf dem Block – oder tippe auf einen Würfel, um ihn neu zu würfeln.', noteMid: 'Tippe auf die Würfel, die du behalten willst. Würfle nochmal oder wähle ein Feld.', noteLast: 'Letzter Wurf. Wähle ein Feld auf dem Block.',
+  hintsToggle: 'Rat des Coachs anzeigen, bevor ich wähle',
+  coach: 'Coach', coachIntro: 'Der Coach berechnet in jeder Lage den besten Zug und sagt dir nach jeder Wahl, ob es einen besseren gab.', newGameMsg: 'Neues Spiel. Viel Glück!', heldTag: 'BEHALTEN', confirmNew: 'Möchtest du die Partie abbrechen und neu beginnen? Die Punkte dieser Partie werden nicht gespeichert.', cancel: 'Abbrechen',
+  bestNowCat: 'Jetzt am besten: <b>{c}</b> eintragen.', bestNowKeep: 'Jetzt am besten: <b>{k}</b> und nochmal würfeln.',
+  keep: '{d} behalten', rerollAll: 'alle neu würfeln',
+  good: 'Bester Zug!', bad: 'Es gab einen besseren Zug.',
+  youKept: 'Deine Wahl: {k}.', youScored: '{s} Punkte bei {c}.', right: 'Richtig entschieden.', better: 'Besser: {b}. Kosten im Schnitt: {x} Punkte.',
+  scoreOn: 'bei {c} eintragen', keepAndRoll: '{k} und nochmal würfeln',
+  lostSoFar: 'Bisher gegenüber perfektem Spiel verloren: {x} Punkte.',
+  sheet: 'Block', sum: 'Summe', toBonus: 'noch {n} bis zum Bonus', bonus: 'Bonus', total: 'Gesamt', avg: 'Schnitt {x}',
+  sheetNote: 'Tippe auf ein Feld, um die Punkte einzutragen. Perfektes Spiel bringt im Schnitt {x} Punkte.',
+  endTitle: 'Spielende!', endText: 'Du hast {s} Punkte.', endLoss: 'Deine Entscheidungen haben im Schnitt {x} Punkte gegenüber perfektem Spiel gekostet.', endBest: 'Neuer persönlicher Rekord!',
+  playAgain: 'Nochmal spielen', reviewBtn: 'Zur Analyse',
+  tipBtn: 'Tipp (noch {n})', tipNone: 'Keine Tipps mehr',
+  freeMore: 'Mit Pro siehst du, welcher Zug der beste war und was der Fehler gekostet hat.',
+  trialLine: '⭐ Pro gratis testen – verbleibende Tage: {n}', proLine: '⭐ Pro',
+  proTitle: 'Yatzy Mentor Pro',
+  proText: 'Mit Pro bekommst du jederzeit den Rat des Coachs, eine Erklärung zu jedem Fehler und eine Analyse der ganzen Partie. Einmaliger Kauf, kein Abo.',
+  proTextTrial: 'Pro ist gerade im Testzeitraum enthalten. Danach kannst du mit 3 Tipps pro Partie gratis weiterspielen oder mit Pro alles freischalten.',
+  unlock: 'Pro freischalten', unlockPrice: 'Pro freischalten – {p}', restore: 'Käufe wiederherstellen', close: 'Schließen',
+  proThanks: 'Danke! Pro ist freigeschaltet.', buyFail: 'Der Kauf konnte nicht abgeschlossen werden. Versuche es erneut.', noRestore: 'Es wurde kein früherer Kauf gefunden.',
+  proWeb: 'Pro gibt es in der App Yatzy Mentor für Android und iPhone.',
+  proOnly: 'Das gehört zu Pro.',
+  reviewTitle: 'Analyse der Partie', reviewNone: 'Keine nennenswerten Fehler. Gut gespielt!',
+  reviewIntro: 'Deine teuersten Entscheidungen, in durchschnittlich verlorenen Punkten:',
+  reviewRow: 'Runde {r}, {n}. Wurf: {did}', reviewBetter: 'Besser: {b}', reviewCost: '−{x}',
+  stats: 'Statistik', games: 'Gespielte Partien', best: 'Bestes Ergebnis', average: 'Durchschnitt', avgLoss: 'Durchschnittlicher Verlust gegenüber perfektem Spiel',
+  yatzys: 'Anzahl Yatzy', bonuses: 'Bonus erreicht', last10: 'Letzte Partien', noGames: 'Noch keine beendeten Partien.',
+  resetStats: 'Statistik zurücksetzen', confirmReset: 'Statistik zurücksetzen (Regeln: {r})?',
+  rules: 'Regeln', settings: 'Einstellungen', language: 'Sprache', privacy: 'Datenschutz', support: 'Support und Kontakt', version: 'Version',
+  introTitle: 'Willkommen bei Yatzy Mentor',
+  introText: 'Spiele Yatzy mit skandinavischen, amerikanischen oder deutschen Regeln. Der Coach berechnet in jeder Lage den besten Zug und zeigt, was deine Entscheidungen kosten. So wirst du mit jeder Partie besser.',
+  introTrial: 'In den ersten 7 Tagen ist alles gratis.', start: 'Los geht’s',
+  dieLabel: 'Würfel {v}', heldLabel: ', behalten', menu: 'Menü',
+  ruleSet: 'Regeln für das Spiel', ruleSc: 'Skandinavisch', ruleUs: 'Amerikanisch', ruleDe: 'Deutsch', ruleKeep: 'Eine laufende Partie bleibt gespeichert, wenn du die Regeln wechselst.',
+  introRule: 'Wähle deine Regeln. Du kannst sie jederzeit im Menü wechseln.', tagUs: 'Yatzy mit amerikanischen Regeln und einem Coach, der den besten Zug zeigt', tagDe: 'Yatzy mit deutschen Regeln und einem Coach, der den besten Zug zeigt',
+  yBonus: 'Yatzy-Bonus', jokerPlus: '+{p} Punkte Yatzy-Bonus!',
+  jokerUp: 'Wieder fünf Gleiche: Sie müssen bei {c} eingetragen werden.', jokerLow: 'Joker! Wähle ein freies Feld im unteren Teil. Full House und Straßen bringen die volle Punktzahl.', jokerZero: 'Wieder fünf Gleiche, aber nur im oberen Teil ist noch Platz: Wähle ein Feld, das 0 Punkte bekommt.',
+  jokerFree: 'Weiterer Yatzy! Wähle ein beliebiges freies Feld – es bekommt seine höchste Punktzahl.',
+  rulesHtmlDe: `<p>Du spielst 13 Runden. In jeder Runde würfelst du mit fünf Würfeln bis zu dreimal und behältst zwischen den Würfen die Würfel, die du möchtest. Nach dem letzten Wurf (oder früher) trägst du das Ergebnis in ein freies Feld ein. Ein Feld, das nicht passt, bringt 0 Punkte.</p>
+<h3>Oberer Teil</h3><p>Einser bis Sechser: die Summe der Würfel mit dieser Zahl. Ab 63 Punkten gibt es 35 Punkte Bonus.</p>
+<h3>Unterer Teil</h3><ul><li><b>Dreierpasch / Viererpasch:</b> mindestens drei oder vier gleiche, Summe aller Würfel.</li><li><b>Full House:</b> drei gleiche und zwei gleiche andere, 25 Punkte.</li><li><b>Kleine Straße:</b> vier in Folge, zum Beispiel 2-3-4-5, 30 Punkte.</li><li><b>Große Straße:</b> fünf in Folge, 40 Punkte.</li><li><b>Yatzy:</b> fünf gleiche, 50 Punkte.</li><li><b>Chance:</b> Summe aller Würfel.</li></ul>
+<h3>Weiterer Yatzy</h3><p>Würfelst du wieder fünf Gleiche, wenn du bei Yatzy schon 50 Punkte hast, bekommst du jedes Mal 50 Zusatzpunkte. Außerdem wählst du ein beliebiges freies Feld, das seine höchste Punktzahl bekommt, egal welche Zahlen du gewürfelt hast: zum Beispiel 25 bei Fünfer, 40 bei Große Straße oder 30 bei Chance.</p><p>Hast du Yatzy gestrichen, zählen fünf Gleiche wie ein normaler Wurf.</p>
+<p>Perfektes Spiel bringt im Schnitt 250,8 Punkte pro Partie.</p>`,
+  rulesHtmlUs: `<p>Du spielst 13 Runden. In jeder Runde würfelst du mit fünf Würfeln bis zu dreimal und behältst zwischen den Würfen die Würfel, die du möchtest. Nach dem letzten Wurf (oder früher) trägst du das Ergebnis in ein freies Feld ein. Ein Feld, das nicht passt, bringt 0 Punkte.</p>
+<h3>Oberer Teil</h3><p>Einser bis Sechser: die Summe der Würfel mit dieser Zahl. Ab 63 Punkten gibt es 35 Punkte Bonus.</p>
+<h3>Unterer Teil</h3><ul><li><b>Dreierpasch / Viererpasch:</b> mindestens drei oder vier gleiche, Summe aller Würfel.</li><li><b>Full House:</b> drei gleiche und zwei gleiche andere, 25 Punkte.</li><li><b>Kleine Straße:</b> vier in Folge, zum Beispiel 2-3-4-5, 30 Punkte.</li><li><b>Große Straße:</b> fünf in Folge, 40 Punkte.</li><li><b>Yatzy:</b> fünf gleiche, 50 Punkte.</li><li><b>Chance:</b> Summe aller Würfel.</li></ul>
+<h3>Yatzy-Bonus und Joker</h3><p>Würfelst du wieder fünf Gleiche, wenn du bei Yatzy schon 50 Punkte hast, bekommst du jedes Mal 100 Zusatzpunkte. Hast du Yatzy gestrichen, gibt es keinen Bonus.</p><p>Ist das Yatzy-Feld ausgefüllt, werden fünf Gleiche so eingetragen:</p><ul><li>Ist das Feld der Zahl im oberen Teil frei, musst du es nehmen.</li><li>Sonst zählen die Würfel als Joker: Wähle ein freies Feld im unteren Teil. Full House bringt 25, Kleine Straße 30 und Große Straße 40 Punkte.</li><li>Ist der ganze untere Teil ausgefüllt, streichst du ein Feld im oberen Teil.</li></ul>
+<p>Perfektes Spiel bringt im Schnitt 254,6 Punkte pro Partie.</p>`,
+  rulesHtml: `<p>Du spielst 15 Runden. In jeder Runde würfelst du mit fünf Würfeln bis zu dreimal und behältst zwischen den Würfen die Würfel, die du möchtest. Nach dem letzten Wurf (oder früher) trägst du das Ergebnis in ein freies Feld ein. Ein Feld, das nicht passt, bringt 0 Punkte.</p>
+<h3>Oberer Teil</h3><p>Einser bis Sechser: die Summe der Würfel mit dieser Zahl. Ab 63 Punkten gibt es 50 Punkte Bonus.</p>
+<h3>Unterer Teil</h3><ul><li><b>Ein Paar:</b> Summe von zwei gleichen (höchstes Paar).</li><li><b>Zwei Paare:</b> zwei verschiedene Paare.</li><li><b>Dreierpasch / Viererpasch:</b> Summe der drei oder vier gleichen Würfel.</li><li><b>Kleine Straße:</b> 1-2-3-4-5, 15 Punkte.</li><li><b>Große Straße:</b> 2-3-4-5-6, 20 Punkte.</li><li><b>Full House:</b> drei gleiche und zwei gleiche andere, Summe aller Würfel.</li><li><b>Chance:</b> Summe aller Würfel.</li><li><b>Yatzy:</b> fünf gleiche, 50 Punkte.</li></ul>
+<p>Perfektes Spiel bringt im Schnitt 248,4 Punkte pro Partie.</p>`
 }
 };
