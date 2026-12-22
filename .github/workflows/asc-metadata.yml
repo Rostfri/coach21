@@ -1,0 +1,28 @@
+# Visar eller sparar Yatzy Mentors texter i App Store Connect (tools/asc_metadata.py). Skickar inget till granskning.
+name: App Store-texter Yatzy Mentor
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Spara texterna (true) eller bara visa nuläget (false)"
+        required: true
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  texts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - name: Texter
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLY: ${{ inputs.apply }}
+        run: python3 tools/asc_metadata.py
