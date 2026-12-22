@@ -6,6 +6,8 @@
 // Läge = (ifyllda rutor, bit 13 = Yatzy-rutan har 50, summa i övre delen upp till 63).
 // Rutor: 0-5 ettor-sexor, 6 tretal, 7 fyrtal, 8 kåk, 9 liten stege, 10 stor stege, 11 Yatzy, 12 chans.
 // Skriver yatzy_us_ev.bin: (mask|flagga<<13)*64+summa -> förväntad återstående poäng * 100, uint16 little endian.
+// Tyska regler (-DTYSKA): 50 i stället för 100 poäng per extra Yatzy, och då får valfri ledig ruta sin högsta möjliga poäng.
+// Har Yatzy-rutan nollats räknas fem lika som ett vanligt slag. Skriver yatzy_de_ev.bin.
 // Bygg: gcc -O3 -march=native -o solve_us solve_us.c && ./solve_us && gzip -9n yatzy_us_ev.bin
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +15,11 @@
 #define NC 13
 #define Y 11
 #define LOWER 0x1fc0
+#ifdef TYSKA
+#define UT "yatzy_de_ev.bin"
+#else
+#define UT "yatzy_us_ev.bin"
+#endif
 static int R[252][6],K[462][6],KN[462],nr,nk,sc[252][NC],jk[252][NC],five[252],trS[463],trR[4368],rkN[252],rk[252][32];
 static double trP[4368],p0[252];
 static double fact(int n){double f=1;for(int i=2;i<=n;i++)f*=i;return f;}
@@ -37,13 +44,19 @@ int main(void){
     for(int up=0;up<64;up++){if(!reach[mask&63][up])continue;
       double a[252],kv[462],b[252];
       for(int r=0;r<nr;r++){int allow=~mask&8191,*s=sc[r],f=five[r];double plus=0,best=-1;
+        
+#ifdef TYSKA
+        static const int top[NC]={5,10,15,20,25,30,30,30,25,30,40,50,30};
+        if(f>=0&&fl){plus=50;s=(int*)top;}
+#else
         if(f>=0&&mask>>Y&1){if(fl)plus=100;if(allow>>f&1)allow=1<<f;else if(allow&LOWER){allow&=LOWER;s=jk[r];}}
+#endif
         for(int k=0;k<NC;k++)if(allow>>k&1){int nu=up,g=fl;double v=s[k]+plus;if(k<6){nu+=s[k];if(nu>=63){nu=63;if(up<63)v+=35;}}if(k==Y&&s[k])g=1;
           v+=E[((mask|1<<k)|g<<13)*64+nu];if(v>best)best=v;}
         a[r]=best;}
       for(int st=0;st<2;st++){for(int k=0;k<nk;k++){double v=0;for(int i=trS[k];i<trS[k+1];i++)v+=trP[i]*a[trR[i]];kv[k]=v;}
         for(int r=0;r<nr;r++){double m=-1;for(int i=0;i<rkN[r];i++)if(kv[rk[r][i]]>m)m=kv[rk[r][i]];b[r]=m;}memcpy(a,b,sizeof a);}
       double v=0;for(int r=0;r<nr;r++)v+=p0[r]*a[r];E[(mask|fl<<13)*64+up]=v;}}
-  double mx=0;FILE*o=fopen("yatzy_us_ev.bin","wb");
+  double mx=0;FILE*o=fopen(UT,"wb");
   for(int i=0;i<16384*64;i++){if(E[i]>mx)mx=E[i];unsigned short v=(unsigned short)(E[i]*100+.5);fwrite(&v,2,1,o);}fclose(o);
   printf("optimalt snitt %.4f, högsta värde %.2f (måste vara < 655)\n",E[0],mx);return mx<655?0:1;}

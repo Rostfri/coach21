@@ -113,6 +113,7 @@
 				nb,
 				da,
 				fi,
+				de,
 			);
 			mainGroup = 5928955287B8089ED2177128;
 			productRefGroup = BF7A2D27A78D590BDEF15AF2 /* Products */;
@@ -149,6 +150,7 @@
 				"$(SRCROOT)/../yatzy/i18n.js",
 				"$(SRCROOT)/../yatzy/yatzy_ev.bin.gz",
 				"$(SRCROOT)/../yatzy/yatzy_us_ev.bin.gz",
+				"$(SRCROOT)/../yatzy/yatzy_de_ev.bin.gz",
 			);
 			name = "Kopiera Yatzy-webbappen";
 			outputFileListPaths = (
@@ -158,10 +160,11 @@
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/web/i18n.js",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/web/yatzy_ev.bin.gz",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/web/yatzy_us_ev.bin.gz",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/web/yatzy_de_ev.bin.gz",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nmkdir -p \"$DEST\"\nfor f in index.html i18n.js yatzy_ev.bin.gz yatzy_us_ev.bin.gz; do cp \"${SRCROOT}/../yatzy/$f\" \"$DEST/$f\"; done\n";
+			shellScript = "set -e\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nmkdir -p \"$DEST\"\nfor f in index.html i18n.js yatzy_ev.bin.gz yatzy_us_ev.bin.gz yatzy_de_ev.bin.gz; do cp \"${SRCROOT}/../yatzy/$f\" \"$DEST/$f\"; done\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -261,7 +264,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mentor21.yatzy;
 				PRODUCT_NAME = YatzyMentor;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -288,7 +291,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mentor21.yatzy;
 				PRODUCT_NAME = YatzyMentor;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yatzy Mentor – Yatzy med coach</title>
-<meta name="description" content="Spela Yatzy med skandinaviska eller amerikanska regler och en coach som visar bästa draget och vad varje misstag kostar. Play Yatzy with a coach that shows the best move.">
+<meta name="description" content="Spela Yatzy med skandinaviska, amerikanska eller tyska regler och en coach som visar bästa draget och vad varje misstag kostar. Play Yatzy with a coach that shows the best move.">
 <meta name="theme-color" content="#7a141b">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -117,9 +117,10 @@ dialog button.tap,.menu-list a.tap{box-shadow:0 0 0 3px var(--gold)}
 .review-item .cost{font-weight:700;color:var(--bad);grid-row:span 2;align-self:center}
 .review-item .bt{color:var(--soft);font-size:14px}
 select{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;width:100%}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:light-dark(#f2eaea,#2c2124);border-radius:12px;padding:4px}
-.dlg .seg button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;padding:0 6px;display:block;text-align:center}
+.seg{display:grid;grid-template-columns:repeat(3,auto);gap:4px;background:light-dark(#f2eaea,#2c2124);border-radius:12px;padding:4px}
+.dlg .seg button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;font-size:clamp(12px,3.6vw,16px);padding:0 2px;display:block;text-align:center}
 .dlg .seg button[aria-pressed=true]{background:var(--bg);color:#fff}
+@media(max-width:350px){.seg{grid-template-columns:1fr}.dlg .seg button{font-size:15px}}
 .joker{background:var(--gold);color:#3a2400;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:15px;font-weight:600}
 footer{text-align:center;color:#ffd9dc;font-size:13px;padding:0 16px 24px}
 footer a{color:#ffd9dc}
@@ -169,31 +170,35 @@ footer a{color:#ffd9dc}
 <script src="i18n.js"></script>
 <script>
 {
-const VERSION='1.1.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
+const VERSION='1.2.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
 const VERIFY_URL=(/^(localhost|127\.)/.test(location.hostname)?'http://127.0.0.1:8787':'https://play.21mentor.com')+'/play/verify';
 const PLAY_BILLING='https://play.google.com/billing';
 const $=i=>document.getElementById(i);
 const L=window.YM_I18N;
 const store={get(k,d){try{const v=localStorage.getItem('ym_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ym_'+k,JSON.stringify(v))}catch(e){}}};
 // --- language ---
-const detect=()=>{for(const l of navigator.languages||[navigator.language||'en']){const b=String(l).toLowerCase().slice(0,2);if(b==='sv')return 'sv';if(b==='nb'||b==='nn'||b==='no')return 'no';if(b==='da')return 'da';if(b==='fi')return 'fi';if(b==='en')return 'en'}return 'en'};
+const detect=()=>{for(const l of navigator.languages||[navigator.language||'en']){const b=String(l).toLowerCase().slice(0,2);if(b==='sv')return 'sv';if(b==='nb'||b==='nn'||b==='no')return 'no';if(b==='da')return 'da';if(b==='fi')return 'fi';if(b==='de')return 'de';if(b==='en')return 'en'}return 'en'};
 let lang=store.get('lang',null)||detect();if(!L[lang])lang='en';
 const t=(k,v={})=>String((L[lang][k]??L.en[k]??k)).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const cat=k=>L[lang].cats[R.cats[k]];
-const locale=()=>({sv:'sv-SE',en:'en-GB',no:'nb-NO',da:'da-DK',fi:'fi-FI'})[lang];
+const locale=()=>({sv:'sv-SE',en:'en-GB',no:'nb-NO',da:'da-DK',fi:'fi-FI',de:'de-DE'})[lang];
 const fmt=x=>x.toLocaleString(locale(),{minimumFractionDigits:1,maximumFractionDigits:1});
-// --- rules: sc = Scandinavian (15 boxes), us = American (13 boxes, Yatzy bonus and joker) ---
+// --- rules: sc = Scandinavian (15 boxes), us = American (13 boxes, Yatzy bonus and joker),
+// de = German (as American, but 50 per extra Yatzy, which gives any free box its maximum) ---
 // cats: which name in i18n (cats) each box has. The order is the same as in the solver.
 const RS={
-  sc:{n:15,cats:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],bonus:50,yz:14,avg:248.44,file:'yatzy_ev.bin.gz',size:1772898,len:32768*64,key:''},
-  us:{n:13,cats:[0,1,2,3,4,5,8,9,12,10,11,14,13],bonus:35,yz:11,avg:254.59,file:'yatzy_us_ev.bin.gz',size:657364,len:16384*64,key:'_us'}};
-// Default: Nordic language, region or time zone gives Scandinavian rules, everyone else American. Those who already have the app keep Scandinavian.
+  sc:{n:15,cats:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],bonus:50,yz:14,yp:0,avg:248.44,file:'yatzy_ev.bin.gz',size:1772898,len:32768*64,key:''},
+  us:{n:13,cats:[0,1,2,3,4,5,8,9,12,10,11,14,13],bonus:35,yz:11,yp:100,avg:254.59,file:'yatzy_us_ev.bin.gz',size:657364,len:16384*64,key:'_us'},
+  de:{n:13,cats:[0,1,2,3,4,5,8,9,12,10,11,14,13],bonus:35,yz:11,yp:50,avg:250.77,file:'yatzy_de_ev.bin.gz',size:658858,len:16384*64,key:'_de'}};
+const suf=x=>({sc:'Sc',us:'Us',de:'De'})[x];
+// Default: Nordic language, region or time zone gives Scandinavian rules, German language or German-speaking country German, everyone else American. Those who already have the app keep Scandinavian.
 const detectRule=()=>{
   if(store.get('seenIntro',false)||store.get('game',null))return 'sc';
   const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']).map(String);
   if(/^(sv|nb|nn|no|da|fi|is|fo)\b/i.test(ls[0])||/[-_](SE|NO|DK|FI|IS|FO|AX|GL|SJ)\b/i.test(ls[0]))return 'sc';
+  if(/^de\b/i.test(ls[0])||/[-_](DE|AT|CH|LI)\b/i.test(ls[0]))return 'de';
   let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-  return /^(Europe\/(Stockholm|Oslo|Copenhagen|Helsinki|Mariehamn)|Atlantic\/(Reykjavik|Faroe|Faeroe)|Arctic\/Longyearbyen|America\/(Nuuk|Godthab))$/.test(z)?'sc':'us'};
+  return /^(Europe\/(Stockholm|Oslo|Copenhagen|Helsinki|Mariehamn)|Atlantic\/(Reykjavik|Faroe|Faeroe)|Arctic\/Longyearbyen|America\/(Nuuk|Godthab))$/.test(z)?'sc':/^Europe\/(Berlin|Busingen|Vienna|Zurich|Vaduz)$/.test(z)?'de':'us'};
 let rule=store.get('rule',null);if(!RS[rule]){rule=detectRule();store.set('rule',rule)}
 let R=RS[rule];
 // --- where are we running ---
@@ -228,6 +233,7 @@ const scoreUs=(c,k,joker)=>{
   return [mx>=3?sum:0,mx>=4?sum:0,joker||c.includes(3)&&c.includes(2)?25:0,joker||run>=4?30:0,joker||run>=5?40:0,mx===5?50:0,sum][k-6]};
 RS.sc.SC=rolls.map(c=>Array.from({length:15},(_,k)=>scoreOf(c,k)));
 RS.us.SC=rolls.map(c=>Array.from({length:13},(_,k)=>scoreUs(c,k,false)));RS.us.JK=rolls.map(c=>Array.from({length:13},(_,k)=>scoreUs(c,k,true)));
+RS.de.SC=RS.us.SC;const TOP=[5,10,15,20,25,30,30,30,25,30,40,50,30];
 const FIVE=rolls.map(c=>c.indexOf(5));
 // Which boxes may be used for roll r, and what do they give? y50 = the Yatzy box holds 50.
 const options=(mask,y50,r)=>{
@@ -238,13 +244,14 @@ const options=(mask,y50,r)=>{
     if(ks.includes(f)){ks=[f];joker='up'}
     else if(ks.some(k=>k>5)){ks=ks.filter(k=>k>5);sc=R.JK[r];joker='low'}
     else joker='zero'}
+  if(R===RS.de&&f>=0&&y50){plus=50;sc=TOP;joker='free'}
   return {ks,sc,plus,joker}};
 const tr=keeps.map(kc=>{const m=5-kc.reduce((a,b)=>a+b,0),out=[];rolls.forEach((rc,r)=>{let ok=true,p=fact(m);for(let f=0;f<6;f++){const a=rc[f]-kc[f];if(a<0){ok=false;break}p/=fact(a)}if(ok){p/=6**m;out.push([r,p])}});return out});
 const subKeeps=rolls.map(c=>{const out=[];const rec=(f,cur)=>{if(f===6){out.push(keepIx.get(cur.join('')));return}for(let k=0;k<=c[f];k++){cur[f]=k;rec(f+1,cur)}cur[f]=0};rec(0,[0,0,0,0,0,0]);return out});
 // --- strategy table ---
 let T=null;
 const E=(mask,up,y50)=>T[(mask|(y50?8192:0))*64+up]/100;
-const catVal=(mask,up,y50,k,o)=>{const s=o.sc[k];let nu=up,b=o.plus;if(k<6){nu=up+s;if(nu>=63){nu=63;if(up<63)b+=R.bonus}}return s+b+E(mask|1<<k,nu,y50||R===RS.us&&k===R.yz&&s===50)};
+const catVal=(mask,up,y50,k,o)=>{const s=o.sc[k];let nu=up,b=o.plus;if(k<6){nu=up+s;if(nu>=63){nu=63;if(up<63)b+=R.bonus}}return s+b+E(mask|1<<k,nu,y50||R.yp>0&&k===R.yz&&s===50)};
 const ev3=(mask,up,y50)=>rolls.map((_,r)=>{const o=options(mask,y50,r);let b=-1;for(const k of o.ks){const v=catVal(mask,up,y50,k,o);if(v>b)b=v}return b});
 const keepEV=arr=>tr.map(l=>l.reduce((a,[r,p])=>a+p*arr[r],0));
 const stage=arr=>{const kv=keepEV(arr);return rolls.map((_,r)=>Math.max(...subKeeps[r].map(i=>kv[i])))};
@@ -254,7 +261,7 @@ const fresh=()=>({mask:0,up:0,scored:0,round:1,rollNo:0,dice:[1,1,1,1,1],held:[f
 const counts=d=>{const c=[0,0,0,0,0,0];d.forEach(v=>c[v-1]++);return c};
 const keepText=c=>{const a=[];c.forEach((n,f)=>{for(let i=0;i<n;i++)a.push(f+1)});return a.length?t('keep',{d:a.join('-')}):t('rerollAll')};
 const moveText=m=>m.t==='cat'?t('scoreOn',{c:cat(m.k)}):m.t==='keepRoll'?t('keepAndRoll',{k:keepText(keeps[m.k])}):keepText(keeps[m.k]);
-const y50=()=>R===RS.us&&S.sheet[R.yz]===50;
+const y50=()=>R.yp>0&&S.sheet[R.yz]===50;
 let cache=null;
 const analysis=()=>{
   if(!T||S.rollNo===0||S.round>R.n)return null;
@@ -275,11 +282,11 @@ const pips={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,2
 const dieSvg=v=>`<svg viewBox="0 0 100 100" aria-hidden="true">${pips[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${v===1?'#b3121c':'#1c1416'}"/>`).join('')}</svg>`;
 const showHints=()=>hasPro()?$('hints').checked:S.tipOn;
 let statsRule=rule;
-const segs=()=>document.querySelectorAll('.seg').forEach(d=>{const cur=d.dataset.seg==='stats'?statsRule:rule;d.setAttribute('aria-label',t('ruleSet'));d.innerHTML=['sc','us'].map(x=>`<button data-rule="${x}" aria-pressed="${x===cur}">${t(x==='us'?'ruleUs':'ruleSc')}</button>`).join('')});
+const segs=()=>document.querySelectorAll('.seg').forEach(d=>{const cur=d.dataset.seg==='stats'?statsRule:rule;d.setAttribute('aria-label',t('ruleSet'));d.innerHTML=Object.keys(RS).map(x=>`<button data-rule="${x}" aria-pressed="${x===cur}">${t('rule'+suf(x))}</button>`).join('')});
 const applyTexts=()=>{
   document.documentElement.lang={no:'nb'}[lang]||lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
-  document.querySelectorAll('.privLink').forEach(a=>a.href='https://21mentor.com/yatzy/privacy.html#'+lang);$('tag').textContent=t(rule==='us'?'tagUs':'tag');$('rulesTitle').textContent=t('rules')+' – '+t(rule==='us'?'ruleUs':'ruleSc').toLocaleLowerCase(locale());$('rulesBody').innerHTML=t(rule==='us'?'rulesHtmlUs':'rulesHtml');
+  document.querySelectorAll('.privLink').forEach(a=>a.href='https://21mentor.com/yatzy/privacy.html#'+lang);$('tag').textContent=t(rule==='sc'?'tag':'tag'+suf(rule));$('rulesTitle').textContent=t('rules')+' – '+t('rule'+suf(rule)).toLocaleLowerCase(locale());$('rulesBody').innerHTML=t(rule==='sc'?'rulesHtml':'rulesHtml'+suf(rule));
   $('rounds').textContent=R.n;$('sheetNote').textContent=t('sheetNote',{x:fmt(R.avg)});segs();$('ver').textContent=VERSION;
   $('langSel').innerHTML=Object.keys(L).map(k=>`<option value="${k}"${k===lang?' selected':''}>${L[k].langName}</option>`).join('')};
 const renderTrial=()=>{const b=$('trialBtn');if(!PRO_LOCK){b.hidden=true;return}b.hidden=false;b.textContent=pro?t('proLine'):trialLeft()>0?t('trialLine',{n:trialLeft()}):'⭐ '+t('unlock')};
@@ -290,7 +297,7 @@ const render=anim=>{
     if(a.cats[0][2]>0){const q=R.cats[k];
       if(q<6)u[q]=c[q];
       else if(R===RS.sc&&q<=9){const n=[2,2,3,4][q-6];let f=0;for(let v=5;v>=0&&f<(q===7?2:1);v--)if(c[v]>=n){u[v]=n;f++}}
-      else if(R===RS.us&&q===10&&!a.joker){const s=[2,1,0].find(s=>[0,1,2,3].every(i=>c[s+i]));for(let i=0;i<4;i++)u[s+i]=1}
+      else if(R!==RS.sc&&q===10&&!a.joker){const s=[2,1,0].find(s=>[0,1,2,3].every(i=>c[s+i]));for(let i=0;i<4;i++)u[s+i]=1}
       else u.forEach((_,i)=>u[i]=c[i])}
     bestHeld=S.dice.map(v=>{if(u[v-1]>0){u[v-1]--;return true}return false})}
   else if(a&&hints&&!a.catBest&&S.rollNo<3){const kc=keeps[a.bestKeep].slice();bestHeld=S.dice.map(v=>{if(kc[v-1]>0){kc[v-1]--;return true}return false})}
@@ -319,10 +326,10 @@ const render=anim=>{
   rows.push(`<tr class="sum"><td>${t('sum')} <small>${upSum>=63||S.mask%64===63?'':'('+t('toBonus',{n:63-upSum})+')'}</small></td><td class="n">${upSum}</td></tr>`);
   rows.push(`<tr class="sum"><td>${t('bonus')}</td><td class="n">${S.bonus||0}</td></tr>`);
   for(let k=6;k<R.n;k++)rows.push(catRow(k));
-  if(R===RS.us)rows.push(`<tr class="sum"><td>${t('yBonus')}</td><td class="n">${(S.yb||0)*100}</td></tr>`);
+  if(R.yp)rows.push(`<tr class="sum"><td>${t('yBonus')}</td><td class="n">${(S.yb||0)*R.yp}</td></tr>`);
   rows.push(`<tr class="sum"><td>${t('total')}</td><td class="n">${S.scored}</td></tr>`);
   $('sheet').innerHTML=rows.join('');
-  const jk=$('joker');jk.hidden=!(a&&a.joker);if(a&&a.joker)jk.textContent=(a.plus?t('jokerPlus')+' ':'')+t({up:'jokerUp',low:'jokerLow',zero:'jokerZero'}[a.joker],{c:cat(FIVE[a.r])});
+  const jk=$('joker');jk.hidden=!(a&&a.joker);if(a&&a.joker)jk.textContent=(a.plus?t('jokerPlus',{p:R.yp})+' ':'')+t({up:'jokerUp',low:'jokerLow',zero:'jokerZero',free:'jokerFree'}[a.joker],{c:cat(FIVE[a.r])});
   if(hints&&a){const ct=$('coachText');if(ct)ct.innerHTML=a.catBest?t('bestNowCat',{c:cat(a.cats[0][0])}):t('bestNowKeep',{k:keepText(keeps[a.bestKeep])})}
   renderTrial();save()};
 const coachBox=(html)=>{$('coach').innerHTML=`<h2>${t('coach')}</h2>${html}`};
@@ -341,7 +348,7 @@ const doRoll=()=>{
 const doScore=k=>{
   if(!T||S.rollNo===0||S.sheet[k]!=null||S.round>R.n)return;
   const a=analysis(),x=a.cats.find(x=>x[0]===k);if(!x)return;
-  const loss=Math.max(0,a.best-x[1]),s=x[2],extra=a.plus?' '+t('jokerPlus'):'';S.loss+=loss;
+  const loss=Math.max(0,a.best-x[1]),s=x[2],extra=a.plus?' '+t('jokerPlus',{p:R.yp}):'';S.loss+=loss;
   record({t:'cat',k,s},a,loss);
   if(loss<0.005)say(true,t('youScored',{s,c:cat(k)})+extra+' '+t('right'));
   else say(false,t('youScored',{s,c:cat(k)})+extra+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}));
@@ -399,7 +406,7 @@ const showStats=()=>{
    <div class="stat"><b>${y}</b><span>${t('yatzys')}</span></div><div class="stat"><b>${Math.round(b/n*100)} %</b><span>${t('bonuses')}</span></div></div>
    <h3>${t('last10')}</h3><div class="bars">${last.map(g=>`<div style="height:${Math.round(g.s/mx*100)}%"><span>${g.s}</span></div>`).join('')}</div>`;
   open('statsDlg')};
-$('resetStats').addEventListener('click',()=>{if(confirm(t('confirmReset',{r:t(statsRule==='us'?'ruleUs':'ruleSc').toLocaleLowerCase(locale())}))){store.set('stats'+RS[statsRule].key,[]);showStats()}});
+$('resetStats').addEventListener('click',()=>{if(confirm(t('confirmReset',{r:t('rule'+suf(statsRule)).toLocaleLowerCase(locale())}))){store.set('stats'+RS[statsRule].key,[]);showStats()}});
 $('menuBtn').addEventListener('click',()=>open('menuDlg'));
 $('mStats').addEventListener('click',()=>{close('menuDlg');statsRule=rule;showStats()});
 $('mRules').addEventListener('click',()=>{close('menuDlg');open('rulesDlg')});
