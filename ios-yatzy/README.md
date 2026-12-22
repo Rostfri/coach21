@@ -1,7 +1,7 @@
 # Yatzy Mentor för iPhone
 
 Samma uppbyggnad som 21Mentors iPhone-app (se `../ios/README.md`), men visar Yatzy-webbappen i `../yatzy/`
-(index.html, i18n.js och strategitabellen yatzy_ev.bin.gz kopieras in vid varje bygge).
+(index.html, i18n.js och strategitabellerna yatzy_ev.bin.gz och yatzy_us_ev.bin.gz kopieras in vid varje bygge).
 
 - **Paket-id:** `com.mentor21.yatzy`, **produkt-id för Pro:** `yatzy_pro` (engångsköp, Non-Consumable)
 - Byggs och laddas upp till TestFlight av GitHub Actions: `.github/workflows/ios-yatzy.yml`

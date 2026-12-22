@@ -4,6 +4,14 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>sv</string>
+		<string>nb</string>
+		<string>da</string>
+		<string>fi</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Yatzy Mentor</string>
 	<key>CFBundleExecutable</key>

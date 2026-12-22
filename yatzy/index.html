@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yatzy Mentor – Yatzy med coach</title>
-<meta name="description" content="Spela Yatzy med skandinaviska regler och en coach som visar bästa draget och vad varje misstag kostar. Play Yatzy with a coach that shows the best move.">
+<meta name="description" content="Spela Yatzy med skandinaviska eller amerikanska regler och en coach som visar bästa draget och vad varje misstag kostar. Play Yatzy with a coach that shows the best move.">
 <meta name="theme-color" content="#7a141b">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -110,13 +110,17 @@ dialog button.tap,.menu-list a.tap{box-shadow:0 0 0 3px var(--gold)}
 .stat{background:light-dark(#f6eff0,#2a1f22);border-radius:14px;padding:12px}
 .stat b{display:block;font-size:24px;font-family:var(--round)}
 .stat span{font-size:13px;color:var(--soft)}
-.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:8px;border-bottom:1px solid var(--line)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:26px;border-bottom:1px solid var(--line)}
 .bars div{flex:1;background:var(--bg);border-radius:6px 6px 0 0;position:relative;min-height:4px}
 .bars div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--soft)}
 .review-item{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
 .review-item .cost{font-weight:700;color:var(--bad);grid-row:span 2;align-self:center}
 .review-item .bt{color:var(--soft);font-size:14px}
 select{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:light-dark(#f2eaea,#2c2124);border-radius:12px;padding:4px}
+.dlg .seg button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;padding:0 6px;display:block;text-align:center}
+.dlg .seg button[aria-pressed=true]{background:var(--bg);color:#fff}
+.joker{background:var(--gold);color:#3a2400;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:15px;font-weight:600}
 footer{text-align:center;color:#ffd9dc;font-size:13px;padding:0 16px 24px}
 footer a{color:#ffd9dc}
 </style>
@@ -129,7 +133,7 @@ footer a{color:#ffd9dc}
 <div class="trial"><button id="trialBtn" hidden></button></div>
 <main>
 <section class="table" id="tableSec">
- <div class="status"><span><span data-t="round"></span> <b id="round">1</b> <span data-t="of"></span> 15</span><span><span data-t="roll"></span> <b id="rollNo">0</b> <span data-t="of"></span> 3</span><span><span data-t="score"></span> <b id="score">0</b></span><span><span data-t="expect"></span> <b id="expect">–</b></span></div>
+ <div class="status"><span><span data-t="round"></span> <b id="round">1</b> <span data-t="of"></span> <span id="rounds">15</span></span><span><span data-t="roll"></span> <b id="rollNo">0</b> <span data-t="of"></span> 3</span><span><span data-t="score"></span> <b id="score">0</b></span><span><span data-t="expect"></span> <b id="expect">–</b></span></div>
  <div class="dice" id="dice"></div>
  <p class="held-note" id="heldNote"></p>
  <div class="actions">
@@ -141,29 +145,31 @@ footer a{color:#ffd9dc}
 </section>
 <section class="sheet" id="sheetSec">
  <h2 data-t="sheet"></h2>
+ <p class="joker" id="joker" role="status" hidden></p>
  <table><tbody id="sheet"></tbody></table>
- <p><small data-t="sheetNote"></small></p>
+ <p><small id="sheetNote"></small></p>
 </section>
 </main>
 <footer><a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a> · Yatzy Mentor <span id="ver"></span></footer>
 
 <dialog id="endDlg"><div class="dlg"><h2 id="endTitle"></h2><p id="endText"></p><p id="endExtra" class="muted"></p><div class="row"><button class="btn plain" id="reviewBtn" data-t="reviewBtn"></button><button class="btn solid" id="againBtn" data-t="playAgain"></button></div></div></dialog>
 <dialog id="reviewDlg"><div class="dlg"><h2 data-t="reviewTitle"></h2><div id="reviewBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
-<dialog id="statsDlg"><div class="dlg"><h2 data-t="stats"></h2><div id="statsBody"></div><div class="row"><button class="btn plain" id="resetStats" data-t="resetStats"></button><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
-<dialog id="rulesDlg"><div class="dlg"><h2 data-t="rules"></h2><div id="rulesBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
+<dialog id="statsDlg"><div class="dlg"><h2 data-t="stats"></h2><div class="seg" data-seg="stats" role="group"></div><div id="statsBody"></div><div class="row"><button class="btn plain" id="resetStats" data-t="resetStats"></button><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
+<dialog id="rulesDlg"><div class="dlg"><h2 id="rulesTitle"></h2><div id="rulesBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="menuDlg"><div class="dlg"><h2 data-t="menu"></h2><div class="menu-list">
  <button id="newBtn" data-t="newGame"></button><button id="mStats" data-t="stats"></button><button id="mRules" data-t="rules"></button><button id="mPro">⭐ Pro</button>
+ <div style="display:grid;gap:4px;margin-top:6px"><span class="muted" data-t="ruleSet"></span><div class="seg" data-seg="game" role="group"></div><span class="muted" data-t="ruleKeep"></span></div>
  <label style="display:grid;gap:4px;margin-top:6px"><span class="muted" data-t="language"></span><select id="langSel"></select></label>
  <a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a><a href="mailto:hello21mentor@gmail.com?subject=Yatzy%20Mentor" data-t="support"></a>
 </div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="confirmNewDlg"><div class="dlg"><h2 data-t="newGame"></h2><p data-t="confirmNew"></p><div class="row"><button class="btn plain" data-close data-t="cancel"></button><button class="btn solid" id="confirmNewBtn" data-t="newGame"></button></div></div></dialog>
-<dialog id="introDlg"><div class="dlg"><h2 data-t="introTitle"></h2><p data-t="introText"></p><p><b data-t="introTrial"></b></p><div class="row"><button class="btn plain" id="introRules" data-t="rules"></button><button class="btn solid" data-close data-t="start"></button></div></div></dialog>
+<dialog id="introDlg"><div class="dlg"><h2 data-t="introTitle"></h2><p data-t="introText"></p><p class="muted" style="margin-bottom:4px" data-t="introRule"></p><div class="seg" data-seg="game" role="group"></div><p><b data-t="introTrial"></b></p><div class="row"><button class="btn plain" id="introRules" data-t="rules"></button><button class="btn solid" data-close autofocus data-t="start"></button></div></div></dialog>
 <dialog id="proDlg"><div class="dlg"><h2 data-t="proTitle"></h2><p id="proText"></p><ul id="proList"></ul><p id="proMsg" class="muted"></p><div class="row" id="proRow"><button class="btn solid" id="proBuy"></button><button class="btn plain" id="proRestore" hidden data-t="restore"></button><button class="btn plain" data-close data-t="close"></button></div></div></dialog>
 
 <script src="i18n.js"></script>
 <script>
 {
-const VERSION='1.0.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
+const VERSION='1.1.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
 const VERIFY_URL=(/^(localhost|127\.)/.test(location.hostname)?'http://127.0.0.1:8787':'https://play.21mentor.com')+'/play/verify';
 const PLAY_BILLING='https://play.google.com/billing';
 const $=i=>document.getElementById(i);
@@ -173,9 +179,23 @@ const store={get(k,d){try{const v=localStorage.getItem('ym_'+k);return v==null?d
 const detect=()=>{for(const l of navigator.languages||[navigator.language||'en']){const b=String(l).toLowerCase().slice(0,2);if(b==='sv')return 'sv';if(b==='nb'||b==='nn'||b==='no')return 'no';if(b==='da')return 'da';if(b==='fi')return 'fi';if(b==='en')return 'en'}return 'en'};
 let lang=store.get('lang',null)||detect();if(!L[lang])lang='en';
 const t=(k,v={})=>String((L[lang][k]??L.en[k]??k)).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
-const cat=k=>L[lang].cats[k];
+const cat=k=>L[lang].cats[R.cats[k]];
 const locale=()=>({sv:'sv-SE',en:'en-GB',no:'nb-NO',da:'da-DK',fi:'fi-FI'})[lang];
 const fmt=x=>x.toLocaleString(locale(),{minimumFractionDigits:1,maximumFractionDigits:1});
+// --- rules: sc = Scandinavian (15 boxes), us = American (13 boxes, Yatzy bonus and joker) ---
+// cats: which name in i18n (cats) each box has. The order is the same as in the solver.
+const RS={
+  sc:{n:15,cats:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],bonus:50,yz:14,avg:248.44,file:'yatzy_ev.bin.gz',size:1772898,len:32768*64,key:''},
+  us:{n:13,cats:[0,1,2,3,4,5,8,9,12,10,11,14,13],bonus:35,yz:11,avg:254.59,file:'yatzy_us_ev.bin.gz',size:657364,len:16384*64,key:'_us'}};
+// Default: Nordic language, region or time zone gives Scandinavian rules, everyone else American. Those who already have the app keep Scandinavian.
+const detectRule=()=>{
+  if(store.get('seenIntro',false)||store.get('game',null))return 'sc';
+  const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']).map(String);
+  if(/^(sv|nb|nn|no|da|fi|is|fo)\b/i.test(ls[0])||/[-_](SE|NO|DK|FI|IS|FO|AX|GL|SJ)\b/i.test(ls[0]))return 'sc';
+  let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  return /^(Europe\/(Stockholm|Oslo|Copenhagen|Helsinki|Mariehamn)|Atlantic\/(Reykjavik|Faroe|Faeroe)|Arctic\/Longyearbyen|America\/(Nuuk|Godthab))$/.test(z)?'sc':'us'};
+let rule=store.get('rule',null);if(!RS[rule]){rule=detectRule();store.set('rule',rule)}
+let R=RS[rule];
 // --- where are we running ---
 try{if(document.referrer.startsWith('android-app://'+PKG))sessionStorage.setItem('ym_app','1')}catch(e){}
 const IOS_APP=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.c21);
@@ -202,63 +222,87 @@ const scoreOf=(c,k)=>{
   if(k===12)return c.includes(3)&&c.includes(2)?sum:0;
   if(k===13)return sum;
   return c.includes(5)?50:0};
-const SC=rolls.map(c=>Array.from({length:15},(_,k)=>scoreOf(c,k)));
+const scoreUs=(c,k,joker)=>{
+  if(k<6)return c[k]*(k+1);
+  const sum=c.reduce((a,x,f)=>a+x*(f+1),0),mx=Math.max(...c);let run=0,n=0;for(const x of c){n=x?n+1:0;run=Math.max(run,n)}
+  return [mx>=3?sum:0,mx>=4?sum:0,joker||c.includes(3)&&c.includes(2)?25:0,joker||run>=4?30:0,joker||run>=5?40:0,mx===5?50:0,sum][k-6]};
+RS.sc.SC=rolls.map(c=>Array.from({length:15},(_,k)=>scoreOf(c,k)));
+RS.us.SC=rolls.map(c=>Array.from({length:13},(_,k)=>scoreUs(c,k,false)));RS.us.JK=rolls.map(c=>Array.from({length:13},(_,k)=>scoreUs(c,k,true)));
+const FIVE=rolls.map(c=>c.indexOf(5));
+// Which boxes may be used for roll r, and what do they give? y50 = the Yatzy box holds 50.
+const options=(mask,y50,r)=>{
+  let ks=[],sc=R.SC[r],plus=0,joker='';for(let k=0;k<R.n;k++)if(!(mask>>k&1))ks.push(k);
+  const f=FIVE[r];
+  if(R===RS.us&&f>=0&&mask>>R.yz&1){
+    if(y50)plus=100;
+    if(ks.includes(f)){ks=[f];joker='up'}
+    else if(ks.some(k=>k>5)){ks=ks.filter(k=>k>5);sc=R.JK[r];joker='low'}
+    else joker='zero'}
+  return {ks,sc,plus,joker}};
 const tr=keeps.map(kc=>{const m=5-kc.reduce((a,b)=>a+b,0),out=[];rolls.forEach((rc,r)=>{let ok=true,p=fact(m);for(let f=0;f<6;f++){const a=rc[f]-kc[f];if(a<0){ok=false;break}p/=fact(a)}if(ok){p/=6**m;out.push([r,p])}});return out});
 const subKeeps=rolls.map(c=>{const out=[];const rec=(f,cur)=>{if(f===6){out.push(keepIx.get(cur.join('')));return}for(let k=0;k<=c[f];k++){cur[f]=k;rec(f+1,cur)}cur[f]=0};rec(0,[0,0,0,0,0,0]);return out});
 // --- strategy table ---
 let T=null;
-const E=(mask,up)=>T[mask*64+up]/100;
-const catVal=(mask,up,r,k)=>{const s=SC[r][k];let nu=up,b=0;if(k<6){nu=up+s;if(nu>=63){nu=63;if(up<63)b=50}}return s+b+E(mask|1<<k,nu)};
-const ev3=(mask,up)=>rolls.map((_,r)=>{let b=-1;for(let k=0;k<15;k++)if(!(mask>>k&1)){const v=catVal(mask,up,r,k);if(v>b)b=v}return b});
+const E=(mask,up,y50)=>T[(mask|(y50?8192:0))*64+up]/100;
+const catVal=(mask,up,y50,k,o)=>{const s=o.sc[k];let nu=up,b=o.plus;if(k<6){nu=up+s;if(nu>=63){nu=63;if(up<63)b+=R.bonus}}return s+b+E(mask|1<<k,nu,y50||R===RS.us&&k===R.yz&&s===50)};
+const ev3=(mask,up,y50)=>rolls.map((_,r)=>{const o=options(mask,y50,r);let b=-1;for(const k of o.ks){const v=catVal(mask,up,y50,k,o);if(v>b)b=v}return b});
 const keepEV=arr=>tr.map(l=>l.reduce((a,[r,p])=>a+p*arr[r],0));
 const stage=arr=>{const kv=keepEV(arr);return rolls.map((_,r)=>Math.max(...subKeeps[r].map(i=>kv[i])))};
 // --- game state ---
 let S;
-const fresh=()=>({mask:0,up:0,scored:0,round:1,rollNo:0,dice:[1,1,1,1,1],held:[false,false,false,false,false],sheet:Array(15).fill(null),loss:0,bonus:0,log:[],tips:FREE_TIPS,tipOn:false,done:false});
+const fresh=()=>({mask:0,up:0,scored:0,round:1,rollNo:0,dice:[1,1,1,1,1],held:[false,false,false,false,false],sheet:Array(R.n).fill(null),loss:0,bonus:0,yb:0,log:[],tips:FREE_TIPS,tipOn:false,done:false});
 const counts=d=>{const c=[0,0,0,0,0,0];d.forEach(v=>c[v-1]++);return c};
 const keepText=c=>{const a=[];c.forEach((n,f)=>{for(let i=0;i<n;i++)a.push(f+1)});return a.length?t('keep',{d:a.join('-')}):t('rerollAll')};
 const moveText=m=>m.t==='cat'?t('scoreOn',{c:cat(m.k)}):m.t==='keepRoll'?t('keepAndRoll',{k:keepText(keeps[m.k])}):keepText(keeps[m.k]);
+const y50=()=>R===RS.us&&S.sheet[R.yz]===50;
 let cache=null;
 const analysis=()=>{
-  if(!T||S.rollNo===0||S.round>15)return null;
-  const key=JSON.stringify([S.mask,S.up,S.rollNo,S.dice]);
+  if(!T||S.rollNo===0||S.round>R.n)return null;
+  const key=JSON.stringify([rule,S.mask,S.up,y50(),S.rollNo,S.dice]);
   if(cache&&cache.key===key)return cache;
   const r=rollIx.get(counts(S.dice).join(''));
-  const e3=ev3(S.mask,S.up);
-  const cats=[];for(let k=0;k<15;k++)if(!(S.mask>>k&1))cats.push([k,catVal(S.mask,S.up,r,k)]);
+  const e3=ev3(S.mask,S.up,y50()),o=options(S.mask,y50(),r);
+  const cats=o.ks.map(k=>[k,catVal(S.mask,S.up,y50(),k,o),o.sc[k]]); // [box, expected value, points]
   cats.sort((a,b)=>b[1]-a[1]);
   let kv=null,bestKeep=null,bestKeepV=-1;
   if(S.rollNo<3){kv=keepEV(S.rollNo===2?e3:stage(e3));for(const i of subKeeps[r])if(kv[i]>bestKeepV+1e-9){bestKeepV=kv[i];bestKeep=i}}
   const best=Math.max(cats[0][1],bestKeepV),catBest=cats[0][1]>=bestKeepV-1e-9;
-  cache={key,r,cats,kv,bestKeep,bestKeepV,best,catBest};
+  cache={key,r,cats,joker:o.joker,plus:o.plus,kv,bestKeep,bestKeepV,best,catBest};
   return cache};
 const bestMove=a=>a.catBest?{t:'cat',k:a.cats[0][0]}:{t:'keepRoll',k:a.bestKeep};
 // --- render ---
 const pips={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]};
 const dieSvg=v=>`<svg viewBox="0 0 100 100" aria-hidden="true">${pips[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${v===1?'#b3121c':'#1c1416'}"/>`).join('')}</svg>`;
 const showHints=()=>hasPro()?$('hints').checked:S.tipOn;
+let statsRule=rule;
+const segs=()=>document.querySelectorAll('.seg').forEach(d=>{const cur=d.dataset.seg==='stats'?statsRule:rule;d.setAttribute('aria-label',t('ruleSet'));d.innerHTML=['sc','us'].map(x=>`<button data-rule="${x}" aria-pressed="${x===cur}">${t(x==='us'?'ruleUs':'ruleSc')}</button>`).join('')});
 const applyTexts=()=>{
   document.documentElement.lang={no:'nb'}[lang]||lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
-  document.querySelectorAll('.privLink').forEach(a=>a.href='https://21mentor.com/yatzy/privacy.html#'+lang);$('tag').textContent=t('tag');$('rulesBody').innerHTML=t('rulesHtml');$('ver').textContent=VERSION;
+  document.querySelectorAll('.privLink').forEach(a=>a.href='https://21mentor.com/yatzy/privacy.html#'+lang);$('tag').textContent=t(rule==='us'?'tagUs':'tag');$('rulesTitle').textContent=t('rules')+' – '+t(rule==='us'?'ruleUs':'ruleSc').toLocaleLowerCase(locale());$('rulesBody').innerHTML=t(rule==='us'?'rulesHtmlUs':'rulesHtml');
+  $('rounds').textContent=R.n;$('sheetNote').textContent=t('sheetNote',{x:fmt(R.avg)});segs();$('ver').textContent=VERSION;
   $('langSel').innerHTML=Object.keys(L).map(k=>`<option value="${k}"${k===lang?' selected':''}>${L[k].langName}</option>`).join('')};
 const renderTrial=()=>{const b=$('trialBtn');if(!PRO_LOCK){b.hidden=true;return}b.hidden=false;b.textContent=pro?t('proLine'):trialLeft()>0?t('trialLine',{n:trialLeft()}):'⭐ '+t('unlock')};
 const render=anim=>{
   const a=analysis(),hints=showHints(),p=hasPro();
   let bestHeld=null;
   if(a&&hints&&a.catBest&&S.rollNo<=3){const k=a.cats[0][0],c=[0,0,0,0,0,0];S.dice.forEach(v=>c[v-1]++);const u=[0,0,0,0,0,0];
-    if(SC[a.r][k]>0){if(k<6)u[k]=c[k];else if(k<=9){const n=[2,2,3,4][k-6];let f=0;for(let v=5;v>=0&&f<(k===7?2:1);v--)if(c[v]>=n){u[v]=n;f++}}else u.forEach((_,i)=>u[i]=c[i])}
+    if(a.cats[0][2]>0){const q=R.cats[k];
+      if(q<6)u[q]=c[q];
+      else if(R===RS.sc&&q<=9){const n=[2,2,3,4][q-6];let f=0;for(let v=5;v>=0&&f<(q===7?2:1);v--)if(c[v]>=n){u[v]=n;f++}}
+      else if(R===RS.us&&q===10&&!a.joker){const s=[2,1,0].find(s=>[0,1,2,3].every(i=>c[s+i]));for(let i=0;i<4;i++)u[s+i]=1}
+      else u.forEach((_,i)=>u[i]=c[i])}
     bestHeld=S.dice.map(v=>{if(u[v-1]>0){u[v-1]--;return true}return false})}
   else if(a&&hints&&!a.catBest&&S.rollNo<3){const kc=keeps[a.bestKeep].slice();bestHeld=S.dice.map(v=>{if(kc[v-1]>0){kc[v-1]--;return true}return false})}
-  const idle=S.rollNo===0&&S.round<=15;
-  $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${idle?' idle':''}${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" data-tag="${t('heldTag')}" ${S.rollNo===0||S.rollNo===3||S.round>15?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
-  $('round').textContent=Math.min(S.round,15);$('rollNo').textContent=S.rollNo;$('score').textContent=S.scored;
-  $('expect').textContent=T?(a?fmt(S.scored+a.best):S.round>15?S.scored:fmt(S.scored+E(S.mask,S.up))):'–';
+  const idle=S.rollNo===0&&S.round<=R.n;
+  $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${idle?' idle':''}${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" data-tag="${t('heldTag')}" ${S.rollNo===0||S.rollNo===3||S.round>R.n?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
+  $('round').textContent=Math.min(S.round,R.n);$('rollNo').textContent=S.rollNo;$('score').textContent=S.scored;
+  $('expect').textContent=T?(a?fmt(S.scored+a.best):S.round>R.n?S.scored:fmt(S.scored+E(S.mask,S.up,y50()))):'–';
   const rb=$('rollBtn');
   if(!T){rb.disabled=true;rb.textContent=loadPct<0?t('loadFail'):t('loading',{p:loadPct})}
-  else if(S.round>15){rb.disabled=true;rb.textContent=t('btnOver')}
+  else if(S.round>R.n){rb.disabled=true;rb.textContent=t('btnOver')}
   else{const allH=S.rollNo>0&&S.held.every(h=>h);rb.disabled=S.rollNo>=3||allH;rb.textContent=S.rollNo===0?t('btnRoll'):S.rollNo>=3||allH?t('btnPick'):t('btnRollAgain')}
-  $('heldNote').textContent=S.round>15?'':S.rollNo===0?t('noteStart'):S.rollNo<3?(S.held.every(h=>h)?t('noteAllHeld'):t('noteMid')):t('noteLast');
+  $('heldNote').textContent=S.round>R.n?'':S.rollNo===0?t('noteStart'):S.rollNo<3?(S.held.every(h=>h)?t('noteAllHeld'):t('noteMid')):t('noteLast');
   // hints toggle (Pro) or tip button (free)
   $('hintsRow').hidden=!p;
   const tb=$('tipBtn');tb.hidden=p;
@@ -266,17 +310,19 @@ const render=anim=>{
   const rows=[];
   const catRow=k=>{
     if(S.sheet[k]!=null)return `<tr class="done${k===S.justK?' just':''}" data-k="${k}"><td>${cat(k)}</td><td class="n">${S.sheet[k]}</td></tr>`;
-    const can=S.rollNo>0&&S.round<=15,sc=can&&a?SC[a.r][k]:'',isBest=hints&&a&&a.catBest&&a.cats[0][0]===k;
-    const ev=hints&&a?`<span class="ev">${t('avg',{x:fmt(S.scored+a.cats.find(x=>x[0]===k)[1])})}</span>`:'';
+    const x=a&&a.cats.find(x=>x[0]===k),can=!!x,sc=can?x[2]:'',isBest=hints&&a&&a.catBest&&a.cats[0][0]===k;
+    const ev=hints&&x?`<span class="ev">${t('avg',{x:fmt(S.scored+x[1])})}</span>`:'';
     const cls=can&&a?(sc>0?' pts':' zero'):'',scH=can&&a&&sc>0?`<b class="pt">${sc}</b>`:sc;
     return `<tr class="open${can?' can':''}${cls}${isBest?' best':''}" data-k="${k}" tabindex="${can?0:-1}"><td>${cat(k)}${ev}</td><td class="n">${scH}</td></tr>`};
   for(let k=0;k<6;k++)rows.push(catRow(k));
   const upSum=S.sheet.slice(0,6).reduce((x,y)=>x+(y||0),0);
   rows.push(`<tr class="sum"><td>${t('sum')} <small>${upSum>=63||S.mask%64===63?'':'('+t('toBonus',{n:63-upSum})+')'}</small></td><td class="n">${upSum}</td></tr>`);
   rows.push(`<tr class="sum"><td>${t('bonus')}</td><td class="n">${S.bonus||0}</td></tr>`);
-  for(let k=6;k<15;k++)rows.push(catRow(k));
+  for(let k=6;k<R.n;k++)rows.push(catRow(k));
+  if(R===RS.us)rows.push(`<tr class="sum"><td>${t('yBonus')}</td><td class="n">${(S.yb||0)*100}</td></tr>`);
   rows.push(`<tr class="sum"><td>${t('total')}</td><td class="n">${S.scored}</td></tr>`);
   $('sheet').innerHTML=rows.join('');
+  const jk=$('joker');jk.hidden=!(a&&a.joker);if(a&&a.joker)jk.textContent=(a.plus?t('jokerPlus')+' ':'')+t({up:'jokerUp',low:'jokerLow',zero:'jokerZero'}[a.joker],{c:cat(FIVE[a.r])});
   if(hints&&a){const ct=$('coachText');if(ct)ct.innerHTML=a.catBest?t('bestNowCat',{c:cat(a.cats[0][0])}):t('bestNowKeep',{k:keepText(keeps[a.bestKeep])})}
   renderTrial();save()};
 const coachBox=(html)=>{$('coach').innerHTML=`<h2>${t('coach')}</h2>${html}`};
@@ -286,26 +332,27 @@ const say=(ok,detail)=>{
 // --- actions ---
 const record=(did,a,loss)=>{S.log.push({r:S.round,n:S.rollNo,did,best:bestMove(a),loss:Math.round(loss*100)/100})};
 const doRoll=()=>{
-  if(!T||S.rollNo>=3||S.round>15||(S.rollNo>0&&S.held.every(h=>h)))return;
+  if(!T||S.rollNo>=3||S.round>R.n||(S.rollNo>0&&S.held.every(h=>h)))return;
   if(S.rollNo>0){const a=analysis();const kept=[0,0,0,0,0,0];S.dice.forEach((v,i)=>{if(S.held[i])kept[v-1]++});const ki=keepIx.get(kept.join(''));const loss=Math.max(0,a.best-a.kv[ki]);S.loss+=loss;
     record({t:'keep',k:ki},a,loss);
     if(loss<0.005)say(true,t('youKept',{k:keepText(kept)})+' '+t('right'));
     else say(false,t('youKept',{k:keepText(kept)})+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}))}
   S.tipOn=false;S.dice=S.dice.map((v,i)=>S.held[i]?v:1+Math.floor(Math.random()*6));S.rollNo++;if(S.rollNo===3)S.held=[false,false,false,false,false];cache=null;render(true)};
 const doScore=k=>{
-  if(!T||S.rollNo===0||S.sheet[k]!=null||S.round>15)return;
-  const a=analysis(),v=a.cats.find(x=>x[0]===k)[1],loss=Math.max(0,a.best-v);S.loss+=loss;
-  const s=SC[a.r][k];
+  if(!T||S.rollNo===0||S.sheet[k]!=null||S.round>R.n)return;
+  const a=analysis(),x=a.cats.find(x=>x[0]===k);if(!x)return;
+  const loss=Math.max(0,a.best-x[1]),s=x[2],extra=a.plus?' '+t('jokerPlus'):'';S.loss+=loss;
   record({t:'cat',k,s},a,loss);
-  if(loss<0.005)say(true,t('youScored',{s,c:cat(k)})+' '+t('right'));
-  else say(false,t('youScored',{s,c:cat(k)})+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}));
+  if(loss<0.005)say(true,t('youScored',{s,c:cat(k)})+extra+' '+t('right'));
+  else say(false,t('youScored',{s,c:cat(k)})+extra+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}));
+  if(a.plus){S.yb=(S.yb||0)+1;S.scored+=a.plus}
   S.sheet[k]=s;S.scored+=s;S.mask|=1<<k;S.justK=k;
-  if(k<6){const nu=S.up+s;if(nu>=63&&S.up<63){S.bonus=50;S.scored+=50}S.up=Math.min(63,nu)}
+  if(k<6){const nu=S.up+s;if(nu>=63&&S.up<63){S.bonus=R.bonus;S.scored+=R.bonus}S.up=Math.min(63,nu)}
   S.tipOn=false;S.round++;S.rollNo=0;S.held=[false,false,false,false,false];cache=null;render(false);S.justK=null;
-  if(S.round>15)finish()};
+  if(S.round>R.n)finish()};
 const finish=()=>{
-  if(!S.done){S.done=true;const st=store.get('stats',[]);const prevBest=st.reduce((m,g)=>Math.max(m,g.s),0);
-    st.push({s:S.scored,l:Math.round(S.loss*10)/10,y:S.sheet[14]===50?1:0,b:S.bonus?1:0,d:Date.now()});store.set('stats',st.slice(-500));S.record=st.length>1&&S.scored>prevBest;save()}
+  if(!S.done){S.done=true;const st=store.get('stats'+R.key,[]);const prevBest=st.reduce((m,g)=>Math.max(m,g.s),0);
+    st.push({s:S.scored,l:Math.round(S.loss*10)/10,y:(S.sheet[R.yz]===50?1:0)+(S.yb||0),b:S.bonus?1:0,d:Date.now()});store.set('stats'+R.key,st.slice(-500));S.record=st.length>1&&S.scored>prevBest;save()}
   $('endTitle').textContent=t('endTitle');$('endText').textContent=t('endText',{s:S.scored})+(S.record?' '+t('endBest'):'');
   $('endExtra').textContent=hasPro()?t('endLoss',{x:fmt(S.loss)}):'';
   open('endDlg');$('againBtn').focus()};
@@ -329,7 +376,7 @@ $('rollBtn').addEventListener('click',doRoll);
 $('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachBox(`<p id="coachText"></p>`);render(false)});
 $('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro()});
 const newGame=()=>{S=fresh();cache=null;close('endDlg');coachBox(`<p id="coachText">${t('newGameMsg')}</p>`);render(false)};
-const inProgress=()=>S.round<=15&&(S.round>1||S.rollNo>0);
+const inProgress=()=>S.round<=R.n&&(S.round>1||S.rollNo>0);
 $('newBtn').addEventListener('click',()=>{close('menuDlg');if(inProgress())open('confirmNewDlg');else newGame()});
 $('confirmNewBtn').addEventListener('click',()=>{close('confirmNewDlg');newGame()});$('againBtn').addEventListener('click',newGame);
 $('hints').addEventListener('change',()=>render(false));
@@ -342,7 +389,7 @@ const showReview=()=>{
     return `<div class="review-item"><div>${t('reviewRow',{r:x.r,n:x.n,did})}</div><div class="cost">${t('reviewCost',{x:fmt(x.loss)})}</div><div class="bt">${t('reviewBetter',{b:moveText(x.best)})}</div></div>`}).join(''):`<p>${t('reviewNone')}</p>`;
   open('reviewDlg')};
 const showStats=()=>{
-  const st=store.get('stats',[]);
+  const st=store.get('stats'+RS[statsRule].key,[]);segs();$('resetStats').disabled=!st.length;
   if(!st.length){$('statsBody').innerHTML=`<p>${t('noGames')}</p>`;open('statsDlg');return}
   const n=st.length,avg=st.reduce((a,g)=>a+g.s,0)/n,best=Math.max(...st.map(g=>g.s)),al=st.reduce((a,g)=>a+g.l,0)/n,y=st.reduce((a,g)=>a+g.y,0),b=st.reduce((a,g)=>a+g.b,0);
   const last=st.slice(-10),mx=Math.max(300,...last.map(g=>g.s));
@@ -352,13 +399,20 @@ const showStats=()=>{
    <div class="stat"><b>${y}</b><span>${t('yatzys')}</span></div><div class="stat"><b>${Math.round(b/n*100)} %</b><span>${t('bonuses')}</span></div></div>
    <h3>${t('last10')}</h3><div class="bars">${last.map(g=>`<div style="height:${Math.round(g.s/mx*100)}%"><span>${g.s}</span></div>`).join('')}</div>`;
   open('statsDlg')};
-$('resetStats').addEventListener('click',()=>{if(confirm(t('confirmReset'))){store.set('stats',[]);showStats()}});
+$('resetStats').addEventListener('click',()=>{if(confirm(t('confirmReset',{r:t(statsRule==='us'?'ruleUs':'ruleSc').toLocaleLowerCase(locale())}))){store.set('stats'+RS[statsRule].key,[]);showStats()}});
 $('menuBtn').addEventListener('click',()=>open('menuDlg'));
-$('mStats').addEventListener('click',()=>{close('menuDlg');showStats()});
+$('mStats').addEventListener('click',()=>{close('menuDlg');statsRule=rule;showStats()});
 $('mRules').addEventListener('click',()=>{close('menuDlg');open('rulesDlg')});
 $('mPro').addEventListener('click',()=>{close('menuDlg');showPro()});
 $('introRules').addEventListener('click',()=>{close('introDlg');open('rulesDlg')});
 $('langSel').addEventListener('change',e=>{lang=e.target.value;store.set('lang',lang);applyTexts();coachBox(`<p id="coachText">${t('coachIntro')}</p>`);render(false)});
+// Each rule set has its own ongoing game, so switching never throws a game away.
+const loadGame=()=>{const g=store.get('game'+R.key,null);S=g&&Array.isArray(g.sheet)&&g.sheet.length===R.n&&Array.isArray(g.log)?g:fresh();cache=null};
+const setRule=x=>{if(x===rule||!RS[x])return;save();rule=x;R=RS[x];store.set('rule',x);statsRule=x;T=R.T||null;loadPct=R.pct||0;loadGame();applyTexts();
+  coachBox(`<p id="coachText">${t('coachIntro')}</p>`);render(false);if(!T)loadTable()};
+document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const kind=b.parentNode.dataset.seg,x=b.dataset.rule;
+  if(kind==='stats'){statsRule=x;showStats()}else setRule(x);
+  const n=document.querySelector(`dialog[open] .seg button[data-rule="${x}"]`);if(n)n.focus({preventScroll:true})});
 $('trialBtn').addEventListener('click',showPro);
 // --- Pro ---
 function showPro(){
@@ -392,24 +446,27 @@ if(IOS_APP){const iosPost=m=>{try{window.webkit.messageHandlers.c21.postMessage(
   $('proRestore').addEventListener('click',()=>{$('proRestore').disabled=true;iosPost({cmd:'restore'})});
   iosPost({cmd:'init'})}
 // --- persistence & start ---
-function save(){store.set('game',S);store.set('hints',$('hints').checked)}
+function save(){store.set('game'+R.key,S);store.set('hints',$('hints').checked)}
 let loadPct=0;
 const loadTable=async()=>{
-  try{const res=await fetch('yatzy_ev.bin.gz');if(!res.ok)throw 0;const total=+res.headers.get('Content-Length')||1772898;const rd=res.body.getReader();const parts=[];let got=0;
-    while(true){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;loadPct=Math.min(99,Math.round(got/total*100));if(!T)$('rollBtn').textContent=t('loading',{p:loadPct})}
+  const q=R;if(q.busy)return;q.busy=true;q.pct=0;if(q===R){loadPct=0;render(false)}
+  try{const res=await fetch(q.file);if(!res.ok)throw 0;const total=+res.headers.get('Content-Length')||q.size;const rd=res.body.getReader();const parts=[];let got=0;
+    while(true){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;q.pct=Math.min(99,Math.round(got/total*100));if(q===R&&!T){loadPct=q.pct;$('rollBtn').textContent=t('loading',{p:loadPct})}}
     let buf=new Uint8Array(await new Blob(parts).arrayBuffer());
     if(buf[0]===0x1f&&buf[1]===0x8b)buf=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    if(buf.length!==2*32768*64)throw 0;
-    T=new Uint16Array(buf.buffer,buf.byteOffset,buf.length/2);cache=null;render(false)}
-  catch(e){loadPct=-1;render(false)}};
+    if(buf.length!==2*q.len)throw 0;
+    q.T=new Uint16Array(buf.buffer,buf.byteOffset,buf.length/2);if(q===R){T=q.T;cache=null;render(false)}}
+  catch(e){q.pct=-1;if(q===R){loadPct=-1;render(false)}}
+  q.busy=false};
 applyTexts();
-const g=store.get('game',null);S=g&&Array.isArray(g.sheet)&&Array.isArray(g.log)?g:fresh();$('hints').checked=store.get('hints',true);
+loadGame();$('hints').checked=store.get('hints',true);
 coachBox(`<p id="coachText">${t('coachIntro')}</p>`);
 trialLeft();render(false);loadTable();playInit();
 if(!store.get('seenIntro',false)){store.set('seenIntro',true);open('introDlg')}
-if(S.round>15&&!S.done)finish();
+if(S.round>R.n&&!S.done)finish();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js');
-window.YM={get S(){return S},hasPro,trialLeft,get T(){return T},analysis};
+window.YM={get S(){return S},hasPro,trialLeft,get T(){return T},analysis,get rule(){return rule},setRule,render,
+  startEV:(mask,up,y)=>{const a=stage(stage(ev3(mask,up,y)));return tr[0].reduce((s,[r,p])=>s+p*a[r],0)},E};
 }
 </script>
 </body>
