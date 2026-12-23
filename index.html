@@ -148,9 +148,9 @@ function hilo(c){let v=val(c);return v>=2&&v<=6?1:v===10||v===1?-1:0}
 function total(a){let n=a.reduce((s,c)=>s+val(c),0),soft=a.some(c=>c.r===1)&&n+10<=21;return {n:n+(soft?10:0),soft}}
 function natural(h){return !h.fromSplit&&h.cards.length===2&&total(h.cards).n===21}
 /* ---------- Pro ----------
-   Låset gäller alltid i Android-appen. På webben slås det på med WEB_LOCK när appen finns i Google Play.
+   Låset gäller alltid i Android-appen. På webben gäller det sedan 23 december 2026 (WEB_LOCK), när appen kom ut i Google Play.
    De första TRIAL_DAYS dagarna är allt öppet. Sedan låses Pro, som köps en gång i appen (produkt-id "pro"). */
-const WEB_LOCK=false,TRIAL_DAYS=7,PLAY_ID='com.mentor21.app',PLAY_STORE='https://play.google.com/store/apps/details?id='+PLAY_ID,PLAY_BILLING='https://play.google.com/billing';
+const WEB_LOCK=true,TRIAL_DAYS=7,PLAY_ID='com.mentor21.app',PLAY_STORE='https://play.google.com/store/apps/details?id='+PLAY_ID,PLAY_BILLING='https://play.google.com/billing';
 try{if(document.referrer.startsWith('android-app://'+PLAY_ID))sessionStorage.setItem('c21app','1')}catch(e){}
 const IOS_APP=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.c21),IN_APP=IOS_APP||(()=>{try{return sessionStorage.getItem('c21app')==='1'}catch(e){return false}})(),PRO_LOCK=IN_APP||WEB_LOCK;
 let pro=localStorage.getItem('c21pro')==='1',trialShoe=false,proPrice='';
