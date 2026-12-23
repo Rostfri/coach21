@@ -11,7 +11,7 @@ on:
         default: macos-latest
 
 concurrency:
-  group: ios-yatzy
+  group: ios-yatzy-${{ inputs.runner || 'macos-latest' }}  # en kö per Mac-typ, så att flera kan prövas samtidigt
   cancel-in-progress: false
 
 jobs:
