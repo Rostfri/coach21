@@ -41,6 +41,9 @@ def main():
     def show(v):
         for l in all_pages(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")[0]:
             print("-----", v["attributes"]["versionString"], json.dumps({k: l["attributes"].get(k) for k in ("locale",) + FIELDS}, ensure_ascii=False))
+            for x in all_pages(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")[0]:
+                shots = all_pages(f"/v1/appScreenshotSets/{x['id']}/appScreenshots")[0]
+                print("   Bilder", l["attributes"]["locale"], x["attributes"]["screenshotDisplayType"], [(q["attributes"]["fileName"], (q["attributes"].get("assetDeliveryState") or {}).get("state")) for q in shots])
 
     if os.environ.get("APPLY") != "true":
         for v in vs:
