@@ -27,7 +27,7 @@ def main():
         print("Bygge", a["version"], a["processingState"], a["uploadedDate"], "krypteringsfråga besvarad:", a.get("usesNonExemptEncryption") is not None)
         print("   TestFlight", call("GET", f"/v1/builds/{b['id']}/buildBetaDetail")["data"]["attributes"])
     try:
-        for u in call("GET", f"/v1/apps/{app['id']}/buildUploads?sort=-uploadedDate&limit=3").get("data", []):
+        for u in sorted(all_pages(f"/v1/apps/{app['id']}/buildUploads?limit=50")[0], key=lambda u: u["attributes"].get("createdDate") or "", reverse=True)[:4]:
             print("Uppladdning", json.dumps(u["attributes"], ensure_ascii=False))
     except (urllib.error.HTTPError, SystemExit) as e:
         print("Uppladdning: kunde inte läsas", e)
