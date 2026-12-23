@@ -55,7 +55,7 @@ workflows:
           DEV=$(xcrun simctl list devices available -j | python3 -c "
           import json, re, sys
           d = json.load(sys.stdin)['devices']
-          r = [(tuple(map(int, re.findall(r'[0-9]+', k.split('iOS')[-1]))), x['udid'], x['name']) for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          r = [(tuple(map(int, re.findall(r'[0-9]+', k.split('iOS')[-1]))), x['udid'], x['name']) for k, v in d.items() if 'iOS' in k for x in v if re.match(r'iPhone [0-9]+', x['name'])]
           top = max(a[0] for a in r)
           b = [a for a in r if a[0] == top][0]
           print(b, file=sys.stderr); print(b[1])")
@@ -63,7 +63,7 @@ workflows:
           xcrun simctl install "$DEV" "$APP"
           PID=$(xcrun simctl launch "$DEV" "$ID" | awk '{print $NF}')
           sleep 25
-          xcrun simctl io "$DEV" screenshot "$CM_BUILD_DIR/provstart.png"
+          xcrun simctl io "$DEV" screenshot "$CM_BUILD_DIR/provstart.png" || echo "Skärmbilden misslyckades"
           if ! ps -p "$PID" >/dev/null; then
             echo "Appen kraschade vid start"
             cat "$HOME"/Library/Logs/DiagnosticReports/YatzyMentor* 2>/dev/null | head -80 || true
