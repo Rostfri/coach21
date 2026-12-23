@@ -1,0 +1,37 @@
+# Yatzy Mentor: laddar upp butiksbilder, kopplar bygget och (om submit=true) skickar till Apples granskning (tools/asc_submit.py).
+name: App Store-inskick Yatzy Mentor
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Byggnummer"
+        required: true
+      release:
+        description: "MANUAL eller AFTER_APPROVAL"
+        required: true
+        default: "MANUAL"
+      submit:
+        description: "Skicka till granskning (true) eller bara förbered (false)"
+        required: true
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - name: Förbered och skicka in
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD: ${{ inputs.build }}
+          RELEASE: ${{ inputs.release }}
+          SUBMIT: ${{ inputs.submit }}
+        run: python3 tools/asc_submit.py
