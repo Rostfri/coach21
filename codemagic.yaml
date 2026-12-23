@@ -38,6 +38,39 @@ workflows:
             CODE_SIGNING_ALLOWED=NO | tail -40
           test -f "$HOME/YatzyMentor.xcarchive/Products/Applications/YatzyMentor.app/web/index.html"
           test -f "$HOME/YatzyMentor.xcarchive/Products/Applications/YatzyMentor.app/web/yatzy_de_ev.bin.gz"
+      - name: Provstarta appen i en simulerad iPhone
+        script: |
+          #!/usr/bin/env bash
+          set -eo pipefail
+          # Stoppar uppladdningen om appen kraschar vid start
+          xcodebuild build \
+            -project ios-yatzy/YatzyMentor.xcodeproj \
+            -scheme YatzyMentor \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$HOME/sim" \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tail -5
+          APP="$HOME/sim/Build/Products/Release-iphonesimulator/YatzyMentor.app"
+          ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']
+          r = [(tuple(map(int, re.findall(r'[0-9]+', k.split('iOS')[-1]))), x['udid'], x['name']) for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          top = max(a[0] for a in r)
+          b = [a for a in r if a[0] == top][0]
+          print(b, file=sys.stderr); print(b[1])")
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          PID=$(xcrun simctl launch "$DEV" "$ID" | awk '{print $NF}')
+          sleep 25
+          xcrun simctl io "$DEV" screenshot "$CM_BUILD_DIR/provstart.png"
+          if ! ps -p "$PID" >/dev/null; then
+            echo "Appen kraschade vid start"
+            cat "$HOME"/Library/Logs/DiagnosticReports/YatzyMentor* 2>/dev/null | head -80 || true
+            exit 1
+          fi
+          echo "Appen startar och är igång"
+          xcrun simctl shutdown "$DEV"
       - name: Signera och ladda upp till App Store Connect
         script: |
           #!/usr/bin/env bash
@@ -67,3 +100,5 @@ workflows:
       - name: Ta bort nyckeln
         ignore_failure: true
         script: rm -rf "$HOME/keys"
+    artifacts:
+      - provstart.png
