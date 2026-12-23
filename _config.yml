@@ -1,2 +1,2 @@
 include: [".well-known"]
-exclude: ["android", "server", "tools"]
+exclude: ["android", "server", "tools", "codemagic.yaml"]

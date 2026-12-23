@@ -1,0 +1,69 @@
+# Reservväg för iPhone-bygget av Yatzy Mentor när GitHub saknar ledig Mac. Samma steg som i .github/workflows/ios-yatzy.yml.
+# Startas för hand i Codemagic (Start new build). Hemligheterna ligger i Codemagic, variabelgruppen "appstore":
+# ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 och APPLE_TEAM_ID. De får aldrig läggas in i den här filen.
+workflows:
+  ios-yatzy:
+    name: iPhone-app Yatzy Mentor (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      groups:
+        - appstore
+    scripts:
+      - name: Kolla hemligheterna och lägg nyckeln på plats
+        script: |
+          #!/usr/bin/env bash
+          set -e
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            [ -n "${!v}" ] || { echo "Saknar $v"; exit 1; }
+          done
+          mkdir -p "$HOME/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$HOME/keys/AuthKey_${ASC_KEY_ID}.p8"
+          xcodebuild -version
+      - name: Bygg (arkiv)
+        script: |
+          #!/usr/bin/env bash
+          set -eo pipefail
+          # Byggnummer från 1001. När ett sådant bygge är uppladdat tar Apple inte emot lägre nummer för samma version,
+          # så avbryt då köande GitHub-byggen av den versionen.
+          xcodebuild archive \
+            -project ios-yatzy/YatzyMentor.xcodeproj \
+            -scheme YatzyMentor \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$HOME/YatzyMentor.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$((1000 + PROJECT_BUILD_NUMBER))" \
+            CODE_SIGNING_ALLOWED=NO | tail -40
+          test -f "$HOME/YatzyMentor.xcarchive/Products/Applications/YatzyMentor.app/web/index.html"
+          test -f "$HOME/YatzyMentor.xcarchive/Products/Applications/YatzyMentor.app/web/yatzy_de_ev.bin.gz"
+      - name: Signera och ladda upp till App Store Connect
+        script: |
+          #!/usr/bin/env bash
+          set -eo pipefail
+          cat > "$HOME/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$HOME/YatzyMentor.xcarchive" \
+            -exportPath "$HOME/export" \
+            -exportOptionsPlist "$HOME/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Ta bort nyckeln
+        ignore_failure: true
+        script: rm -rf "$HOME/keys"
