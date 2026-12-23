@@ -1,0 +1,27 @@
+# Startar om iPhone-bygget av Yatzy Mentor när GitHub inte hade någon ledig Mac ("not acquired by Runner").
+# Fel i själva bygget startas inte om: då har jobbet hunnit köra minst ett steg. Högst 30 försök per bygge.
+name: Omstart av iPhone-bygge vid Mac-brist
+
+on:
+  workflow_run:
+    workflows: ["iPhone-app Yatzy Mentor (TestFlight)"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  omstart:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ID: ${{ github.event.workflow_run.id }}
+          TRY: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          steps=$(gh api "repos/$REPO/actions/runs/$ID/attempts/$TRY/jobs" -q '[.jobs[].steps[]?] | length')
+          echo "Försök $TRY, körda steg: $steps"
+          if [ "$steps" = 0 ]; then gh run rerun "$ID" -R "$REPO"; echo "Startade om"; else echo "Riktigt byggfel, startar inte om"; fi
