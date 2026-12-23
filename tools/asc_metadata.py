@@ -22,6 +22,12 @@ def main():
     for v in vs:
         a = v["attributes"]
         print("Version", a["versionString"], a["appStoreState"], a.get("releaseType"))
+    for b in call("GET", f"/v1/builds?filter[app]={app['id']}&sort=-uploadedDate&limit=5&include=preReleaseVersion,buildBetaDetail").get("data", []):
+        a = b["attributes"]
+        print("Bygge", a["version"], a["processingState"], a["uploadedDate"], "krypteringsfråga besvarad:", a.get("usesNonExemptEncryption") is not None)
+        print("   TestFlight", call("GET", f"/v1/builds/{b['id']}/buildBetaDetail")["data"]["attributes"])
+    for g in all_pages(f"/v1/apps/{app['id']}/betaGroups")[0]:
+        print("Testgrupp", {k: g["attributes"].get(k) for k in ("name", "isInternalGroup", "hasAccessToAllBuilds")})
     infos, _ = all_pages(f"/v1/apps/{app['id']}/appInfos")
     for i in infos:
         for l in all_pages(f"/v1/appInfos/{i['id']}/appInfoLocalizations")[0]:
