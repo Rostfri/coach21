@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gör butiksbilderna för Yatzy Mentor av den riktiga appen: App Store butik/yatzy/iphone-<språk>-<1..6>.png (1206x2622)
-och Google Play butik/yatzy/play-<språk>-<1..6>.png (1080x2160, Google tillåter högst 2:1).
+och Google Play butik/yatzy/play-<språk>-<1..6>.png (1080x1920, 9:16 krävs för att kunna lyftas fram).
 Kör från repots rot: python3 tools/yatzy/butiksbilder.py [--play] [språk ...]"""
 import base64, functools, http.server, sys, threading, time
 from playwright.sync_api import sync_playwright
@@ -38,9 +38,9 @@ FRAME = """<body style="margin:0;width:402px;height:874px;overflow:hidden;backgr
 <div style="position:absolute;top:44px;left:0;right:0;text-align:center;font-weight:700;font-size:{fs}px;line-height:1.22;letter-spacing:-.02em;color:#fff"><div style="color:#ffc83d">{a}</div>{b}</div>
 <img src="data:image/png;base64,{img}" style="position:absolute;left:42px;top:152px;width:318px;height:696px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.45)"></body>"""
 
-PLAY_FRAME = """<body style="margin:0;width:360px;height:720px;overflow:hidden;background:linear-gradient(#a11d26,#9b1b24 45%,#6d0f17);font-family:Inter;position:relative">
-<div style="position:absolute;top:30px;left:0;right:0;text-align:center;font-weight:700;font-size:{fs}px;line-height:1.22;letter-spacing:-.02em;color:#fff"><div style="color:#ffc83d">{a}</div>{b}</div>
-<img src="data:image/png;base64,{img}" style="position:absolute;left:36px;top:122px;width:288px;height:576px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.45)"></body>"""
+PLAY_FRAME = """<body style="margin:0;width:360px;height:640px;overflow:hidden;background:linear-gradient(#a11d26,#9b1b24 45%,#6d0f17);font-family:Inter;position:relative">
+<div style="position:absolute;top:24px;left:0;right:0;text-align:center;font-weight:700;font-size:{fs}px;line-height:1.22;letter-spacing:-.02em;color:#fff"><div style="color:#ffc83d">{a}</div>{b}</div>
+<img src="data:image/png;base64,{img}" style="position:absolute;left:49px;top:104px;width:262px;height:524px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.45)"></body>"""
 
 
 def j(d):
@@ -50,7 +50,7 @@ def j(d):
 def main():
     args = [a for a in sys.argv[1:] if a != "--play"]
     play = "--play" in sys.argv
-    vh, dlg, W, HH, frame, name = (744, 712, 360, 720, PLAY_FRAME, "play") if play else (814, 780, 402, 874, FRAME, "iphone")
+    vh, dlg, W, HH, frame, name = (744, 712, 360, 640, PLAY_FRAME, "play") if play else (814, 780, 402, 874, FRAME, "iphone")
 
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
@@ -86,7 +86,7 @@ def main():
                 img = base64.b64encode(g.screenshot()).decode()
                 f = b.new_context(viewport={"width": W, "height": HH}, device_scale_factor=3).new_page()
                 a, c = TXT[lang][n - 1]
-                f.set_content(frame.format(a=a, b=c, img=img, fs=(28 if play else 32) if max(len(a), len(c)) > 19 else (32 if play else 35)))
+                f.set_content(frame.format(a=a, b=c, img=img, fs=(27 if play else 32) if max(len(a), len(c)) > 19 else (30 if play else 35)))
                 f.wait_for_timeout(200)
                 assert f.evaluate("document.querySelector('div').scrollWidth") <= W
                 f.screenshot(path=f"butik/yatzy/{name}-{lang}-{n}.png")
