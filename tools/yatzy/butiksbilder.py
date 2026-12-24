@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Gör App Store-bilderna för Yatzy Mentor (1206x2622) av den riktiga appen: butik/yatzy/iphone-<språk>-<1..6>.png.
-Kör från repots rot: python3 tools/yatzy/butiksbilder.py [språk ...]"""
+"""Gör butiksbilderna för Yatzy Mentor av den riktiga appen: App Store butik/yatzy/iphone-<språk>-<1..6>.png (1206x2622)
+och Google Play butik/yatzy/play-<språk>-<1..6>.png (1080x2160, Google tillåter högst 2:1).
+Kör från repots rot: python3 tools/yatzy/butiksbilder.py [--play] [språk ...]"""
 import base64, functools, http.server, sys, threading, time
 from playwright.sync_api import sync_playwright
 
@@ -37,12 +38,20 @@ FRAME = """<body style="margin:0;width:402px;height:874px;overflow:hidden;backgr
 <div style="position:absolute;top:44px;left:0;right:0;text-align:center;font-weight:700;font-size:{fs}px;line-height:1.22;letter-spacing:-.02em;color:#fff"><div style="color:#ffc83d">{a}</div>{b}</div>
 <img src="data:image/png;base64,{img}" style="position:absolute;left:42px;top:152px;width:318px;height:696px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.45)"></body>"""
 
+PLAY_FRAME = """<body style="margin:0;width:360px;height:720px;overflow:hidden;background:linear-gradient(#a11d26,#9b1b24 45%,#6d0f17);font-family:Inter;position:relative">
+<div style="position:absolute;top:30px;left:0;right:0;text-align:center;font-weight:700;font-size:{fs}px;line-height:1.22;letter-spacing:-.02em;color:#fff"><div style="color:#ffc83d">{a}</div>{b}</div>
+<img src="data:image/png;base64,{img}" style="position:absolute;left:36px;top:122px;width:288px;height:576px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.45)"></body>"""
+
 
 def j(d):
     return {str(k): v for k, v in d.items()}
 
 
 def main():
+    args = [a for a in sys.argv[1:] if a != "--play"]
+    play = "--play" in sys.argv
+    vh, dlg, W, HH, frame, name = (744, 712, 360, 720, PLAY_FRAME, "play") if play else (814, 780, 402, 874, FRAME, "iphone")
+
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -51,11 +60,11 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
-        for lang in sys.argv[1:] or LOC:
+        for lang in args or LOC:
             loc, tz, rule = LOC[lang]
 
             def app(rule, intro=False, stats=None):
-                c = b.new_context(locale=loc, timezone_id=tz, viewport={"width": 372, "height": 814}, device_scale_factor=3, service_workers="block")
+                c = b.new_context(locale=loc, timezone_id=tz, viewport={"width": 372, "height": vh}, device_scale_factor=3, service_workers="block")
                 init = {"ym_rule": rule, "ym_seenIntro": not intro, "ym_lang": lang}
                 if not intro:
                     init["ym_pro"] = True
@@ -68,24 +77,27 @@ def main():
                 g.goto("http://127.0.0.1:8199/yatzy/index.html")
                 g.wait_for_function("window.YM&&YM.T")
                 g.evaluate(KEEP)
-                g.add_style_tag(content="*{animation:none!important;transition:none!important;caret-color:transparent!important}::-webkit-scrollbar{display:none}dialog,dialog .dlg{max-height:780px!important}")
+                g.add_style_tag(content="*{animation:none!important;transition:none!important;caret-color:transparent!important}::-webkit-scrollbar{display:none}dialog,dialog .dlg{max-height:%dpx!important}" % dlg)
                 return g
 
             def out(n, g):
                 g.evaluate("document.activeElement&&document.activeElement.blur()")
                 g.wait_for_timeout(350)
                 img = base64.b64encode(g.screenshot()).decode()
-                f = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=3).new_page()
+                f = b.new_context(viewport={"width": W, "height": HH}, device_scale_factor=3).new_page()
                 a, c = TXT[lang][n - 1]
-                f.set_content(FRAME.format(a=a, b=c, img=img, fs=32 if max(len(a), len(c)) > 19 else 35))
+                f.set_content(frame.format(a=a, b=c, img=img, fs=(28 if play else 32) if max(len(a), len(c)) > 19 else (32 if play else 35)))
                 f.wait_for_timeout(200)
-                assert f.evaluate("document.querySelector('div').scrollWidth") <= 402
-                f.screenshot(path=f"butik/yatzy/iphone-{lang}-{n}.png")
+                assert f.evaluate("document.querySelector('div').scrollWidth") <= W
+                f.screenshot(path=f"butik/yatzy/{name}-{lang}-{n}.png")
                 g.context.close(); f.context.close()
 
             sheet = j({0: 2, 1: 6, 3: 12, 4: 10} if rule == "sc" else {0: 2, 1: 6, 3: 12, 9: 30})
             g = app(rule); g.evaluate(SET, [sheet, [6, 3, 6, 5, 6], 1, True]); out(1, g)
-            g = app(rule, intro=True); g.wait_for_selector("#introDlg[open]"); out(2, g)
+            if play:  # menyn i stället för välkomstrutan: Google vill inte ha "gratis" i bilderna
+                g = app(rule); g.click("#menuBtn"); g.wait_for_selector("#menuDlg[open]"); out(2, g)
+            else:
+                g = app(rule, intro=True); g.wait_for_selector("#introDlg[open]"); out(2, g)
             g = app(rule); g.evaluate(SET, [sheet, [6, 3, 6, 5, 6], 1, False])
             g.click('.die[data-i="0"]'); g.evaluate("let q=[.9,.01,.5,.7,.2],i=0;Math.random=()=>q[i++%5]"); g.click("#rollBtn"); g.wait_for_timeout(300)
             g.evaluate("scrollTo(0,150)"); out(3, g)
