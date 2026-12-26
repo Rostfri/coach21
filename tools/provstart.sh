@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 set -eo pipefail
-# Stoppar uppladdningen om appen kraschar vid start
+# Stoppar uppladdningen om appen kraschar vid start. APP_DIR och APP väljer app, annars Yatzy Mentor.
+APP_DIR="${APP_DIR:-ios-yatzy}"
+NAME="${APP:-YatzyMentor}"
 xcodebuild build \
-  -project ios-yatzy/YatzyMentor.xcodeproj \
-  -scheme YatzyMentor \
+  -project "$APP_DIR/$NAME.xcodeproj" \
+  -scheme "$NAME" \
   -configuration Release \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$HOME/sim" \
   ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tail -5
-APP="$HOME/sim/Build/Products/Release-iphonesimulator/YatzyMentor.app"
+APP="$HOME/sim/Build/Products/Release-iphonesimulator/$NAME.app"
 ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
 DEV=$(xcrun simctl list devices available -j | python3 -c "
 import json, re, sys
@@ -25,7 +27,7 @@ if [ "$1" = "visa" ]; then sleep 60; fi
 xcrun simctl io "$DEV" screenshot "$CM_BUILD_DIR/provstart.png" || echo "Skärmbilden misslyckades"
 if ! ps -p "$PID" >/dev/null; then
   echo "Appen kraschade vid start"
-  cat "$HOME"/Library/Logs/DiagnosticReports/YatzyMentor* 2>/dev/null | head -80 || true
+  cat "$HOME"/Library/Logs/DiagnosticReports/"$NAME"* 2>/dev/null | head -80 || true
   exit 1
 fi
 echo "Appen startar och är igång"
