@@ -70,6 +70,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .upsell{background:none;border:0;color:var(--gold);padding:0;text-decoration:underline;font-size:14px}
 .why{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;font-size:15px;margin-top:8px}
 .why::before{content:"💡 "}
+.why.locked::before{content:"🔒 "}
 #whyDlg label{display:grid;gap:4px;margin:10px 0}
 #whyBody .lead{font-weight:600;font-size:17px;margin:14px 0 0}
 #whyBody .end-sum td+td{padding-left:14px;vertical-align:top}
@@ -206,7 +207,7 @@ footer a{color:#ffd9dc}
 <script src="i18n.js"></script>
 <script>
 {
-const VERSION='1.4.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
+const VERSION='1.4.1',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
 const VERIFY_URL=(/^(localhost|127\.)/.test(location.hostname)?'http://127.0.0.1:8787':'https://play.21mentor.com')+'/play/verify';
 const PLAY_BILLING='https://play.google.com/billing';
 const $=i=>document.getElementById(i);
@@ -354,6 +355,8 @@ const whyAbout=()=>{
   const a=analysis();if(a&&showHints())return {a,own:null};
   const x=S.log[S.log.length-1];if(!T||!hasPro()||!x||!x.q||S.msg&&S.msg!=='last')return null;
   return {a:analyse(x.q),own:x.did}};
+// Free game without tips left: the button stays, locked, and leads to Pro.
+const whyLocked=()=>!!T&&!hasPro()&&S.tips<=0&&(S.rollNo>0||S.log.length>0)&&!whyAbout();
 let why=null;
 const same=(m,d)=>!!d&&m.t===d.t&&m.k===d.k;
 const cap=s=>s.charAt(0).toLocaleUpperCase(locale())+s.slice(1);
@@ -477,7 +480,7 @@ const render=anim=>{
   $('sheet').innerHTML=rows.join('');
   const jk=$('joker');jk.hidden=!(a&&a.joker);if(a&&a.joker)jk.textContent=(a.plus?t('jokerPlus',{p:R.yp})+' ':'')+t({up:'jokerUp',low:'jokerLow',zero:'jokerZero',free:'jokerFree'}[a.joker],{c:cat(FIVE[a.r])});
   if(hints&&a){const ct=$('coachText');if(ct)ct.innerHTML=a.catBest?t('bestNowCat',{c:cat(a.cats[0][0])}):t('bestNowKeep',{k:keepText(keeps[a.bestKeep])})}
-  const wb=$('whyBtn');if(wb)wb.hidden=!whyAbout();
+  const wb=$('whyBtn');if(wb){const lock=whyLocked();wb.hidden=!lock&&!whyAbout();wb.classList.toggle('locked',lock);if(lock)wb.setAttribute('aria-label',t('why')+' '+t('proOnly'));else wb.removeAttribute('aria-label')}
   renderRun();renderTrial();save()};
 const coachBox=(html)=>{$('coach').innerHTML=`<h2>${t('coach')}</h2>${html}<button class="why" id="whyBtn" aria-haspopup="dialog" hidden>${t('why')}</button>`};
 // What the coach last said is kept in the game (S.msg), so it survives a reload, a change of rules and a change of language.
@@ -553,7 +556,7 @@ $('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return
 $('rollBtn').addEventListener('click',()=>{if(picking)return;if(S.round>R.n)newGame();else doRoll()});
 $('undoBtn').addEventListener('click',undo);$('endUndoBtn').addEventListener('click',undo);$('overReviewBtn').addEventListener('click',()=>showReview());
 $('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachSay('tip');render(false)});
-$('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro();if(e.target.id==='whyBtn')showWhy()});
+$('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro();if(e.target.id==='whyBtn'){if(whyLocked())showPro();else showWhy()}});
 $('whySel').addEventListener('change',renderWhy);
 const newGame=()=>{S={...fresh(),run:S.run,runBest:S.runBest};cache=null;close('endDlg');coachSay('new');render(false)};
 const inProgress=()=>S.round<=R.n&&(S.round>1||S.rollNo>0);
