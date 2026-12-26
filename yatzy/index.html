@@ -98,6 +98,7 @@ dialog::backdrop{background:rgba(20,5,8,.6)}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .dlg .row .btn{flex:1}
 #proBuy{flex:1 1 100%}
+#endUndoBtn{flex:1 1 100%;order:1}
 #proList li{margin:4px 0}
 .dlg .solid{background:var(--bg);color:#fff}
 .dlg .plain{background:light-dark(#f2eaea,#2c2124);color:var(--ink)}
@@ -121,6 +122,10 @@ select{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--li
 .dlg .seg button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;font-size:clamp(12px,3.6vw,16px);padding:0 2px;display:block;text-align:center}
 .dlg .seg button[aria-pressed=true]{background:var(--bg);color:#fff}
 @media(max-width:350px){.seg{grid-template-columns:1fr}.dlg .seg button{font-size:15px}}
+.end-sum{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.end-sum td{padding:8px 0;border-top:1px solid var(--line)}
+.end-sum td+td{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.end-sum tr:last-child td{font-weight:700}
 .joker{background:var(--gold);color:#3a2400;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:15px;font-weight:600}
 footer{text-align:center;color:#ffd9dc;font-size:13px;padding:0 16px 24px}
 footer a{color:#ffd9dc}
@@ -139,6 +144,8 @@ footer a{color:#ffd9dc}
  <p class="held-note" id="heldNote"></p>
  <div class="actions">
   <button class="btn primary" id="rollBtn" disabled></button>
+  <button class="btn ghost" id="undoBtn" data-t="undo" hidden></button>
+  <button class="btn ghost" id="overReviewBtn" data-t="reviewBtn" hidden></button>
   <button class="btn ghost" id="tipBtn" hidden></button>
  </div>
  <label class="toggle" id="hintsRow"><input type="checkbox" id="hints"> <span data-t="hintsToggle"></span></label>
@@ -148,12 +155,12 @@ footer a{color:#ffd9dc}
  <h2 data-t="sheet"></h2>
  <p class="joker" id="joker" role="status" hidden></p>
  <table><tbody id="sheet"></tbody></table>
- <p><small id="sheetNote"></small></p>
+ <p><small id="sheetNote"></small> <small data-t="expectNote"></small></p>
 </section>
 </main>
 <footer><a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a> · Yatzy Mentor <span id="ver"></span></footer>
 
-<dialog id="endDlg"><div class="dlg"><h2 id="endTitle"></h2><p id="endText"></p><p id="endExtra" class="muted"></p><div class="row"><button class="btn plain" id="reviewBtn" data-t="reviewBtn"></button><button class="btn solid" id="againBtn" data-t="playAgain"></button></div></div></dialog>
+<dialog id="endDlg"><div class="dlg"><h2 id="endTitle"></h2><p id="endText"></p><table class="end-sum"><tbody id="endExtra"></tbody></table><div class="row"><button class="btn plain" id="endUndoBtn" data-t="undo"></button><button class="btn plain" id="reviewBtn" data-t="reviewBtn"></button><button class="btn solid" id="againBtn" data-t="playAgain"></button></div></div></dialog>
 <dialog id="reviewDlg"><div class="dlg"><h2 data-t="reviewTitle"></h2><div id="reviewBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="statsDlg"><div class="dlg"><h2 data-t="stats"></h2><div class="seg" data-seg="stats" role="group"></div><div id="statsBody"></div><div class="row"><button class="btn plain" id="resetStats" data-t="resetStats"></button><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="rulesDlg"><div class="dlg"><h2 id="rulesTitle"></h2><div id="rulesBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
@@ -164,13 +171,14 @@ footer a{color:#ffd9dc}
  <a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a><a href="mailto:hello21mentor@gmail.com?subject=Yatzy%20Mentor" data-t="support"></a>
 </div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="confirmNewDlg"><div class="dlg"><h2 data-t="newGame"></h2><p data-t="confirmNew"></p><div class="row"><button class="btn plain" data-close data-t="cancel"></button><button class="btn solid" id="confirmNewBtn" data-t="newGame"></button></div></div></dialog>
+<dialog id="strikeDlg"><div class="dlg"><h2 id="strikeTitle"></h2><p id="strikeText"></p><p id="strikeTip"></p><div class="row"><button class="btn plain" id="strikeYes" data-t="strikeYes"></button><button class="btn solid" data-close autofocus data-t="strikeKeep"></button></div></div></dialog>
 <dialog id="introDlg"><div class="dlg"><h2 data-t="introTitle"></h2><p data-t="introText"></p><p class="muted" style="margin-bottom:4px" data-t="introRule"></p><div class="seg" data-seg="game" role="group"></div><p><b data-t="introTrial"></b></p><div class="row"><button class="btn plain" id="introRules" data-t="rules"></button><button class="btn solid" data-close autofocus data-t="start"></button></div></div></dialog>
 <dialog id="proDlg"><div class="dlg"><h2 data-t="proTitle"></h2><p id="proText"></p><ul id="proList"></ul><p id="proMsg" class="muted"></p><div class="row" id="proRow"><button class="btn solid" id="proBuy"></button><button class="btn plain" id="proRestore" hidden data-t="restore"></button><button class="btn plain" data-close data-t="close"></button></div></div></dialog>
 
 <script src="i18n.js"></script>
 <script>
 {
-const VERSION='1.2.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
+const VERSION='1.3.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
 const VERIFY_URL=(/^(localhost|127\.)/.test(location.hostname)?'http://127.0.0.1:8787':'https://play.21mentor.com')+'/play/verify';
 const PLAY_BILLING='https://play.google.com/billing';
 const $=i=>document.getElementById(i);
@@ -306,13 +314,14 @@ const render=anim=>{
   $('round').textContent=Math.min(S.round,R.n);$('rollNo').textContent=S.rollNo;$('score').textContent=S.scored;
   $('expect').textContent=T?(a?fmt(S.scored+a.best):S.round>R.n?S.scored:fmt(S.scored+E(S.mask,S.up,y50()))):'–';
   const rb=$('rollBtn');
-  if(!T){rb.disabled=true;rb.textContent=loadPct<0?t('loadFail'):t('loading',{p:loadPct})}
-  else if(S.round>R.n){rb.disabled=true;rb.textContent=t('btnOver')}
+  if(S.round>R.n){rb.disabled=false;rb.textContent=t('playAgain')}
+  else if(!T){rb.disabled=true;rb.textContent=loadPct<0?t('loadFail'):t('loading',{p:loadPct})}
   else{const allH=S.rollNo>0&&S.held.every(h=>h);rb.disabled=S.rollNo>=3||allH;rb.textContent=S.rollNo===0?t('btnRoll'):S.rollNo>=3||allH?t('btnPick'):t('btnRollAgain')}
   $('heldNote').textContent=S.round>R.n?'':S.rollNo===0?t('noteStart'):S.rollNo<3?(S.held.every(h=>h)?t('noteAllHeld'):t('noteMid')):t('noteLast');
   // hints toggle (Pro) or tip button (free)
   $('hintsRow').hidden=!p;
-  const tb=$('tipBtn');tb.hidden=p;
+  $('undoBtn').hidden=!S.undo;$('overReviewBtn').hidden=S.round<=R.n;
+  const tb=$('tipBtn');tb.hidden=p||S.round>R.n;
   if(!p){tb.textContent=S.tips>0?t('tipBtn',{n:S.tips}):t('tipNone');tb.disabled=S.tips<=0||!a||S.tipOn}
   const rows=[];
   const catRow=k=>{
@@ -333,35 +342,48 @@ const render=anim=>{
   if(hints&&a){const ct=$('coachText');if(ct)ct.innerHTML=a.catBest?t('bestNowCat',{c:cat(a.cats[0][0])}):t('bestNowKeep',{k:keepText(keeps[a.bestKeep])})}
   renderTrial();save()};
 const coachBox=(html)=>{$('coach').innerHTML=`<h2>${t('coach')}</h2>${html}`};
-const say=(ok,detail)=>{
-  if(hasPro())coachBox(`<p class="verdict ${ok?'ok':'miss'}">${ok?t('good'):t('bad')}</p><p id="coachText">${detail}</p><p><small>${t('lostSoFar',{x:fmt(S.loss)})}</small></p>`);
-  else coachBox(`<p class="verdict ${ok?'ok':'miss'}">${ok?t('good'):t('bad')}</p><p id="coachText"></p>${ok?'':`<p><button class="upsell" id="upsell">${t('freeMore')}</button></p>`}`)};
+// What the coach last said is kept in the game (S.msg), so it survives a reload, a change of rules and a change of language.
+const showCoach=()=>{
+  const m=S.msg||(S.log.length?'last':'intro'),x=S.log[S.log.length-1];
+  if(m==='tip'){coachBox('<p id="coachText"></p>');return}
+  if(m!=='last'||!x){coachBox(`<p id="coachText">${t({new:'newGameMsg',undone:'undone'}[m]||'coachIntro')}</p>`);return}
+  const ok=x.loss<0.005,v=`<p class="verdict ${ok?'ok':'miss'}">${ok?t('good'):t('bad')}</p>`;
+  if(!hasPro()){coachBox(v+`<p id="coachText"></p>${ok?'':`<p><button class="upsell" id="upsell">${t('freeMore')}</button></p>`}`);return}
+  const did=x.did.t==='cat'?t('youScored',{s:x.did.s,c:cat(x.did.k)})+(x.did.plus?' '+t('jokerPlus',{p:x.did.plus}):''):t('youKept',{k:keepText(keeps[x.did.k])});
+  coachBox(v+`<p id="coachText">${did} ${ok?t('right'):t('better',{b:moveText(x.best),x:fmt(x.loss)})}</p><p><small>${t('lostSoFar',{x:fmt(S.loss)})}</small></p>`)};
+const coachSay=m=>{S.msg=m;showCoach()};
 // --- actions ---
 const record=(did,a,loss)=>{S.log.push({r:S.round,n:S.rollNo,did,best:bestMove(a),loss:Math.round(loss*100)/100})};
 const doRoll=()=>{
   if(!T||S.rollNo>=3||S.round>R.n||(S.rollNo>0&&S.held.every(h=>h)))return;
   if(S.rollNo>0){const a=analysis();const kept=[0,0,0,0,0,0];S.dice.forEach((v,i)=>{if(S.held[i])kept[v-1]++});const ki=keepIx.get(kept.join(''));const loss=Math.max(0,a.best-a.kv[ki]);S.loss+=loss;
-    record({t:'keep',k:ki},a,loss);
-    if(loss<0.005)say(true,t('youKept',{k:keepText(kept)})+' '+t('right'));
-    else say(false,t('youKept',{k:keepText(kept)})+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}))}
-  S.tipOn=false;S.dice=S.dice.map((v,i)=>S.held[i]?v:1+Math.floor(Math.random()*6));S.rollNo++;if(S.rollNo===3)S.held=[false,false,false,false,false];cache=null;render(true)};
+    record({t:'keep',k:ki},a,loss);coachSay('last')}
+  S.undo=null;S.tipOn=false;S.dice=S.dice.map((v,i)=>S.held[i]?v:1+Math.floor(Math.random()*6));S.rollNo++;if(S.rollNo===3)S.held=[false,false,false,false,false];cache=null;render(true)};
 const doScore=k=>{
   if(!T||S.rollNo===0||S.sheet[k]!=null||S.round>R.n)return;
   const a=analysis(),x=a.cats.find(x=>x[0]===k);if(!x)return;
-  const loss=Math.max(0,a.best-x[1]),s=x[2],extra=a.plus?' '+t('jokerPlus',{p:R.yp}):'';S.loss+=loss;
-  record({t:'cat',k,s},a,loss);
-  if(loss<0.005)say(true,t('youScored',{s,c:cat(k)})+extra+' '+t('right'));
-  else say(false,t('youScored',{s,c:cat(k)})+extra+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}));
+  const loss=Math.max(0,a.best-x[1]),s=x[2],{log,...before}=S;
+  S.undo=JSON.parse(JSON.stringify(before));S.loss+=loss;
+  record({t:'cat',k,s,plus:a.plus},a,loss);coachSay('last');
   if(a.plus){S.yb=(S.yb||0)+1;S.scored+=a.plus}
   S.sheet[k]=s;S.scored+=s;S.mask|=1<<k;S.justK=k;
   if(k<6){const nu=S.up+s;if(nu>=63&&S.up<63){S.bonus=R.bonus;S.scored+=R.bonus}S.up=Math.min(63,nu)}
   S.tipOn=false;S.round++;S.rollNo=0;S.held=[false,false,false,false,false];cache=null;render(false);S.justK=null;
   if(S.round>R.n)finish()};
+// Takes back the last score. Possible until the next roll, also after a reload or after the last round.
+const undo=()=>{
+  if(!S.undo)return;
+  if(S.done)store.set('stats'+R.key,store.get('stats'+R.key,[]).filter(g=>g.d!==S.endedAt));
+  S={...S.undo,log:S.log.slice(0,-1),undo:null};cache=null;close('endDlg');coachSay('undone');render(false)};
+// The result = average with perfect play - what the choices cost + luck with the dice.
+const endSum=()=>{
+  const r1=x=>Math.round(x*10)/10,avg=r1(R.avg),loss=r1(S.loss),luck=r1(S.scored-avg+loss),sign=x=>x>0?'+'+fmt(x):x<0?'−'+fmt(-x):fmt(0);
+  return [[t('endAvg'),fmt(avg)],[t(loss?'endChoices':'endPerfect'),sign(-loss)],[t(luck<0?'endUnlucky':'endLucky'),sign(luck)],[t('endResult'),S.scored]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')};
 const finish=()=>{
-  if(!S.done){S.done=true;const st=store.get('stats'+R.key,[]);const prevBest=st.reduce((m,g)=>Math.max(m,g.s),0);
-    st.push({s:S.scored,l:Math.round(S.loss*10)/10,y:(S.sheet[R.yz]===50?1:0)+(S.yb||0),b:S.bonus?1:0,d:Date.now()});store.set('stats'+R.key,st.slice(-500));S.record=st.length>1&&S.scored>prevBest;save()}
+  if(!S.done){S.done=true;S.endedAt=Date.now();const st=store.get('stats'+R.key,[]);const prevBest=st.reduce((m,g)=>Math.max(m,g.s),0);
+    st.push({s:S.scored,l:Math.round(S.loss*10)/10,y:(S.sheet[R.yz]===50?1:0)+(S.yb||0),b:S.bonus?1:0,d:S.endedAt});store.set('stats'+R.key,st.slice(-500));S.record=st.length>1&&S.scored>prevBest;save()}
   $('endTitle').textContent=t('endTitle');$('endText').textContent=t('endText',{s:S.scored})+(S.record?' '+t('endBest'):'');
-  $('endExtra').textContent=hasPro()?t('endLoss',{x:fmt(S.loss)}):'';
+  $('endExtra').innerHTML=hasPro()?endSum():'';$('endUndoBtn').hidden=!S.undo;
   open('endDlg');$('againBtn').focus()};
 const open=id=>{const d=$(id);if(!d.open)d.showModal()};
 const close=id=>{const d=$(id);if(d.open)d.close()};
@@ -376,13 +398,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('dialog button,di
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
 $('dice').addEventListener('click',e=>{const b=e.target.closest('.die');if(!b||b.disabled)return;const i=+b.dataset.i;S.held[i]=!S.held[i];render(false)});
 let picking=false;
-const pickRow=r=>{if(picking||!r.classList.contains('can'))return;picking=true;r.classList.add('pick');setTimeout(()=>{picking=false;doScore(+r.dataset.k)},320)};
+let strikeK=null;
+const pickRow=(r,sure)=>{
+  if(picking||!r.classList.contains('can'))return;
+  const k=+r.dataset.k,a=analysis(),x=a&&a.cats.find(x=>x[0]===k);
+  // Zero points with rolls left is usually a slip: ask first.
+  if(!sure&&x&&!x[2]&&S.rollNo<3&&a.best-x[1]>=0.005){strikeK=k;$('strikeTitle').textContent=t('strikeTitle',{c:cat(k)});$('strikeText').textContent=t('strikeText',{n:3-S.rollNo});
+    $('strikeTip').innerHTML=!showHints()?'':a.catBest?t('bestNowCat',{c:cat(a.cats[0][0])}):t('bestNowKeep',{k:keepText(keeps[a.bestKeep])});open('strikeDlg');return}
+  picking=true;r.classList.add('pick');setTimeout(()=>{picking=false;doScore(k)},320)};
+$('strikeYes').addEventListener('click',()=>{close('strikeDlg');const r=document.querySelector(`#sheet tr.open[data-k="${strikeK}"]`);if(r)pickRow(r,true)});
 $('sheet').addEventListener('click',e=>{const r=e.target.closest('tr.open');if(r)pickRow(r)});
 $('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('tr.open');if(r){e.preventDefault();pickRow(r)}});
-$('rollBtn').addEventListener('click',doRoll);
-$('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachBox(`<p id="coachText"></p>`);render(false)});
+$('rollBtn').addEventListener('click',()=>{if(picking)return;if(S.round>R.n)newGame();else doRoll()});
+$('undoBtn').addEventListener('click',undo);$('endUndoBtn').addEventListener('click',undo);$('overReviewBtn').addEventListener('click',()=>showReview());
+$('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachSay('tip');render(false)});
 $('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro()});
-const newGame=()=>{S=fresh();cache=null;close('endDlg');coachBox(`<p id="coachText">${t('newGameMsg')}</p>`);render(false)};
+const newGame=()=>{S=fresh();cache=null;close('endDlg');coachSay('new');render(false)};
 const inProgress=()=>S.round<=R.n&&(S.round>1||S.rollNo>0);
 $('newBtn').addEventListener('click',()=>{close('menuDlg');if(inProgress())open('confirmNewDlg');else newGame()});
 $('confirmNewBtn').addEventListener('click',()=>{close('confirmNewDlg');newGame()});$('againBtn').addEventListener('click',newGame);
@@ -412,11 +443,11 @@ $('mStats').addEventListener('click',()=>{close('menuDlg');statsRule=rule;showSt
 $('mRules').addEventListener('click',()=>{close('menuDlg');open('rulesDlg')});
 $('mPro').addEventListener('click',()=>{close('menuDlg');showPro()});
 $('introRules').addEventListener('click',()=>{close('introDlg');open('rulesDlg')});
-$('langSel').addEventListener('change',e=>{lang=e.target.value;store.set('lang',lang);applyTexts();coachBox(`<p id="coachText">${t('coachIntro')}</p>`);render(false)});
+$('langSel').addEventListener('change',e=>{lang=e.target.value;store.set('lang',lang);applyTexts();showCoach();render(false)});
 // Each rule set has its own ongoing game, so switching never throws a game away.
 const loadGame=()=>{const g=store.get('game'+R.key,null);S=g&&Array.isArray(g.sheet)&&g.sheet.length===R.n&&Array.isArray(g.log)?g:fresh();cache=null};
 const setRule=x=>{if(x===rule||!RS[x])return;save();rule=x;R=RS[x];store.set('rule',x);statsRule=x;T=R.T||null;loadPct=R.pct||0;loadGame();applyTexts();
-  coachBox(`<p id="coachText">${t('coachIntro')}</p>`);render(false);if(!T)loadTable()};
+  showCoach();render(false);if(!T)loadTable()};
 document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const kind=b.parentNode.dataset.seg,x=b.dataset.rule;
   if(kind==='stats'){statsRule=x;showStats()}else setRule(x);
   const n=document.querySelector(`dialog[open] .seg button[data-rule="${x}"]`);if(n)n.focus({preventScroll:true})});
@@ -432,7 +463,7 @@ function showPro(){
   else{b.hidden=true;$('proRestore').hidden=true;$('proMsg').textContent=t('proWeb')}
   open('proDlg')}
 $('proBuy').addEventListener('click',()=>window.ymPurchase&&window.ymPurchase());
-function unlockPro(){pro=true;store.set('pro',true);$('proText').textContent=t('proThanks');$('proBuy').hidden=true;$('proRestore').hidden=true;$('proMsg').textContent='';render(false)}
+function unlockPro(){pro=true;store.set('pro',true);$('proText').textContent=t('proThanks');$('proBuy').hidden=true;$('proRestore').hidden=true;$('proMsg').textContent='';showCoach();render(false)}
 function buyFail(){$('proMsg').textContent=t('buyFail');$('proBuy').disabled=false}
 // Google Play (Android-appen): Digital Goods API + Payment Request API. Servern kontrollerar och kvitterar köpet.
 let playP=null;
@@ -458,7 +489,7 @@ let loadPct=0;
 const loadTable=async()=>{
   const q=R;if(q.busy)return;q.busy=true;q.pct=0;if(q===R){loadPct=0;render(false)}
   try{const res=await fetch(q.file);if(!res.ok)throw 0;const total=+res.headers.get('Content-Length')||q.size;const rd=res.body.getReader();const parts=[];let got=0;
-    while(true){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;q.pct=Math.min(99,Math.round(got/total*100));if(q===R&&!T){loadPct=q.pct;$('rollBtn').textContent=t('loading',{p:loadPct})}}
+    while(true){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;q.pct=Math.min(99,Math.round(got/total*100));if(q===R&&!T){loadPct=q.pct;if(S.round<=R.n)$('rollBtn').textContent=t('loading',{p:loadPct})}}
     let buf=new Uint8Array(await new Blob(parts).arrayBuffer());
     if(buf[0]===0x1f&&buf[1]===0x8b)buf=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     if(buf.length!==2*q.len)throw 0;
@@ -467,7 +498,7 @@ const loadTable=async()=>{
   q.busy=false};
 applyTexts();
 loadGame();$('hints').checked=store.get('hints',true);
-coachBox(`<p id="coachText">${t('coachIntro')}</p>`);
+showCoach();
 trialLeft();render(false);loadTable();playInit();
 if(!store.get('seenIntro',false)){store.set('seenIntro',true);open('introDlg')}
 if(S.round>R.n&&!S.done)finish();

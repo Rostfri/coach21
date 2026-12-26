@@ -1,11 +1,11 @@
-# Testar blackjackspelet (index.html) i test/ vid varje ändring.
-name: Blackjacktester
+# Testar blackjackspelet (index.html) och Yatzy Mentor (yatzy/) i test/ vid varje ändring.
+name: Speltester
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'test/**', '.github/workflows/test.yml']
+    paths: ['index.html', 'yatzy/**', 'test/**', '.github/workflows/test.yml']
   pull_request:
-    paths: ['index.html', 'test/**', '.github/workflows/test.yml']
+    paths: ['index.html', 'yatzy/**', 'test/**', '.github/workflows/test.yml']
 jobs:
   test:
     runs-on: ubuntu-latest
