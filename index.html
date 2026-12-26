@@ -230,8 +230,11 @@ function dealPlayer(){
  return [draw(),draw()]}
 
 /* ---------- Spelets gång ---------- */
+/* Avbryter en pågående hand (nya regler, annat spelläge, spel med kompis): insatsen betalas tillbaka och försäkringsfrågan stängs */
+function abortHand(){insAsk=false;if(!done&&handMoney){bank+=hands.reduce((a,h)=>a+h.stake,0)*curBet;saveBank()}done=true}
 function start(){
  if(mp)return mp.snap?mpReady():render();
+ abortHand();
  cleared=false;if(useMoney&&bank<CHIPS[0]){if(hands.length){render();return}bank=1000;saveBank()}
  handMoney=useMoney;if(handMoney){if(bet>bank)bet=Math.floor(bank/5)*5;if(bet<CHIPS[0])bet=CHIPS[0];curBet=bet;bank-=curBet;saveBank()}else curBet=bet;reshuffled=false;
  if(!deck.length||!useShoe()||cutReached()){shuffle();reshuffled=useShoe()&&rounds>0}
@@ -287,7 +290,7 @@ function act(a){
  if(a==='surrender'){h.surr=true;finish()}
  else if(a==='split'){let c=h.cards.pop(),ace=c.r===1;h.cards.push(draw());h.fromSplit=true;h.lock=ace;hands.splice(idx+1,0,{cards:[c,draw()],stake:1,fromSplit:true,lock:ace});if(handMoney){bank-=curBet;saveBank();fly($('bankInfo'),$('betSpot'),curBet)}if(ace||total(h.cards).n===21)advance()}
  else if(a==='stand')advance();
- else{h.cards.push(draw());if(a==='double')h.stake=2;if(handMoney){bank-=curBet;saveBank();fly($('bankInfo'),$('betSpot'),curBet)}if(a==='double'||total(h.cards).n>=21)advance()}
+ else{h.cards.push(draw());if(a==='double'){h.stake=2;if(handMoney){bank-=curBet;saveBank();fly($('bankInfo'),$('betSpot'),curBet)}}if(a==='double'||total(h.cards).n>=21)advance()}
  render()}
 
 /* ---------- Sannolikheter ---------- */
@@ -570,7 +573,7 @@ function isMP(){return !!(mp&&mp.snap)}
 function myTurn(){let t=mp&&mp.snap&&mp.snap.turn;return !!t&&t.seat===mp.snap.you&&!mp.pending}
 function mpCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return [...crypto.getRandomValues(new Uint8Array(4))].map(b=>A[b%A.length]).join('')}
 function mpSave(){if(mp)sessionStorage.setItem('c21mp',JSON.stringify({code:mp.code,round:mp.round,settled:mp.settled}));else sessionStorage.removeItem('c21mp')}
-function mpStart(code,create){if(create&&!hasPro()){showPro();return}if(mp)mpLeave();if(!done&&handMoney){bank+=hands.reduce((a,h)=>a+h.stake,0)*curBet;saveBank()}handMoney=false;hands=[];dealer=[];done=true;cleared=false;outcome=[];mpMsg='';mp={code,create,snap:null,savedR:Object.assign({},R),round:0,settled:0,waiting:false,pending:false,tries:0};mpOpen();renderMP()}
+function mpStart(code,create){if(create&&!hasPro()){showPro();return}if(mp)mpLeave();abortHand();handMoney=false;hands=[];dealer=[];done=true;cleared=false;outcome=[];mpMsg='';mp={code,create,snap:null,savedR:Object.assign({},R),round:0,settled:0,waiting:false,pending:false,tries:0};mpOpen();renderMP()}
 function mpOpen(){let q='?id='+myId+'&pro='+(hasPro()?1:0)+(mp.create?`&sub=${hasPlus()?1:0}&create=1&decks=${R.decks}&h17=${R.h17?1:0}&surr=${R.surr?1:0}`:''),ws=mp.ws=new WebSocket(`${MP_URL}/ws/${mp.code}${q}`),m=mp;
  ws.onmessage=e=>{if(mp!==m||m.ws!==ws)return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.t==='error'&&d.e==='limit'){m.waiting=false;showPro();return render()}if(d.t==='error')return mpErr(d.e);if(d.t==='state'){m.create=false;m.tries=0;mpState(d)}};
  ws.onclose=()=>{if(mp!==m||m.ws!==ws||m.dead)return;if(m.tries++<6)setTimeout(()=>{if(mp===m&&m.ws===ws)mpOpen()},800*m.tries);else mpErr('offline')}}
@@ -651,7 +654,7 @@ function storeModeRules(){MS[MODE]={};for(let k of MK[MODE])MS[MODE][k]=R[k];loc
 function loadModeRules(m){let o=Object.assign({},MDEF[m],MS[m]);for(let k of MK[m])R[k]=o[k];
  if(m==='count'){R.shoe=true;R.focus='all'}else{R.bots=0;R.ins=false;R.dev=false;R.clock=0}
  if(!hasPro()){R.dev=false;R.focus='all'}save()}
-function setMode(m){if(m!=='count'&&stage)$('stX').onclick();let ch=m!==MODE||!localStorage.getItem('c21mode');if(ch&&!isMP())storeModeRules();MODE=m;localStorage.setItem('c21mode',m);$('modeAsk').hidden=true;applyMode(true);if(ch&&!isMP()){loadModeRules(m);deck=[];done=true;start()}else render();if(m==='count')$('countSec').scrollIntoView({behavior:'smooth',block:'start'})}
+function setMode(m){if(m!=='count'&&stage)$('stX').onclick();let ch=m!==MODE||!localStorage.getItem('c21mode');if(ch&&!isMP())storeModeRules();MODE=m;localStorage.setItem('c21mode',m);$('modeAsk').hidden=true;applyMode(true);if(ch&&!isMP()){loadModeRules(m);deck=[];start()}else render();if(m==='count')$('countSec').scrollIntoView({behavior:'smooth',block:'start'})}
 $('ctGo').onclick=()=>setMode('count');$('maPlay').onclick=()=>setMode('play');$('maCount').onclick=()=>setMode('count');
 $('mode').onchange=e=>setMode(e.target.value);
 if(!isMP())loadModeRules(MODE);applyMode(MURL==='count');

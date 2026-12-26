@@ -1,0 +1,7 @@
+{
+  "name": "21mentor-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test *.test.js" },
+  "devDependencies": { "jsdom": "^26" }
+}
