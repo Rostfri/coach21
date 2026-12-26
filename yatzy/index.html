@@ -37,6 +37,9 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .die.held{transform:translateY(-10px);box-shadow:0 0 0 4px var(--gold),0 6px 0 #c9c1c2,0 14px 18px rgba(0,0,0,.4)}
 .die.held::before{content:attr(data-tag);position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--gold);white-space:nowrap}
 .die.best::after{content:"";position:absolute;left:30%;right:30%;bottom:-16px;height:5px;border-radius:3px;background:var(--gold)}
+.die.best:not(.held)::before{content:"";position:absolute;inset:-5px;border:4px solid var(--gold);border-radius:22%;opacity:.55;animation:advise 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes advise{0%,100%{opacity:.15;transform:scale(.97)}50%{opacity:.8;transform:scale(1.02)}}
+.die.gold{background:linear-gradient(135deg,#fff3b8,#ffc83d 45%,#e09a10)}
 .die:disabled{cursor:default}
 .die.idle{background:light-dark(#fbeff0,#fbeff0);box-shadow:0 6px 0 #c9c1c2,0 10px 16px rgba(0,0,0,.25);animation:breathe 2.4s ease-in-out infinite}
 .die.idle svg{opacity:0}
@@ -44,6 +47,11 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 @media (prefers-reduced-motion:reduce){.die.idle{animation:none}}
 .die.roll{animation:wob .35s}
 @keyframes wob{30%{transform:rotate(-12deg) scale(.92)}70%{transform:rotate(8deg)}}
+.run{margin:0;font-size:15px;font-weight:600;color:var(--gold)}
+.run.off{font-weight:400;font-size:14px;color:#ffd9dc}
+.run.up{animation:runUp .5s ease-out}
+@keyframes runUp{40%{transform:scale(1.05)}}
+.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 .held-note{font-size:14px;color:#ffd9dc;text-align:center;min-height:21px;margin:0}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .btn{min-height:48px;border-radius:14px;border:0;padding:0 20px;font-weight:600;font-size:17px}
@@ -85,6 +93,8 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .sheet tr.just td{animation:justDone 1.2s ease-out}
 @keyframes justDone{0%{background:var(--gold)}100%{}}
 .sheet tr.best td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+.sheet tr.sum.shine td{animation:shine 1.8s ease-out}
+@keyframes shine{0%,50%{background:var(--gold);color:#3a2400}}
 .sheet tr.sum td{font-weight:600;background:light-dark(#f7f1f1,#251b1d)}
 .sheet small,.muted{color:var(--soft);font-size:13px}
 .ev{display:block;font-size:13px;color:var(--soft);font-weight:400}
@@ -96,8 +106,11 @@ dialog::backdrop{background:rgba(20,5,8,.6)}
 .dlg p,.dlg li{font-size:15px}
 .dlg ul{padding-left:20px;margin:6px 0}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.dlg .row .btn{flex:1}
+.dlg .row .btn{flex:1 1 auto;min-width:min-content}
 #proBuy{flex:1 1 100%}
+#endDlg .row{position:sticky;bottom:-24px;margin:8px -24px -24px;padding:10px 24px 20px;background:var(--card);flex-wrap:nowrap}
+#endDlg .btn{padding:0 10px;font-size:16px}
+#endDlg #endUndoBtn{width:100%;margin-top:12px}
 #proList li{margin:4px 0}
 .dlg .solid{background:var(--bg);color:#fff}
 .dlg .plain{background:light-dark(#f2eaea,#2c2124);color:var(--ink)}
@@ -121,6 +134,18 @@ select{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--li
 .dlg .seg button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;font-size:clamp(12px,3.6vw,16px);padding:0 2px;display:block;text-align:center}
 .dlg .seg button[aria-pressed=true]{background:var(--bg);color:#fff}
 @media(max-width:350px){.seg{grid-template-columns:1fr}.dlg .seg button{font-size:15px}}
+#endText b{display:block;font:700 52px/1 var(--round);font-variant-numeric:tabular-nums}
+#endText{font-size:17px;text-align:center;margin:0}
+#endTitle{text-align:center;font-size:23px}
+.stars{display:flex;justify-content:center;gap:4px;font-size:36px;line-height:1.2;margin-top:8px}
+.stars i{font-style:normal;color:var(--line)}
+.stars i.on{color:light-dark(#e8a200,#ffc83d);animation:star .45s ease-out backwards}
+@keyframes star{0%{transform:scale(0);opacity:0}70%{transform:scale(1.3);opacity:1}}
+#starsText{text-align:center;margin:0}
+.end-sum{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+.end-sum td{padding:5px 0;border-top:1px solid var(--line)}
+.end-sum td+td{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.end-sum tr:last-child td{font-weight:700}
 .joker{background:var(--gold);color:#3a2400;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:15px;font-weight:600}
 footer{text-align:center;color:#ffd9dc;font-size:13px;padding:0 16px 24px}
 footer a{color:#ffd9dc}
@@ -139,21 +164,24 @@ footer a{color:#ffd9dc}
  <p class="held-note" id="heldNote"></p>
  <div class="actions">
   <button class="btn primary" id="rollBtn" disabled></button>
+  <button class="btn ghost" id="undoBtn" data-t="undo" hidden></button>
+  <button class="btn ghost" id="overReviewBtn" data-t="reviewBtn" hidden></button>
   <button class="btn ghost" id="tipBtn" hidden></button>
  </div>
  <label class="toggle" id="hintsRow"><input type="checkbox" id="hints"> <span data-t="hintsToggle"></span></label>
+ <p class="run" id="run"></p>
  <div class="coach" id="coach" aria-live="polite"></div>
 </section>
 <section class="sheet" id="sheetSec">
  <h2 data-t="sheet"></h2>
  <p class="joker" id="joker" role="status" hidden></p>
  <table><tbody id="sheet"></tbody></table>
- <p><small id="sheetNote"></small></p>
+ <p><small id="sheetNote"></small> <small data-t="expectNote"></small></p>
 </section>
 </main>
 <footer><a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a> · Yatzy Mentor <span id="ver"></span></footer>
 
-<dialog id="endDlg"><div class="dlg"><h2 id="endTitle"></h2><p id="endText"></p><p id="endExtra" class="muted"></p><div class="row"><button class="btn plain" id="reviewBtn" data-t="reviewBtn"></button><button class="btn solid" id="againBtn" data-t="playAgain"></button></div></div></dialog>
+<dialog id="endDlg"><div class="dlg"><h2 id="endTitle"></h2><p id="endText"></p><div class="stars" id="stars" aria-hidden="true"></div><p id="starsText" class="muted"></p><table class="end-sum"><tbody id="endExtra"></tbody></table><button class="btn plain" id="endUndoBtn" data-t="undo"></button><div class="row"><button class="btn plain" id="reviewBtn" data-t="reviewBtn"></button><button class="btn solid" id="againBtn" data-t="playAgain"></button></div></div></dialog>
 <dialog id="reviewDlg"><div class="dlg"><h2 data-t="reviewTitle"></h2><div id="reviewBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="statsDlg"><div class="dlg"><h2 data-t="stats"></h2><div class="seg" data-seg="stats" role="group"></div><div id="statsBody"></div><div class="row"><button class="btn plain" id="resetStats" data-t="resetStats"></button><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="rulesDlg"><div class="dlg"><h2 id="rulesTitle"></h2><div id="rulesBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
@@ -164,13 +192,14 @@ footer a{color:#ffd9dc}
  <a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a><a href="mailto:hello21mentor@gmail.com?subject=Yatzy%20Mentor" data-t="support"></a>
 </div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="confirmNewDlg"><div class="dlg"><h2 data-t="newGame"></h2><p data-t="confirmNew"></p><div class="row"><button class="btn plain" data-close data-t="cancel"></button><button class="btn solid" id="confirmNewBtn" data-t="newGame"></button></div></div></dialog>
+<dialog id="strikeDlg"><div class="dlg"><h2 id="strikeTitle"></h2><p id="strikeText"></p><p id="strikeTip"></p><div class="row"><button class="btn plain" id="strikeYes" data-t="strikeYes"></button><button class="btn solid" data-close autofocus data-t="strikeKeep"></button></div></div></dialog>
 <dialog id="introDlg"><div class="dlg"><h2 data-t="introTitle"></h2><p data-t="introText"></p><p class="muted" style="margin-bottom:4px" data-t="introRule"></p><div class="seg" data-seg="game" role="group"></div><p><b data-t="introTrial"></b></p><div class="row"><button class="btn plain" id="introRules" data-t="rules"></button><button class="btn solid" data-close autofocus data-t="start"></button></div></div></dialog>
 <dialog id="proDlg"><div class="dlg"><h2 data-t="proTitle"></h2><p id="proText"></p><ul id="proList"></ul><p id="proMsg" class="muted"></p><div class="row" id="proRow"><button class="btn solid" id="proBuy"></button><button class="btn plain" id="proRestore" hidden data-t="restore"></button><button class="btn plain" data-close data-t="close"></button></div></div></dialog>
 
 <script src="i18n.js"></script>
 <script>
 {
-const VERSION='1.2.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
+const VERSION='1.3.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
 const VERIFY_URL=(/^(localhost|127\.)/.test(location.hostname)?'http://127.0.0.1:8787':'https://play.21mentor.com')+'/play/verify';
 const PLAY_BILLING='https://play.google.com/billing';
 const $=i=>document.getElementById(i);
@@ -277,6 +306,36 @@ const analysis=()=>{
   cache={key,r,cats,joker:o.joker,plus:o.plus,kv,bestKeep,bestKeepV,best,catBest};
   return cache};
 const bestMove=a=>a.catBest?{t:'cat',k:a.cats[0][0]}:{t:'keepRoll',k:a.bestKeep};
+// --- celebrations ---
+const calm=()=>!window.matchMedia||matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Paper falls over the page or, if a dialog is open, over the dialog. from = element that the paper flies out from.
+const confetti=({n=140,colors=['#ffc83d','#ffffff','#7be3a6','#8fd3ff','#ff9bb0'],from=null}={})=>{
+  document.querySelectorAll('.fx').forEach(c=>c.remove());if(calm())return;
+  const c=document.createElement('canvas');c.className='fx';c.setAttribute('aria-hidden','true');(document.querySelector('dialog[open]')||document.body).append(c);
+  const g=c.getContext('2d'),q=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight,b=from&&from.getBoundingClientRect(),rnd=(a,z)=>a+Math.random()*(z-a);
+  c.width=W*q;c.height=H*q;g.scale(q,q);
+  const ps=Array.from({length:n},(_,i)=>({x:b?rnd(b.left,b.right):rnd(0,W),y:b?b.top+b.height/2:rnd(-H*.4,-10),vx:rnd(-90,90),vy:b?rnd(-420,-120):rnd(120,320),s:b?rnd(3,7):rnd(6,11),a:rnd(0,6),w:rnd(-7,7),c:colors[i%colors.length]}));
+  const life=b?1.6:3.2;let t0=0,last=0;
+  const step=now=>{if(!c.isConnected)return;if(!t0)t0=last=now;const e=(now-t0)/1000,d=Math.min(.05,(now-last)/1000);last=now;if(e>life){c.remove();return}
+    g.clearRect(0,0,W,H);g.globalAlpha=Math.min(1,(life-e)*2);
+    for(const p of ps){p.vy+=(b?700:120)*d;p.x+=p.vx*d;p.y+=p.vy*d;p.a+=p.w*d;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3*Math.abs(Math.cos(p.a)),p.s,p.s*.66*Math.abs(Math.cos(p.a))+1);g.restore()}
+    requestAnimationFrame(step)};
+  requestAnimationFrame(step)};
+const countUp=(el,to)=>{if(calm())return;const t0=performance.now();el.textContent=0;const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/1100));el.textContent=Math.round(to*(1-(1-k)**3));if(k<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)};
+// Five alike is worth a party while the Yatzy box is free, or when it gives extra points.
+const isYatzy=()=>S.rollNo>0&&S.round<=R.n&&S.dice.every(v=>v===S.dice[0])&&(S.sheet[R.yz]==null||y50());
+// Stars for the decisions, not for the score: points lost against perfect play.
+const starsFor=loss=>[40,20,10,3].filter(x=>loss<x).length+1;
+// Streak of perfect decisions. Kept in the game, so undo takes it back too, and carried over to the next game.
+// seen = the advice has been shown for these dice: the decision then neither adds to the streak nor breaks it.
+// redo = a mistake was just undone and the coach has told the answer: a right choice adds nothing.
+const countRun=(a,loss)=>{
+  const forced=S.rollNo===3&&a.cats.length===1;
+  if(!S.seen&&!forced){if(loss>=0.005)S.run=0;else if(!S.redo){S.run=(S.run||0)+1;S.runBest=Math.max(S.runBest||0,S.run)}}
+  S.seen=S.redo=false};
+let shownRun=0;
+const renderRun=()=>{const e=$('run'),off=hasPro()&&$('hints').checked,n=S.run||0;
+  e.className='run'+(off?' off':n>shownRun?' up':'');shownRun=n;e.textContent=off?t('runHide'):t('runLine',{n,b:S.runBest||0})};
 // --- render ---
 const pips={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]};
 const dieSvg=v=>`<svg viewBox="0 0 100 100" aria-hidden="true">${pips[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${v===1?'#b3121c':'#1c1416'}"/>`).join('')}</svg>`;
@@ -291,7 +350,8 @@ const applyTexts=()=>{
   $('langSel').innerHTML=Object.keys(L).map(k=>`<option value="${k}"${k===lang?' selected':''}>${L[k].langName}</option>`).join('')};
 const renderTrial=()=>{const b=$('trialBtn');if(!PRO_LOCK){b.hidden=true;return}b.hidden=false;b.textContent=pro?t('proLine'):trialLeft()>0?t('trialLine',{n:trialLeft()}):'⭐ '+t('unlock')};
 const render=anim=>{
-  const a=analysis(),hints=showHints(),p=hasPro();
+  const a=analysis(),hints=showHints(),p=hasPro(),gold=isYatzy()||S.done&&S.record;
+  if(a&&hints)S.seen=true;
   let bestHeld=null;
   if(a&&hints&&a.catBest&&S.rollNo<=3){const k=a.cats[0][0],c=[0,0,0,0,0,0];S.dice.forEach(v=>c[v-1]++);const u=[0,0,0,0,0,0];
     if(a.cats[0][2]>0){const q=R.cats[k];
@@ -302,17 +362,18 @@ const render=anim=>{
     bestHeld=S.dice.map(v=>{if(u[v-1]>0){u[v-1]--;return true}return false})}
   else if(a&&hints&&!a.catBest&&S.rollNo<3){const kc=keeps[a.bestKeep].slice();bestHeld=S.dice.map(v=>{if(kc[v-1]>0){kc[v-1]--;return true}return false})}
   const idle=S.rollNo===0&&S.round<=R.n;
-  $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${idle?' idle':''}${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" data-tag="${t('heldTag')}" ${S.rollNo===0||S.rollNo===3||S.round>R.n?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
+  $('dice').innerHTML=S.dice.map((v,i)=>`<button class="die${idle&&!gold?' idle':''}${gold?' gold':''}${S.held[i]?' held':''}${bestHeld&&bestHeld[i]?' best':''}${anim&&!S.held[i]?' roll':''}" data-i="${i}" data-tag="${t('heldTag')}" ${S.rollNo===0||S.rollNo===3||S.round>R.n?'disabled':''} aria-pressed="${S.held[i]}" aria-label="${t('dieLabel',{v})}${S.held[i]?t('heldLabel'):''}">${dieSvg(v)}</button>`).join('');
   $('round').textContent=Math.min(S.round,R.n);$('rollNo').textContent=S.rollNo;$('score').textContent=S.scored;
   $('expect').textContent=T?(a?fmt(S.scored+a.best):S.round>R.n?S.scored:fmt(S.scored+E(S.mask,S.up,y50()))):'–';
   const rb=$('rollBtn');
-  if(!T){rb.disabled=true;rb.textContent=loadPct<0?t('loadFail'):t('loading',{p:loadPct})}
-  else if(S.round>R.n){rb.disabled=true;rb.textContent=t('btnOver')}
+  if(S.round>R.n){rb.disabled=false;rb.textContent=t('playAgain')}
+  else if(!T){rb.disabled=true;rb.textContent=loadPct<0?t('loadFail'):t('loading',{p:loadPct})}
   else{const allH=S.rollNo>0&&S.held.every(h=>h);rb.disabled=S.rollNo>=3||allH;rb.textContent=S.rollNo===0?t('btnRoll'):S.rollNo>=3||allH?t('btnPick'):t('btnRollAgain')}
   $('heldNote').textContent=S.round>R.n?'':S.rollNo===0?t('noteStart'):S.rollNo<3?(S.held.every(h=>h)?t('noteAllHeld'):t('noteMid')):t('noteLast');
   // hints toggle (Pro) or tip button (free)
   $('hintsRow').hidden=!p;
-  const tb=$('tipBtn');tb.hidden=p;
+  $('undoBtn').hidden=!S.undo;$('overReviewBtn').hidden=S.round<=R.n;
+  const tb=$('tipBtn');tb.hidden=p||S.round>R.n;
   if(!p){tb.textContent=S.tips>0?t('tipBtn',{n:S.tips}):t('tipNone');tb.disabled=S.tips<=0||!a||S.tipOn}
   const rows=[];
   const catRow=k=>{
@@ -324,45 +385,61 @@ const render=anim=>{
   for(let k=0;k<6;k++)rows.push(catRow(k));
   const upSum=S.sheet.slice(0,6).reduce((x,y)=>x+(y||0),0);
   rows.push(`<tr class="sum"><td>${t('sum')} <small>${upSum>=63||S.mask%64===63?'':'('+t('toBonus',{n:63-upSum})+')'}</small></td><td class="n">${upSum}</td></tr>`);
-  rows.push(`<tr class="sum"><td>${t('bonus')}</td><td class="n">${S.bonus||0}</td></tr>`);
+  rows.push(`<tr class="sum${S.justK<6&&S.justK!=null&&S.undo&&S.bonus>S.undo.bonus?' shine':''}" id="bonusRow"><td>${t('bonus')}</td><td class="n">${S.bonus||0}</td></tr>`);
   for(let k=6;k<R.n;k++)rows.push(catRow(k));
   if(R.yp)rows.push(`<tr class="sum"><td>${t('yBonus')}</td><td class="n">${(S.yb||0)*R.yp}</td></tr>`);
   rows.push(`<tr class="sum"><td>${t('total')}</td><td class="n">${S.scored}</td></tr>`);
   $('sheet').innerHTML=rows.join('');
   const jk=$('joker');jk.hidden=!(a&&a.joker);if(a&&a.joker)jk.textContent=(a.plus?t('jokerPlus',{p:R.yp})+' ':'')+t({up:'jokerUp',low:'jokerLow',zero:'jokerZero',free:'jokerFree'}[a.joker],{c:cat(FIVE[a.r])});
   if(hints&&a){const ct=$('coachText');if(ct)ct.innerHTML=a.catBest?t('bestNowCat',{c:cat(a.cats[0][0])}):t('bestNowKeep',{k:keepText(keeps[a.bestKeep])})}
-  renderTrial();save()};
+  renderRun();renderTrial();save()};
 const coachBox=(html)=>{$('coach').innerHTML=`<h2>${t('coach')}</h2>${html}`};
-const say=(ok,detail)=>{
-  if(hasPro())coachBox(`<p class="verdict ${ok?'ok':'miss'}">${ok?t('good'):t('bad')}</p><p id="coachText">${detail}</p><p><small>${t('lostSoFar',{x:fmt(S.loss)})}</small></p>`);
-  else coachBox(`<p class="verdict ${ok?'ok':'miss'}">${ok?t('good'):t('bad')}</p><p id="coachText"></p>${ok?'':`<p><button class="upsell" id="upsell">${t('freeMore')}</button></p>`}`)};
+// What the coach last said is kept in the game (S.msg), so it survives a reload, a change of rules and a change of language.
+const showCoach=()=>{
+  const m=S.msg||(S.log.length?'last':'intro'),x=S.log[S.log.length-1];
+  if(m==='tip'){coachBox('<p id="coachText"></p>');return}
+  if(m!=='last'||!x){coachBox(`<p id="coachText">${t({new:'newGameMsg',undone:'undone'}[m]||'coachIntro')}</p>`);return}
+  const ok=x.loss<0.005,v=`<p class="verdict ${ok?'ok':'miss'}">${ok?t('good'):t('bad')}</p>`;
+  if(!hasPro()){coachBox(v+`<p id="coachText"></p>${ok?'':`<p><button class="upsell" id="upsell">${t('freeMore')}</button></p>`}`);return}
+  const did=x.did.t==='cat'?t('youScored',{s:x.did.s,c:cat(x.did.k)})+(x.did.plus?' '+t('jokerPlus',{p:x.did.plus}):''):t('youKept',{k:keepText(keeps[x.did.k])});
+  coachBox(v+`<p id="coachText">${did} ${ok?t('right'):t('better',{b:moveText(x.best),x:fmt(x.loss)})}</p><p><small>${t('lostSoFar',{x:fmt(S.loss)})}</small></p>`)};
+const coachSay=m=>{S.msg=m;showCoach()};
 // --- actions ---
-const record=(did,a,loss)=>{S.log.push({r:S.round,n:S.rollNo,did,best:bestMove(a),loss:Math.round(loss*100)/100})};
+const record=(did,a,loss)=>{countRun(a,loss);S.log.push({r:S.round,n:S.rollNo,did,best:bestMove(a),loss:Math.round(loss*100)/100})};
 const doRoll=()=>{
   if(!T||S.rollNo>=3||S.round>R.n||(S.rollNo>0&&S.held.every(h=>h)))return;
   if(S.rollNo>0){const a=analysis();const kept=[0,0,0,0,0,0];S.dice.forEach((v,i)=>{if(S.held[i])kept[v-1]++});const ki=keepIx.get(kept.join(''));const loss=Math.max(0,a.best-a.kv[ki]);S.loss+=loss;
-    record({t:'keep',k:ki},a,loss);
-    if(loss<0.005)say(true,t('youKept',{k:keepText(kept)})+' '+t('right'));
-    else say(false,t('youKept',{k:keepText(kept)})+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}))}
-  S.tipOn=false;S.dice=S.dice.map((v,i)=>S.held[i]?v:1+Math.floor(Math.random()*6));S.rollNo++;if(S.rollNo===3)S.held=[false,false,false,false,false];cache=null;render(true)};
+    record({t:'keep',k:ki},a,loss);coachSay('last')}
+  S.undo=null;S.tipOn=false;S.dice=S.dice.map((v,i)=>S.held[i]?v:1+Math.floor(Math.random()*6));S.rollNo++;if(S.rollNo===3)S.held=[false,false,false,false,false];cache=null;render(true);if(isYatzy())confetti()};
 const doScore=k=>{
   if(!T||S.rollNo===0||S.sheet[k]!=null||S.round>R.n)return;
   const a=analysis(),x=a.cats.find(x=>x[0]===k);if(!x)return;
-  const loss=Math.max(0,a.best-x[1]),s=x[2],extra=a.plus?' '+t('jokerPlus',{p:R.yp}):'';S.loss+=loss;
-  record({t:'cat',k,s},a,loss);
-  if(loss<0.005)say(true,t('youScored',{s,c:cat(k)})+extra+' '+t('right'));
-  else say(false,t('youScored',{s,c:cat(k)})+extra+' '+t('better',{b:moveText(bestMove(a)),x:fmt(loss)}));
+  const loss=Math.max(0,a.best-x[1]),s=x[2],{log,...before}=S;
+  S.undo=JSON.parse(JSON.stringify(before));S.loss+=loss;
+  record({t:'cat',k,s,plus:a.plus},a,loss);coachSay('last');
   if(a.plus){S.yb=(S.yb||0)+1;S.scored+=a.plus}
   S.sheet[k]=s;S.scored+=s;S.mask|=1<<k;S.justK=k;
   if(k<6){const nu=S.up+s;if(nu>=63&&S.up<63){S.bonus=R.bonus;S.scored+=R.bonus}S.up=Math.min(63,nu)}
   S.tipOn=false;S.round++;S.rollNo=0;S.held=[false,false,false,false,false];cache=null;render(false);S.justK=null;
+  if(S.bonus>S.undo.bonus)confetti({n:70,colors:['#ffc83d','#ffe08a','#fff6d6'],from:$('bonusRow')});
   if(S.round>R.n)finish()};
+// Takes back the last score. Possible until the next roll, also after a reload or after the last round.
+const undo=()=>{
+  if(!S.undo)return;
+  if(S.done)store.set('stats'+R.key,store.get('stats'+R.key,[]).filter(g=>g.d!==S.endedAt));
+  S={...S.undo,log:S.log.slice(0,-1),undo:null,redo:S.log[S.log.length-1].loss>=0.005};cache=null;close('endDlg');coachSay('undone');render(false)};
+// The result = average with perfect play - what the choices cost + luck with the dice.
+const endSum=()=>{
+  const r1=x=>Math.round(x*10)/10,avg=r1(R.avg),loss=r1(S.loss),luck=r1(S.scored-avg+loss),sign=x=>x>0?'+'+fmt(x):x<0?'−'+fmt(-x):fmt(0);
+  return [[t('endAvg'),fmt(avg)],[t(loss?'endChoices':'endPerfect'),sign(-loss)],[t(luck<0?'endUnlucky':'endLucky'),sign(luck)],[t('endResult'),S.scored]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')};
 const finish=()=>{
-  if(!S.done){S.done=true;const st=store.get('stats'+R.key,[]);const prevBest=st.reduce((m,g)=>Math.max(m,g.s),0);
-    st.push({s:S.scored,l:Math.round(S.loss*10)/10,y:(S.sheet[R.yz]===50?1:0)+(S.yb||0),b:S.bonus?1:0,d:Date.now()});store.set('stats'+R.key,st.slice(-500));S.record=st.length>1&&S.scored>prevBest;save()}
-  $('endTitle').textContent=t('endTitle');$('endText').textContent=t('endText',{s:S.scored})+(S.record?' '+t('endBest'):'');
-  $('endExtra').textContent=hasPro()?t('endLoss',{x:fmt(S.loss)}):'';
-  open('endDlg');$('againBtn').focus()};
+  if(!S.done){S.done=true;S.endedAt=Date.now();const st=store.get('stats'+R.key,[]);const prevBest=st.reduce((m,g)=>Math.max(m,g.s),0);
+    st.push({s:S.scored,l:Math.round(S.loss*10)/10,y:(S.sheet[R.yz]===50?1:0)+(S.yb||0),b:S.bonus?1:0,d:S.endedAt});store.set('stats'+R.key,st.slice(-500));S.record=st.length>1&&S.scored>prevBest;save()}
+  const stars=starsFor(S.loss);
+  $('endTitle').textContent=S.record?'🏆 '+t('endBest'):t('endTitle');$('endText').innerHTML=t('endText',{s:`<b id="endNum">${S.scored}</b>`});
+  $('stars').innerHTML=[1,2,3,4,5].map(i=>`<i${i<=stars?` class="on" style="animation-delay:${500+i*180}ms"`:''}>★</i>`).join('');$('starsText').textContent=t('stars',{n:stars});
+  $('endExtra').innerHTML=hasPro()?endSum():'';$('endUndoBtn').hidden=!S.undo;
+  open('endDlg');$('againBtn').focus({preventScroll:true});document.querySelector('#endDlg .dlg').scrollTop=0;countUp($('endNum'),S.scored);if(S.record){render(false);confetti()}};
 const open=id=>{const d=$(id);if(!d.open)d.showModal()};
 const close=id=>{const d=$(id);if(d.open)d.close()};
 // tryckmarkering: knappar reagerar synligt, och val i rutor visas en kort stund innan de utförs
@@ -376,13 +453,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('dialog button,di
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
 $('dice').addEventListener('click',e=>{const b=e.target.closest('.die');if(!b||b.disabled)return;const i=+b.dataset.i;S.held[i]=!S.held[i];render(false)});
 let picking=false;
-const pickRow=r=>{if(picking||!r.classList.contains('can'))return;picking=true;r.classList.add('pick');setTimeout(()=>{picking=false;doScore(+r.dataset.k)},320)};
+let strikeK=null;
+const pickRow=(r,sure)=>{
+  if(picking||!r.classList.contains('can'))return;
+  const k=+r.dataset.k,a=analysis(),x=a&&a.cats.find(x=>x[0]===k);
+  // Zero points with rolls left is usually a slip: ask first.
+  if(!sure&&x&&!x[2]&&S.rollNo<3&&a.best-x[1]>=0.005){strikeK=k;$('strikeTitle').textContent=t('strikeTitle',{c:cat(k)});$('strikeText').textContent=t('strikeText',{n:3-S.rollNo});
+    $('strikeTip').innerHTML=!showHints()?'':a.catBest?t('bestNowCat',{c:cat(a.cats[0][0])}):t('bestNowKeep',{k:keepText(keeps[a.bestKeep])});open('strikeDlg');return}
+  picking=true;r.classList.add('pick');setTimeout(()=>{picking=false;doScore(k)},320)};
+$('strikeYes').addEventListener('click',()=>{close('strikeDlg');const r=document.querySelector(`#sheet tr.open[data-k="${strikeK}"]`);if(r)pickRow(r,true)});
 $('sheet').addEventListener('click',e=>{const r=e.target.closest('tr.open');if(r)pickRow(r)});
 $('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('tr.open');if(r){e.preventDefault();pickRow(r)}});
-$('rollBtn').addEventListener('click',doRoll);
-$('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachBox(`<p id="coachText"></p>`);render(false)});
+$('rollBtn').addEventListener('click',()=>{if(picking)return;if(S.round>R.n)newGame();else doRoll()});
+$('undoBtn').addEventListener('click',undo);$('endUndoBtn').addEventListener('click',undo);$('overReviewBtn').addEventListener('click',()=>showReview());
+$('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachSay('tip');render(false)});
 $('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro()});
-const newGame=()=>{S=fresh();cache=null;close('endDlg');coachBox(`<p id="coachText">${t('newGameMsg')}</p>`);render(false)};
+const newGame=()=>{S={...fresh(),run:S.run,runBest:S.runBest};cache=null;close('endDlg');coachSay('new');render(false)};
 const inProgress=()=>S.round<=R.n&&(S.round>1||S.rollNo>0);
 $('newBtn').addEventListener('click',()=>{close('menuDlg');if(inProgress())open('confirmNewDlg');else newGame()});
 $('confirmNewBtn').addEventListener('click',()=>{close('confirmNewDlg');newGame()});$('againBtn').addEventListener('click',newGame);
@@ -412,11 +498,11 @@ $('mStats').addEventListener('click',()=>{close('menuDlg');statsRule=rule;showSt
 $('mRules').addEventListener('click',()=>{close('menuDlg');open('rulesDlg')});
 $('mPro').addEventListener('click',()=>{close('menuDlg');showPro()});
 $('introRules').addEventListener('click',()=>{close('introDlg');open('rulesDlg')});
-$('langSel').addEventListener('change',e=>{lang=e.target.value;store.set('lang',lang);applyTexts();coachBox(`<p id="coachText">${t('coachIntro')}</p>`);render(false)});
+$('langSel').addEventListener('change',e=>{lang=e.target.value;store.set('lang',lang);applyTexts();showCoach();render(false)});
 // Each rule set has its own ongoing game, so switching never throws a game away.
 const loadGame=()=>{const g=store.get('game'+R.key,null);S=g&&Array.isArray(g.sheet)&&g.sheet.length===R.n&&Array.isArray(g.log)?g:fresh();cache=null};
 const setRule=x=>{if(x===rule||!RS[x])return;save();rule=x;R=RS[x];store.set('rule',x);statsRule=x;T=R.T||null;loadPct=R.pct||0;loadGame();applyTexts();
-  coachBox(`<p id="coachText">${t('coachIntro')}</p>`);render(false);if(!T)loadTable()};
+  showCoach();render(false);if(!T)loadTable()};
 document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const kind=b.parentNode.dataset.seg,x=b.dataset.rule;
   if(kind==='stats'){statsRule=x;showStats()}else setRule(x);
   const n=document.querySelector(`dialog[open] .seg button[data-rule="${x}"]`);if(n)n.focus({preventScroll:true})});
@@ -432,7 +518,7 @@ function showPro(){
   else{b.hidden=true;$('proRestore').hidden=true;$('proMsg').textContent=t('proWeb')}
   open('proDlg')}
 $('proBuy').addEventListener('click',()=>window.ymPurchase&&window.ymPurchase());
-function unlockPro(){pro=true;store.set('pro',true);$('proText').textContent=t('proThanks');$('proBuy').hidden=true;$('proRestore').hidden=true;$('proMsg').textContent='';render(false)}
+function unlockPro(){pro=true;store.set('pro',true);$('proText').textContent=t('proThanks');$('proBuy').hidden=true;$('proRestore').hidden=true;$('proMsg').textContent='';showCoach();render(false)}
 function buyFail(){$('proMsg').textContent=t('buyFail');$('proBuy').disabled=false}
 // Google Play (Android-appen): Digital Goods API + Payment Request API. Servern kontrollerar och kvitterar köpet.
 let playP=null;
@@ -458,7 +544,7 @@ let loadPct=0;
 const loadTable=async()=>{
   const q=R;if(q.busy)return;q.busy=true;q.pct=0;if(q===R){loadPct=0;render(false)}
   try{const res=await fetch(q.file);if(!res.ok)throw 0;const total=+res.headers.get('Content-Length')||q.size;const rd=res.body.getReader();const parts=[];let got=0;
-    while(true){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;q.pct=Math.min(99,Math.round(got/total*100));if(q===R&&!T){loadPct=q.pct;$('rollBtn').textContent=t('loading',{p:loadPct})}}
+    while(true){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;q.pct=Math.min(99,Math.round(got/total*100));if(q===R&&!T){loadPct=q.pct;if(S.round<=R.n)$('rollBtn').textContent=t('loading',{p:loadPct})}}
     let buf=new Uint8Array(await new Blob(parts).arrayBuffer());
     if(buf[0]===0x1f&&buf[1]===0x8b)buf=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     if(buf.length!==2*q.len)throw 0;
@@ -467,7 +553,7 @@ const loadTable=async()=>{
   q.busy=false};
 applyTexts();
 loadGame();$('hints').checked=store.get('hints',true);
-coachBox(`<p id="coachText">${t('coachIntro')}</p>`);
+showCoach();
 trialLeft();render(false);loadTable();playInit();
 if(!store.get('seenIntro',false)){store.set('seenIntro',true);open('introDlg')}
 if(S.round>R.n&&!S.done)finish();
