@@ -108,7 +108,9 @@ dialog::backdrop{background:rgba(20,5,8,.6)}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .dlg .row .btn{flex:1 1 auto;min-width:min-content}
 #proBuy{flex:1 1 100%}
-#endUndoBtn{flex:1 1 100%;order:1}
+#endDlg .row{position:sticky;bottom:-24px;margin:8px -24px -24px;padding:10px 24px 20px;background:var(--card);flex-wrap:nowrap}
+#endDlg .btn{padding:0 10px;font-size:16px}
+#endDlg #endUndoBtn{width:100%;margin-top:12px}
 #proList li{margin:4px 0}
 .dlg .solid{background:var(--bg);color:#fff}
 .dlg .plain{background:light-dark(#f2eaea,#2c2124);color:var(--ink)}
@@ -132,16 +134,16 @@ select{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--li
 .dlg .seg button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;font-size:clamp(12px,3.6vw,16px);padding:0 2px;display:block;text-align:center}
 .dlg .seg button[aria-pressed=true]{background:var(--bg);color:#fff}
 @media(max-width:350px){.seg{grid-template-columns:1fr}.dlg .seg button{font-size:15px}}
-#endText b{display:block;font:700 64px/1.1 var(--round);font-variant-numeric:tabular-nums}
+#endText b{display:block;font:700 52px/1 var(--round);font-variant-numeric:tabular-nums}
 #endText{font-size:17px;text-align:center;margin:0}
-#endTitle{text-align:center}
+#endTitle{text-align:center;font-size:23px}
 .stars{display:flex;justify-content:center;gap:4px;font-size:36px;line-height:1.2;margin-top:8px}
 .stars i{font-style:normal;color:var(--line)}
 .stars i.on{color:light-dark(#e8a200,#ffc83d);animation:star .45s ease-out backwards}
 @keyframes star{0%{transform:scale(0);opacity:0}70%{transform:scale(1.3);opacity:1}}
 #starsText{text-align:center;margin:0}
-.end-sum{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
-.end-sum td{padding:8px 0;border-top:1px solid var(--line)}
+.end-sum{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+.end-sum td{padding:5px 0;border-top:1px solid var(--line)}
 .end-sum td+td{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .end-sum tr:last-child td{font-weight:700}
 .joker{background:var(--gold);color:#3a2400;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:15px;font-weight:600}
@@ -179,7 +181,7 @@ footer a{color:#ffd9dc}
 </main>
 <footer><a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a> · Yatzy Mentor <span id="ver"></span></footer>
 
-<dialog id="endDlg"><div class="dlg"><h2 id="endTitle"></h2><p id="endText"></p><div class="stars" id="stars" aria-hidden="true"></div><p id="starsText" class="muted"></p><table class="end-sum"><tbody id="endExtra"></tbody></table><div class="row"><button class="btn plain" id="endUndoBtn" data-t="undo"></button><button class="btn plain" id="reviewBtn" data-t="reviewBtn"></button><button class="btn solid" id="againBtn" data-t="playAgain"></button></div></div></dialog>
+<dialog id="endDlg"><div class="dlg"><h2 id="endTitle"></h2><p id="endText"></p><div class="stars" id="stars" aria-hidden="true"></div><p id="starsText" class="muted"></p><table class="end-sum"><tbody id="endExtra"></tbody></table><button class="btn plain" id="endUndoBtn" data-t="undo"></button><div class="row"><button class="btn plain" id="reviewBtn" data-t="reviewBtn"></button><button class="btn solid" id="againBtn" data-t="playAgain"></button></div></div></dialog>
 <dialog id="reviewDlg"><div class="dlg"><h2 data-t="reviewTitle"></h2><div id="reviewBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="statsDlg"><div class="dlg"><h2 data-t="stats"></h2><div class="seg" data-seg="stats" role="group"></div><div id="statsBody"></div><div class="row"><button class="btn plain" id="resetStats" data-t="resetStats"></button><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="rulesDlg"><div class="dlg"><h2 id="rulesTitle"></h2><div id="rulesBody"></div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
