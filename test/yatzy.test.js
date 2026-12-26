@@ -383,6 +383,31 @@ game('varför ingår i ett tips men inte annars i gratisläget', FREE, async a =
   assert.equal(a.visible('whyBtn'), false);
 });
 
+game('varför är låst och leder till Pro när gratistipsen är slut', FREE, async a => {
+  const locked = () => a.visible('whyBtn') && a.$('whyBtn').classList.contains('locked');
+  for (const left of [2, 1, 0]) {
+    await a.roll(1, 6, 2, 3, 2);
+    assert.equal(locked(), false);
+    await a.click('tipBtn');
+    assert.equal(a.state().tips, left);
+    assert.equal(locked(), false); // även det sista tipset ger hela förklaringen
+    await a.click('whyBtn');
+    assert.equal(a.$('whyDlg').open, true);
+    a.$('whyDlg').close();
+    await a.pick(left);
+  }
+  assert.equal(locked(), true);
+  await a.roll(1, 6, 2, 3, 2);
+  assert.equal(locked(), true);
+  await a.click('whyBtn');
+  assert.equal(a.$('whyDlg').open, false);
+  assert.equal(a.$('proDlg').open, true);
+  assert.match(a.text('proList'), /Varför\?/);
+  a.$('proDlg').close();
+  await a.click('newBtn'); await a.click('confirmNewBtn');
+  assert.equal(a.visible('whyBtn'), false);
+});
+
 game('ett pågående parti från förra versionen fungerar', HIDDEN, async a => {
   await a.score(13, 1, 6, 2, 3, 2);
   const g = JSON.parse(a.saved().ym_game); g.log.forEach(x => delete x.q);
