@@ -1,4 +1,5 @@
-# Reservväg för iPhone-bygget av Yatzy Mentor när GitHub saknar ledig Mac. Samma steg som i .github/workflows/ios-yatzy.yml.
+# Reservväg för iPhone-byggena av Yatzy Mentor och 21Mentor när GitHub saknar ledig Mac.
+# Samma steg som i .github/workflows/ios-yatzy.yml och ios.yml.
 # Startas för hand i Codemagic (Start new build). Hemligheterna ligger i Codemagic, variabelgruppen "appstore":
 # ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 och APPLE_TEAM_ID. De får aldrig läggas in i den här filen.
 workflows:
@@ -10,7 +11,10 @@ workflows:
       xcode: latest
       groups:
         - appstore
-    scripts:
+      vars:
+        APP_DIR: ios-yatzy
+        APP: YatzyMentor
+    scripts: &bygg
       - name: Kolla hemligheterna och lägg nyckeln på plats
         script: |
           #!/usr/bin/env bash
@@ -28,16 +32,16 @@ workflows:
           # Byggnummer från 1001. När ett sådant bygge är uppladdat tar Apple inte emot lägre nummer för samma version,
           # så avbryt då köande GitHub-byggen av den versionen.
           xcodebuild archive \
-            -project ios-yatzy/YatzyMentor.xcodeproj \
-            -scheme YatzyMentor \
+            -project "$APP_DIR/$APP.xcodeproj" \
+            -scheme "$APP" \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "$HOME/YatzyMentor.xcarchive" \
+            -archivePath "$HOME/$APP.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="$((1000 + PROJECT_BUILD_NUMBER))" \
             CODE_SIGNING_ALLOWED=NO | tail -40
-          test -f "$HOME/YatzyMentor.xcarchive/Products/Applications/YatzyMentor.app/web/index.html"
-          test -f "$HOME/YatzyMentor.xcarchive/Products/Applications/YatzyMentor.app/web/yatzy_de_ev.bin.gz"
+          test -f "$HOME/$APP.xcarchive/Products/Applications/$APP.app/web/index.html"
+          [ "$APP" != YatzyMentor ] || test -f "$HOME/$APP.xcarchive/Products/Applications/$APP.app/web/yatzy_de_ev.bin.gz"
       - name: Provstarta appen i en simulerad iPhone
         script: bash tools/provstart.sh
       - name: Signera och ladda upp till App Store Connect
@@ -59,7 +63,7 @@ workflows:
           </plist>
           PLIST
           xcodebuild -exportArchive \
-            -archivePath "$HOME/YatzyMentor.xcarchive" \
+            -archivePath "$HOME/$APP.xcarchive" \
             -exportPath "$HOME/export" \
             -exportOptionsPlist "$HOME/ExportOptions.plist" \
             -allowProvisioningUpdates \
@@ -69,6 +73,20 @@ workflows:
       - name: Ta bort nyckeln
         ignore_failure: true
         script: rm -rf "$HOME/keys"
+    artifacts:
+      - provstart.png
+  ios-21mentor:
+    name: iPhone-app 21Mentor (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      groups:
+        - appstore
+      vars:
+        APP_DIR: ios
+        APP: Mentor21
+    scripts: *bygg
     artifacts:
       - provstart.png
   provstart-yatzy:

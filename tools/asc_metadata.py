@@ -5,12 +5,14 @@ Texterna tas från butik/yatzy/appstore.json: {"version": "1.1", "locales": {"sv
 Saknas versionen byter en redan öppen version nummer, annars skapas den (släpps manuellt). Nya språk läggs till;
 namn och undertitel för dem tas från "appInfo".
 Körs från .github/workflows/asc-metadata.yml. APPLY=true sparar, annars visas bara nuläget.
+BUNDLE=com.mentor21.app visar 21Mentor i stället (bara visning).
 """
 import json, os, sys, urllib.error
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asc_iap_prices import all_pages, call
 
-BUNDLE = "com.mentor21.yatzy"
+YATZY = "com.mentor21.yatzy"
+BUNDLE = os.environ.get("BUNDLE") or YATZY  # andra appar kan bara visas
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 FIELDS = ("description", "whatsNew", "promotionalText", "keywords")
 
@@ -49,6 +51,8 @@ def main():
         for v in vs:
             show(v)
         return
+    if BUNDLE != YATZY:
+        sys.exit("Bara Yatzy Mentors texter kan sparas härifrån")
     data = json.load(open("butik/yatzy/appstore.json", encoding="utf8"))
     v = next((x for x in vs if x["attributes"]["versionString"] == data["version"]), None)
     if v and v["attributes"]["appStoreState"] not in EDITABLE:
