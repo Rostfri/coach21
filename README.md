@@ -19,6 +19,7 @@ Ett träningsspel i webbläsaren för att lära sig blackjack enligt **grundstra
 - **Fokusträning:** träna bara på hårda händer, mjuka händer eller par.
 - **Lekpengar:** du börjar med 1 000 marker och väljer insats (5, 10, 25 eller 100) före varje hand. Vinster och förluster följer insatsen, och blackjack betalar 3:2. Tar markerna slut fyller du på gratis. Markerna kan aldrig köpas eller växlas till riktiga pengar. Lekpengarna kan slås av under Inställningar.
 - **Omdöme efter handen:** appen skiljer på beslut och resultat, till exempel "Rätt beslut – otur den här gången!", och visar vilka beslut som kunde ha varit bättre.
+- **Varför?:** knappen hos coachen visar huvudskälet till rådet och jämför snittresultatet för alla tillåtna val, räknat på dina regler (och på true count när rådet är en avvikelse). Ingår i Pro. Gratis tre händer per dag (`WHY_FREE` i `index.html`).
 - **Svit:** rätta beslut i rad räknas när råden är dolda. Ny rekordsvit (minst 5) och uppnått dagsmål firas med konfetti, men inte vinster.
 - **Snabbt spel:** en inställning som stänger av kort- och markerrörelser, puls och konfetti. Telefonens inställning för minskad rörelse gör samma sak.
 - **Historik:** se dina tidigare beslut och filtrera fram dina misstag. De senaste 50 händerna och räknarna överst sparas på enheten tills du trycker på Rensa.

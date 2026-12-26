@@ -349,3 +349,106 @@ test('alla språk har samma texter', () => {
     assert.equal(bad, '');
   } finally { a.close(); }
 });
+
+/* ---------- Varför? ---------- */
+const FREE = { ...PLAY, c21pro: '0', c21start: '1' }; // provveckan är slut
+const why = a => text(a, 'whyBody');
+// Sätter en hand direkt på bordet och räknar som Varför? gör.
+const calc = (a, cards, up, rules = '{}') => JSON.parse(a.run(`(()=>{Object.assign(R,{decks:6,h17:false,surr:false,shoe:true,focus:'all',dev:false},${rules});
+  hands=[{cards:${JSON.stringify(cards.map(r => C(r)))},stake:1}];idx=0;done=false;dealer=[{r:${up},s:'♠'},{r:5,s:'♠'}];handMoney=false;insAsk=false;
+  let best=advice();return JSON.stringify({best,tc:devTC,...whyCalc(whySnap(best))})})()`));
+
+game('väntevärdena stämmer med kända värden för sex lekar', PLAY, a => {
+  const near = (x, y) => assert.ok(Math.abs(x - y) < .004, `${x} ska vara nära ${y}`);
+  let x = calc(a, [10, 6], 10); near(x.ev.hit, -.539); near(x.ev.stand, -.541); near(x.dealerBust, .230);
+  x = calc(a, [10, 10], 10); near(x.ev.stand, .555); // givet att dealern inte har blackjack
+  x = calc(a, [6, 5], 6); near(x.ev.double, .668); near(x.ev.hit, .334);
+  assert.ok(x.stand.reduce((p, q) => p + q, 0) > .9999);
+});
+
+game('förklaringen motsäger aldrig coachens råd, oavsett regler', PLAY, a => {
+  const pairs = []; for (let i = 1; i <= 10; i++) for (let j = i; j <= 10; j++) if (i > 1 || j < 10) pairs.push([i, j]);
+  for (const decks of [4, 6, 8]) for (const h17 of [false, true]) for (const surr of [false, true]) for (const h of [...pairs, [2, 3, 7], [2, 4, 10], [1, 2, 4]]) for (let up = 1; up <= 10; up++) {
+    const x = calc(a, h, up, JSON.stringify({ decks, h17, surr })), top = Math.max(...Object.values(x.ev));
+    // De enda skillnaderna gäller val som är nästan lika bra, och då säger rutan det.
+    assert.ok(top - x.ev[x.best] < .006, `${h} mot ${up}: ${JSON.stringify(x)}`);
+    if (x.best === 'double') assert.ok(x.ev.double > 0);
+    if (x.best === 'split') assert.ok(x.half > Math.max(x.ev.hit, x.ev.stand) || x.half > 0);
+  }
+});
+
+game('avvikelser räknas med spelarens true count', COUNT, a => {
+  for (const h17 of [false, true]) for (const [n, up, tc] of a.run('DEVQ').map(d => [d[0], d[1], d[2]])) for (const d of [-.9, .1, 1, 2]) {
+    const x = JSON.parse(a.run(`(()=>{Object.assign(R,{decks:6,h17:${h17},surr:false,shoe:true,focus:'all',dev:true});runningCount=()=>${(tc + d) * 3};decksLeft=()=>3;
+      let n=${n},c=n===20?[10,10]:n>11?[10,n-10]:[2,n-2];hands=[{cards:c.map(r=>({r,s:'♠'})),stake:1}];idx=0;done=false;dealer=[{r:${up === 11 ? 1 : up},s:'♠'},{r:5,s:'♠'}];handMoney=false;insAsk=false;
+      let best=advice();return JSON.stringify({best,tc:devTC,...whyCalc(whySnap(best))})})()`));
+    if (x.tc === null) continue; // rådet är vanlig grundstrategi
+    assert.ok(Math.max(...Object.values(x.ev)) - x.ev[x.best] < .02, `${n} mot ${up}, true count ${tc + d}, mjuk 17 ${h17}: ${JSON.stringify(x)}`);
+  }
+});
+
+game('12 mot 6 när dealern drar på mjuk 17: stanna ner till true count -3', COUNT, a => {
+  const adv = (h17, tc) => a.run(`(()=>{Object.assign(R,{h17:${h17},surr:false,shoe:true,focus:'all',dev:true});runningCount=()=>${tc * 3};decksLeft=()=>3;hands=[{cards:[{r:10,s:'♠'},{r:2,s:'♠'}],stake:1}];idx=0;done=false;dealer=[{r:6,s:'♠'},{r:5,s:'♠'}];insAsk=false;return advice()})()`);
+  assert.deepEqual([adv(false, -2), adv(true, -2), adv(true, -3.5)], ['hit', 'stand', 'hit']);
+});
+
+game('rutan jämför valen och följer rådet som visas', PLAY, a => {
+  a.deal(...HAND); // 12 mot 9
+  assert.equal(a.$('whyBtn').hidden, false); assert.equal(a.$('whyBox').hidden, true);
+  a.click('whyBtn');
+  assert.equal(a.$('whyBox').hidden, false); assert.equal(a.$('whySel').hidden, true);
+  const rows = [...a.$('whyBody').querySelectorAll('.hrow')].map(e => e.dataset.a);
+  assert.deepEqual(rows, ['hit', 'stand', 'double']);
+  assert.match(why(a), /Om du stannar vinner du bara när dealern blir tjock.*Ta kort ✓.*Risk att bli tjock.*6 kortlekar/);
+  assert.doesNotMatch(why(a), /%[NP]|\(Du\)|NaN|undefined/);
+  a.$('whyBox').ownerDocument.dispatchEvent(new (a.run('KeyboardEvent'))('keydown', { key: 'Escape' }));
+  assert.equal(a.$('whyBox').hidden, true); assert.equal(a.$('felt').inert, false);
+});
+
+game('dolda råd avslöjas inte, men beslutet går att få förklarat efteråt', HIDDEN, a => {
+  a.deal(C(9), C(10), C(2), C(8), C(2), C(3)); assert.equal(a.$('whyBtn').hidden, true);
+  a.click('hit'); a.click('whyBtn'); // handen pågår: bara det första beslutet
+  assert.equal(a.$('whySel').options.length, 1); assert.match(why(a), /Ta kort ✓ \(Du\)/); a.click('whyX');
+  a.click('stand'); a.click('whyBtn'); // 14 mot 9: fel
+  assert.equal(a.$('whySel').options.length, 2); assert.equal(a.$('whySel').value, '1');
+  assert.match(why(a), /Stanna \(Du\)/); a.click('whyX');
+  a.click('whyV'); assert.equal(a.$('whyBox').hidden, false); a.click('whyX'); // även från omdömet
+  a.deal(C(9), C(1), C(13), C(9)); assert.equal(a.$('whyBtn').hidden, true); // blackjack: inget beslut
+});
+
+game('försäkring förklaras med andelen tior', COUNT, a => {
+  a.deal(C(1), C(10), C(7), C(9)); a.click('whyBtn');
+  assert.match(why(a), /vart tredje kort är värt 10\. Här är andelen 30,9 %.*Ingen försäkring ✓.*Försäkring.*−3,7/);
+});
+
+game('beslutstiden står still medan rutan är öppen', COUNT, a => {
+  a.run('R.clock=5'); a.deal(...HAND); a.run('render()');
+  assert.equal(a.$('clock').hidden, false);
+  a.run('stopped=[];const ct=clearTimeout;clearTimeout=t=>{stopped.push(t);ct(t)}');
+  const timer = a.run('ckT'); a.click('whyBtn'); assert.ok(a.run('stopped').includes(timer));
+  a.click('whyX'); assert.notEqual(a.run('ckT'), timer); a.run('clearTimeout(ckT)');
+});
+
+game('gratis: tre händer per dag, sedan lås', FREE, a => {
+  assert.equal(a.run('hasPro()'), false);
+  for (let i = 0; i < 3; i++) {
+    a.deal(...HAND); a.click('whyBtn'); assert.equal(a.$('whyBox').hidden, false);
+    assert.match(why(a), new RegExp(`kvar i dag: ${2 - i}`)); a.click('whyX');
+    a.click('stand'); a.click('whyBtn'); assert.equal(a.$('whyBox').hidden, false, 'samma hand räknas en gång'); a.click('whyX');
+  }
+  assert.equal(a.run('whyFree()'), 0);
+  a.deal(...HAND); assert.match(text(a, 'whyBtn'), /🔒/); assert.match(text(a, 'coach'), /Ta kort/); // rådet är fortfarande gratis
+  a.click('whyBtn'); assert.equal(a.$('whyBox').hidden, true); assert.equal(a.$('proBox').hidden, false);
+  assert.match(text(a, 'proText'), /kvar i dag: 0.*Lär dig varför, inte bara vad/);
+  a.run(`localStorage.setItem('c21why',JSON.stringify({d:'2020-1-1',n:3}))`); assert.equal(a.run('whyFree()'), 3); // ny dag
+  a.run(`localStorage.setItem('c21why','trasig')`); assert.equal(a.run('whyFree()'), 3);
+});
+
+test('förklaringarna fungerar på alla språk', () => {
+  const a = open(PLAY);
+  try {
+    a.deal(...HAND);
+    const bad = a.run(`LANGS.filter(l=>{lang=l;render();openWhy();let t=$('whyBody').textContent;closeWhy();return /%[NP]|undefined|NaN/.test(t)||!t.includes('6')}).join()`);
+    assert.equal(bad, ''); assert.deepEqual(a.errors, []);
+  } finally { a.close(); }
+});
