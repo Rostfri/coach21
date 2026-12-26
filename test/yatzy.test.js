@@ -11,7 +11,7 @@ function game(name, store, fn) {
 const FREE = { ym_pro: 'false', ym_start: '1' };
 const plain = x => JSON.parse(JSON.stringify(x));
 // Allt i spelet utom ångra-minnet och coachens ord.
-const core = a => { const { undo, msg, ...s } = plain(a.state()); return s; };
+const core = a => { const { undo, msg, redo, ...s } = plain(a.state()); return s; };
 const playAll = async (a, n) => { for (let k = 0; k < n; k++) await a.score(k, 1, 2, 3, 4, 6); };
 
 /* ---------- Ångra ---------- */
@@ -156,6 +156,108 @@ game('stryka efter sista slaget frågar inte', {}, async a => {
   await a.pick(14);
   assert.equal(a.$('strikeDlg').open, false);
   assert.equal(a.state().sheet[14], 0);
+});
+
+/* ---------- Svit ---------- */
+const HIDDEN = { ym_hints: 'false' };
+// Gör det val som coachen tycker är bäst och svarar vilken ruta det blev, eller null om det blev ett slag till.
+async function best(a) {
+  const m = a.YM.analysis();
+  if (m.catBest) { await a.pick(m.cats[0][0]); return m.cats[0][0]; }
+  throw new Error('Välj tärningar där det bästa är att föra in');
+}
+game('sviten växer utan råd, bryts av misstag och följer med till nästa parti', HIDDEN, async a => {
+  await a.roll(5, 5, 5, 5, 5); await best(a);
+  assert.equal(a.state().run, 1);
+  await a.roll(2, 3, 4, 5, 6); await best(a);
+  assert.equal(a.state().run, 2);
+  await a.click('newBtn'); await a.click('confirmNewBtn');
+  assert.match(a.text('run'), /i rad: 2 · Rekord: 2/);
+  await a.score(13, 1, 1, 1, 2, 2);
+  assert.match(a.text('run'), /i rad: 0 · Rekord: 2/);
+});
+
+game('sviten räknas inte när råden har visats', {}, async a => {
+  await a.roll(5, 5, 5, 5, 5); await best(a);
+  assert.equal(a.state().run || 0, 0);
+  a.$('hints').click();
+  await a.roll(2, 3, 4, 5, 6);
+  a.$('hints').click(); a.$('hints').click(); // tjuvkikar
+  await best(a);
+  assert.equal(a.state().run || 0, 0);
+  await a.roll(1, 1, 1, 1, 1); a.$('hints').click(); a.$('hints').click();
+  await a.pick(13); // misstag med råden framme bryter inte heller
+  assert.equal(a.state().run || 0, 0);
+});
+
+game('ett ångrat misstag bryter inte sviten men rätt svar efteråt räknas inte', HIDDEN, async a => {
+  await a.roll(5, 5, 5, 5, 5); await best(a);
+  await a.roll(2, 3, 4, 5, 6); await a.pick(13);
+  assert.equal(a.state().run, 0);
+  await a.click('undoBtn');
+  assert.equal(a.state().run, 1);
+  await best(a);
+  assert.equal(a.state().run, 1);
+  assert.equal(a.state().runBest, 1);
+  await a.roll(6, 6, 6, 6, 6); await a.pick(13);
+  await a.click('undoBtn'); await a.pick(0); await a.click('strikeYes'); // fel även andra gången
+  assert.equal(a.state().run, 0);
+});
+
+game('ett ångrat rätt val räknas en gång', HIDDEN, async a => {
+  await a.roll(5, 5, 5, 5, 5); await best(a);
+  await a.click('undoBtn');
+  assert.equal(a.state().run || 0, 0);
+  assert.equal(a.state().runBest || 0, 0);
+  await best(a);
+  assert.equal(a.state().run, 1);
+});
+
+/* ---------- Fest ---------- */
+const lively = a => {
+  a.window.matchMedia = () => ({ matches: false });
+  a.window.requestAnimationFrame = () => 0;
+  a.window.HTMLCanvasElement.prototype.getContext = () => ({ scale() {} });
+};
+const party = a => a.window.document.querySelector('.fx');
+game('konfetti och gyllene tärningar vid Yatzy, men inte när rutan är struken', {}, async a => {
+  lively(a);
+  await a.roll(4, 4, 4, 4, 4);
+  assert.ok(party(a));
+  assert.equal(a.$('dice').querySelectorAll('.gold').length, 5);
+  party(a).remove();
+  await a.pick(3);
+  await a.score(14, 1, 2, 3, 4, 6);
+  await a.roll(2, 2, 2, 2, 2);
+  assert.equal(party(a), null);
+  assert.equal(a.$('dice').querySelectorAll('.gold').length, 0);
+});
+
+game('glitter när bonusen nås', {}, async a => {
+  lively(a);
+  for (const k of [5, 4, 3]) await a.score(k, ...Array(4).fill(k + 1), 1);
+  assert.equal(party(a), null);
+  await a.score(2, 3, 3, 3, 3, 1);
+  assert.ok(party(a));
+  assert.ok(a.$('bonusRow').classList.contains('shine'));
+});
+
+game('personligt rekord firas, och inget rör sig med minskad rörelse', { ym_stats: '[{"s":1,"l":0,"y":0,"b":0,"d":1}]' }, async a => {
+  a.window.matchMedia = () => ({ matches: true });
+  await playAll(a, 15);
+  assert.match(a.text('endTitle'), /rekord/);
+  assert.equal(a.text('endNum'), String(a.state().scored));
+  assert.equal(party(a), null);
+  lively(a);
+  await a.click('endUndoBtn'); await a.pick(14); await a.click('strikeYes');
+  assert.ok(a.$('endDlg').contains(party(a)));
+});
+
+game('stjärnorna följer besluten, inte poängen', {}, async a => {
+  await playAll(a, 15);
+  assert.ok(a.state().loss > 40);
+  assert.equal(a.$('stars').querySelectorAll('.on').length, 1);
+  assert.match(a.text('starsText'), /1 av 5/);
 });
 
 /* ---------- Texter ---------- */
