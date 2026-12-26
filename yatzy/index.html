@@ -389,7 +389,7 @@ const renderWhy=()=>{
     if(b.t==='cat'&&b.k<6&&q.u<63){const n=b.s/(b.k+1);
       if(q.u+b.s>=63)html.push(`<p>${t('whyCross',{p:R.bonus})}</p>`);else if(n>=3&&c.bon>0)html.push(`<p>${t('whyPace',{n})}</p>`)}}
   const ends=[b,x].filter(m=>m.ends&&m.ends[0][2]<.995);
-  if(ends.length)html.push(`<p>${t('whyEnds')}</p>`+ends.map(m=>`<p class="ends"><b>${cap(moveText(m))}:</b> ${m.ends.filter(e=>e[2]>=.01).slice(0,3).map(([k,pts,p])=>`${pts?cat(k):t('whyZero',{c:cat(k)})} ${Math.round(p*100)} %`).join(', ')}</p>`).join(''));
+  if(ends.length)html.push(`<p>${t('whyEnds')}</p>`+ends.map(m=>`<p class="ends"><b>${cap(moveText(m))}:</b> ${m.ends.filter(e=>e[2]>=.01).slice(0,3).map(([k,pts,p])=>`${pts?cat(k):t('whyZero',{c:cat(k)})} ${Math.round(p*100)}\u00a0%`).join(', ')}</p>`).join(''));
   $('whyBody').innerHTML=html.join('')};
 // --- celebrations ---
 const calm=()=>!window.matchMedia||matchMedia('(prefers-reduced-motion:reduce)').matches;
