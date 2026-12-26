@@ -56,6 +56,8 @@ button:disabled{opacity:.35;cursor:default}
 .hist,.settings,.mp{background:#1a2226;border:1px solid #3a4a50}
 .stats{display:flex;gap:20px;flex-wrap:wrap;margin:15px 0;color:#e6c88b}
 p{line-height:1.5}
+#whyBtn{display:block;margin:0 0 14px;padding:9px 16px;border-color:#e6c88b}#whyBtn[hidden],#whySel[hidden]{display:none}
+#whyBox .mBox{position:relative;text-align:start;max-height:100%;overflow:auto}#whyBox h2{margin:0 44px 12px 0}#whyX{position:absolute;top:16px;inset-inline-end:16px;padding:6px 12px}#whySel{width:100%;margin-bottom:12px}#whyBox p{font-size:16px;color:#f5f2e9;margin:0 0 12px}#whyBox .whyHand{color:#b4c7c0;font-size:15px}#whyBox .lead{font-weight:700;color:#8fe6b4}#whyBox small{display:block;margin-top:10px}#whyBox .hrow{font-size:16px}#whyBox .hrow.rec{color:#8fe6b4;font-weight:700}#whyBox .hrow small{display:inline;margin:0}
 #result{color:#ffe0a0}#result:empty,#verdict:empty{display:none}
 #verdict{font-weight:700;color:#8fe6b4}#verdict.tip{color:#ffbd73}#verdict small{display:block;margin-top:4px;font-weight:400;font-size:14px;color:#f5f2e9}
 #run{font-size:14px;color:#e6c88b;min-height:20px}#run.off{font-size:13px;color:#b4c7c0}#run.up{animation:runUp .45s ease-out}@keyframes runUp{40%{transform:scale(1.07)}}
@@ -111,7 +113,7 @@ details summary{cursor:pointer;font-weight:bold}
 <div id="clock" class="clock" hidden><i></i></div><div class="actions"><button id="hit"></button><button id="stand"></button><button id="double"></button><button id="split"></button><button id="surrender"></button><button id="insY"></button><button id="insN"></button><button id="next"></button></div><div class="bank"><span id="bankInfo"></span><span id="chips"></span><button id="betClear"></button><button id="refill"></button></div>
 </section>
 <section class="panel pro" id="proBox" hidden><strong>21Mentor Pro</strong><p id="proText"></p><button id="proBuy"></button> <button id="proRestore" hidden></button> <button id="proClose">✕</button></section>
-<section class="panel coach"><strong id="coachTitle"></strong><p id="coach" aria-live="polite"></p><label><input type="checkbox" id="hide"> <span id="hideLabel"></span></label></section>
+<section class="panel coach"><strong id="coachTitle"></strong><p id="coach" aria-live="polite"></p><button id="whyBtn" aria-haspopup="dialog" hidden></button><label><input type="checkbox" id="hide"> <span id="hideLabel"></span></label></section>
 <section class="panel odds"><strong id="oddsTitle"></strong> <label class="toggle"><input type="checkbox" id="showOdds" checked> <span id="showOddsLabel"></span></label><div id="odds"></div></section>
 <section class="panel mp" id="mpBox"><details id="mpDet"><summary id="mpTitle"></summary><div id="mpBody"></div></details></section>
 <section class="panel teaser" id="countTeaser"><p id="ctText"></p><button id="ctGo"></button></section>
@@ -128,6 +130,7 @@ details summary{cursor:pointer;font-weight:bold}
 <label><span id="lBack"></span><select id="back"></select></label><label><span id="lMoney"></span><select id="money"></select></label><label><span id="lFast"></span><select id="fast"></select></label>
 </div></details></section>
 <div id="modeAsk" class="modeAsk" hidden><div class="mBox"><h2 id="maT"></h2><button id="maPlay" class="mOpt"><b></b><small></small></button><button id="maCount" class="mOpt"><b></b><small></small></button><p id="maNote"></p></div></div>
+<div id="whyBox" class="modeAsk" role="dialog" aria-modal="true" aria-labelledby="whyT" hidden><div class="mBox"><button id="whyX" aria-label="close">✕</button><h2 id="whyT"></h2><select id="whySel"></select><div id="whyBody"></div></div></div>
 <footer><span id="rules"></span> <a id="guideLink" href="guide/en/" style="color:#9fd8bd">📖 Guides</a> · <a id="privLink" href="privacy.html" style="color:#9fd8bd">Integritetspolicy / Privacy</a></footer>
 </main>
 <script>
@@ -162,7 +165,7 @@ function trialLeft(){if(!PRO_LOCK)return 0;let t0=+localStorage.getItem('c21star
 function hasPro(){return !PRO_LOCK||pro||trialLeft()>0}
 function proTag(t){return hasPro()?t:t+' 🔒'}
 function canCount(){return hasPro()||trialShoe}
-function showPro(){$('proBox').hidden=false;$('proText').textContent=(PRO_LOCK&&!pro&&!trialLeft()?tr('Din gratisvecka med allt upplåst är slut.','Your free week with everything unlocked is over.')+' ':'')+tr('Pro låser upp Spela med kompis, korträkning med avvikelser, fokusträning, statistik över dina misstag, räkningsövning och alla bord och kortbaksidor. Ett köp, inga prenumerationer.','Pro unlocks Play with a friend, card counting with deviations, focus training, mistake statistics, counting drills and all tables and card backs. One purchase, no subscription.')+' '+tr('Räkneskolan ingår också.','The Counting School is included.');$('proBuy').textContent=tr('Lås upp Pro','Unlock Pro')+(proPrice?' – '+proPrice:'');$('proBuy').disabled=false;if(IOS_APP){$('proRestore').hidden=false;$('proRestore').textContent=tr('Återställ köp','Restore purchases');$('proRestore').disabled=false}$('proBox').scrollIntoView({behavior:'smooth',block:'center'})}
+function showPro(lead=''){$('proBox').hidden=false;$('proText').textContent=lead+(PRO_LOCK&&!pro&&!trialLeft()?tr('Din gratisvecka med allt upplåst är slut.','Your free week with everything unlocked is over.')+' ':'')+tr('Pro låser upp Spela med kompis, korträkning med avvikelser, fokusträning, statistik över dina misstag, räkningsövning och alla bord och kortbaksidor. Ett köp, inga prenumerationer.','Pro unlocks Play with a friend, card counting with deviations, focus training, mistake statistics, counting drills and all tables and card backs. One purchase, no subscription.')+' '+tr('Räkneskolan ingår också.','The Counting School is included.')+' '+whyPitch();$('proBuy').textContent=tr('Lås upp Pro','Unlock Pro')+(proPrice?' – '+proPrice:'');$('proBuy').disabled=false;if(IOS_APP){$('proRestore').hidden=false;$('proRestore').textContent=tr('Återställ köp','Restore purchases');$('proRestore').disabled=false}$('proBox').scrollIntoView({behavior:'smooth',block:'center'})}
 function buyPro(){if(window.c21Purchase)return window.c21Purchase();$('proText').textContent=tr('Pro köps i appen 21Mentor för iPhone och Android.','Pro is purchased in the 21Mentor app for iPhone and Android.')+' ';let a=document.createElement('a');a.href=PLAY_STORE;a.target='_blank';a.rel='noopener';a.textContent='Google Play';$('proText').append(a)}
 function unlockPro(){pro=true;localStorage.setItem('c21pro','1');$('proBox').hidden=true;render()}
 function renderTrial(){let n=PRO_LOCK&&!pro?trialLeft():0,el=$('trialInfo');el.hidden=!n;if(n)el.textContent='⭐ '+tr('Pro gratis i provperioden – dagar kvar: %N','Free Pro trial – days left: %N').replace('%N',fmtN(n))}
@@ -204,7 +207,7 @@ function advice(){let b=baseAdvice();devTC=null;if(!R.dev||!useShoe()||!canCount
   else if(!(pair&&b==='split')){
    for(const [n,uu,i,act] of [[16,10,0,'stand'],[15,10,4,'stand'],[16,9,5,'stand'],[12,3,2,'stand'],[12,2,3,'stand']])if(t.n===n&&u===uu&&tc>=i&&b!==act)r=act;
    if(l.double)for(const [n,uu,i] of [[10,10,4],[10,11,R.h17?3:4],[11,11,1],[9,2,1],[9,7,3]])if(t.n===n&&u===uu&&tc>=i&&b!=='double')r='double';
-   for(const [n,uu,i] of [[13,2,-1],[13,3,-2],[12,4,0],[12,5,-2],[12,6,-1]])if(t.n===n&&u===uu&&tc<i&&b==='stand')r='hit'}}
+   for(const [n,uu,i] of [[13,2,-1],[13,3,-2],[12,4,0],[12,5,-2],[12,6,R.h17?-3:-1]])if(t.n===n&&u===uu&&tc<i&&b==='stand')r='hit'}}
  if(r&&r!==b){devTC=tc;return r}return b}
 function baseAdvice(){
  let h=hands[idx],a=h.cards,t=total(a),u=dealer[0].r===1?11:val(dealer[0]),l=legal(h);
@@ -262,7 +265,7 @@ function botOutcome(){let dn=total(dealer).n,dbj=dealer.length===2&&dn===21;botR
 /* ---------- Försäkring ---------- */
 let insAsk=false,insV=null;
 function insBest(){return !!(R.dev&&useShoe()&&canCount()&&runningCount()/decksLeft()>=3)}
-function insDecide(take){if(!insAsk)return;let bi=insBest();decisions++;if(take===bi){correct++;addXP(1)}feedback=take===bi?'ok':bi?'insY':'insN';judge(take===bi,bi?'insY':'insN');insAsk=false;
+function insDecide(take){if(!insAsk)return;let bi=insBest();whyPush(take?'insY':'insN',bi?'insY':'insN');decisions++;if(take===bi){correct++;addXP(1)}feedback=take===bi?'ok':bi?'insY':'insN';judge(take===bi,bi?'insY':'insN');insAsk=false;
  if(take){let dbj=total(dealer).n===21;insV=dbj?1:-0.5;points+=insV;if(handMoney){let half=curBet/2;bank+=dbj?half*3-half:-half;if(bank>best)best=bank;saveBank()}}
  saveSess();begin();render()}
 function advance(){if(idx+1<hands.length){idx++;if(hands[idx].lock||total(hands[idx].cards).n===21)advance()}else finish()}
@@ -295,7 +298,7 @@ function fmtN(x){return LTR(new Intl.NumberFormat(({zht:'zh-TW',tl:'fil',no:'nb'
 function renderBank(){document.querySelector('.bank').style.display=useMoney?'':'none';$('bankInfo').innerHTML=`${tr('Marker','Chips')}: <b>${fmtN(bank)}</b> · ${tr('Insats','Bet')}: <b>${fmtN(done?bet:curBet)}</b> · ${tr('Rekord','Best')}: ${fmtN(best)}`;$('chips').innerHTML=CHIPS.map(c=>`<button class="chip c${c}" data-c="${c}" aria-label="${c}">${c}</button>`).join('');$('betClear').textContent='✕';$('betClear').setAttribute('aria-label',tr('Rensa','Clear'));$('betClear').title=tr('Rensa','Clear');$('betClear').disabled=!done||!bet;$('refill').textContent=tr('Fyll på','Refill')+' '+fmtN(1000);$('refill').style.display=done&&bank<CHIPS[0]?'':'none'}
 function act(a){
  if(done)return;let h=hands[idx];if(!legal(h)[a])return;
- let best=advice();decisions++;if(a===best){correct++;addXP(1)}recordStat(h.cards,a,best);feedback=a===best?'ok':best;judge(a===best,best);
+ let best=advice();whyPush(a,best);decisions++;if(a===best){correct++;addXP(1)}recordStat(h.cards,a,best);feedback=a===best?'ok':best;judge(a===best,best);
  cur.decisions.push({cards:h.cards.slice(),action:a,best});saveSess();
  if(isMP()){if(handMoney&&(a==='double'||a==='split')){bank-=curBet;saveBank();fly($('bankInfo'),$('betSpot'),curBet)}mp.pending=true;mpSend({t:'act',a});render();return}
  if(a==='surrender'){h.surr=true;finish()}
@@ -354,16 +357,42 @@ function turnCard(e,o,t){let b=document.createElement('div'),dx=o.x-e.offsetLeft
 
 /* ---------- Sannolikheter ---------- */
 function pool(){if(isMP())return mp.snap.pool.slice();let c=Array(11).fill(0);for(let k of deck)c[val(k)]++;if(!done&&dealer[1])c[val(dealer[1])]++;return c}
-function dealerDist(c){
- let N=c.reduce((a,b)=>a+b,0),u=val(dealer[0]),memo={};
+function dealerDist(c,u=val(dealer[0]),h17=R.h17){
+ let N=c.reduce((a,b)=>a+b,0),memo={};
  function f(sum,ace){let k=sum+'_'+ace;if(memo[k])return memo[k];let soft=ace&&sum+10<=21,t=sum+(soft?10:0),r=[0,0,0,0,0,0];
-  if(sum>21)r[5]=1;else if(t>=17&&!(R.h17&&t===17&&soft))r[t-17]=1;
+  if(sum>21)r[5]=1;else if(t>=17&&!(h17&&t===17&&soft))r[t-17]=1;
   else for(let v=1;v<=10;v++){if(!c[v])continue;let q=c[v]/N,s=f(sum+v,ace||v===1);for(let i=0;i<6;i++)r[i]+=q*s[i]}
   return memo[k]=r}
  let r=[0,0,0,0,0,0],tot=0,ok=v=>c[v]&&!(u===1&&v===10||u===10&&v===1);
  for(let v=1;v<=10;v++)if(ok(v))tot+=c[v];
  for(let v=1;v<=10;v++){if(!ok(v))continue;let s=f(u+v,u===1||v===1);for(let i=0;i<6;i++)r[i]+=c[v]/tot*s[i]}
  return r}
+/* ---------- Varför? Väntevärden ----------
+   Snittresultatet i insatser för varje tillåtet val med bästa fortsatta spel. Räknat på dealerns kort, handens värde
+   och reglerna, precis som grundstrategin, så siffrorna är desamma för alla händer med samma värde.
+   whyMix = andelen av varje kortvärde i skon (index 1–10) när dealerns öppna kort u är borta. tc = true count, eller null
+   för nyblandad sko: andelarna flyttas så mycket som räkningen i snitt säger om skon. */
+function whyMix(u,decks,tc){
+ let c=[0,...Array(9).fill(4*decks),16*decks],tag=v=>v>=2&&v<=6?1:v===1||v===10?-1:0;c[u]--;
+ let M=c.reduce((a,b)=>a+b,0),q=c.map(x=>x/M);if(tc===null)return q;
+ let m=q.reduce((a,x,v)=>a+x*tag(v),0),s=q.reduce((a,x,v)=>a+x*tag(v)**2,0)-m*m,d=-tc/52-m;
+ return q.map((x,v)=>Math.max(0,x+d*x*(tag(v)-m)/s))}
+/* q: {cards, up (1–10), legal, decks, h17, tc, left = lekar kvar}. Dealern har redan kollat efter blackjack. */
+function whyCalc(q){
+ let u=q.up,p=whyMix(u,q.decks,q.tc),D=dealerDist(p,u,q.h17),N=q.left*52,no=u===1?10:u===10?1:0,
+  w=p.map((x,v)=>!no?x:v===no?x*N/(N-1):(x*N-x/(1-p[no]))/(N-1)), // dealerns dolda kort är inte det som ger blackjack
+  tot=(s,a)=>a&&s+10<=21?s+10:s,wpl=n=>{let r=[0,0,0];if(n>21)return [0,0,1];r[0]=D[5];for(let t=17;t<=21;t++)r[n>t?0:n===t?1:2]+=D[t-17];return r},
+  stand=(s,a)=>{let r=wpl(tot(s,a));return r[0]-r[2]},memo={},
+  avg=f=>w.reduce((x,y,v)=>v&&y?x+y*f(v):x,0),
+  hit=(s,a)=>memo[s+'_'+a]??(memo[s+'_'+a]=avg(v=>{let n=s+v,b=a||v===1;return n>21?-1:tot(n,b)===21?stand(n,b):Math.max(stand(n,b),hit(n,b))})),
+  dbl=(s,a)=>2*avg(v=>stand(s+v,a||v===1)),
+  // k händer väntar på sitt andra kort, n händer totalt: par delas igen upp till fyra händer, men inte ess
+  split=c=>{let one=v=>{let s=c+v,a=c===1||v===1;return c===1||tot(s,a)===21?stand(s,a):Math.max(stand(s,a),hit(s,a),dbl(s,a))},
+   F=(k,n)=>k?avg(v=>v===c&&c!==1&&n<4?F(k+1,n+1):one(v)+F(k-1,n)):0;return {ev:F(2,2),one:avg(one)}},
+  s=q.cards.reduce((x,c)=>x+val(c),0),a=q.cards.some(c=>c.r===1),ev={},sp=null;
+ if(q.legal.hit)ev.hit=hit(s,a);if(q.legal.stand)ev.stand=stand(s,a);if(q.legal.double)ev.double=dbl(s,a);
+ if(q.legal.split){sp=split(val(q.cards[0]));ev.split=sp.ev}if(q.legal.surrender)ev.surrender=-.5;
+ return {ev,bust:avg(v=>tot(s+v,a||v===1)>21?1:0),dealerBust:D[5],stand:wpl(tot(s,a)),half:sp&&sp.one,ten:p[10]}}
 const LTR=x=>'\u2066'+x+'\u2069';function orderLangs(){const sel=$('lang'),nm=o=>o.textContent.replace(/^\S+\s/,''),c=new Intl.Collator('en',{sensitivity:'base'});const os=[...sel.options].sort((x,y)=>(x.value===lang?-2:x.value==='en'?-1:0)-(y.value===lang?-2:y.value==='en'?-1:0)||c.compare(nm(x),nm(y)));os.forEach(o=>sel.appendChild(o));sel.value=lang}function setDir(){orderLangs();document.documentElement.lang=lang==='zht'?'zh-Hant':lang;document.documentElement.dir=['ar','he','fa','ur'].includes(lang)?'rtl':'ltr'}
 function pct(x){return LTR((x*100).toFixed(1).replace('.',(['en','ja','ko','zh','zht','hi','th','ar','he','ms','tl','fa','ur','bn','sw','ne','af'].includes(lang)?'.':','))+' %')}
 function bar(label,x,cls){return `<div class="row"><div class="lbl"><span>${label}</span><b>${pct(x)}</b></div><div class="bar"><i class="${cls}" style="width:${(x*100).toFixed(1)}%"></i></div></div>`}
@@ -377,6 +406,45 @@ function renderOdds(){
  let d=dealerDist(c),win=d[5],push=0,lose=0;
  for(let t=17;t<=21;t++){let q=d[t-17];if(n>t)win+=q;else if(n===t)push+=q;else lose+=q}
  $('odds').innerHTML=bar(tr('Risk att bli tjock om du tar ett kort','Chance to bust if you hit'),bust,'r')+bar(tr('Chans att hamna på 17–21 med ett kort','Chance to land on 17–21 with one card'),good,'g')+bar(tr('Chans att dealern blir tjock','Chance the dealer busts'),d[5],'y')+bar3(tr('Om du stannar nu','If you stand now'),win,push,lose)+`<small>${tr('Räknat på de ','Based on the ')}${N}${tr(' kort som återstår i skon (dealerns dolda kort räknas som okänt). V = vinst, O = oavgjort, F = förlust.',' cards left in the shoe (the dealer hole card counts as unknown). W = win, P = push, L = loss.')}</small>`}
+
+/* ---------- Varför? Rutan ----------
+   whyL = handens beslut med läget som det var då. cur är den hand listan hör till.
+   Gratis: WHY_FREE händer per dag med alla sina beslut. Coachens råd och korta motivering är alltid fria. */
+const WHY_FREE=3;let whyL={cur:null,list:[]},whyPaid=null,whyShown=[],whyBack=null;
+const whyPitch=()=>tr('Lär dig varför, inte bara vad. Med Pro får du obegränsat med förklaringar.','Learn why, not just what. With Pro you get unlimited explanations.');
+function whyList(){if(whyL.cur!==cur)whyL={cur,list:[]};return whyL.list}
+/* Anropas direkt efter advice(), som sätter devTC när rådet är en avvikelse */
+function whySnap(best,action){let h=hands[idx],tc=insAsk?(R.dev&&useShoe()&&canCount()?runningCount()/decksLeft():null):devTC;
+ return {cards:h.cards.slice(),dealer:dealer[0],up:val(dealer[0]),legal:legal(h),ins:insAsk,decks:R.decks,h17:R.h17,tc,left:tc===null?R.decks:decksLeft(),best,action}}
+function whyPush(action,best){whyList().push(whySnap(best,action))}
+/* Besluten som får förklaras nu. Det pågående beslutet är med först när rådet visas. */
+function whyNow(){let l=cur?whyList().slice():[];if(cur&&!done&&hands[idx]&&!$('hide').checked&&(insAsk||!isMP()||myTurn()))l.push(whySnap(insAsk?insBest()?'insY':'insN':advice()));return l}
+function whyFree(){let o={};try{o=JSON.parse(localStorage.getItem('c21why')||'{}')||{}}catch(e){}return Math.max(0,WHY_FREE-(o.d===dayStr()?+o.n||0:0))}
+function whyOpenable(){return hasPro()||whyPaid===cur||whyFree()>0}
+function renderWhyBtn(){let b=$('whyBtn');b.hidden=!whyNow().length;b.textContent=(whyOpenable()?'💡 ':'🔒 ')+tr('Varför?','Why?')}
+function whyLeft(){return tr('Gratis förklaringar kvar i dag: %N','Free explanations left today: %N').replace('%N',fmtN(whyFree()))}
+function openWhy(){let l=whyNow();if(!l.length)return;if(!whyOpenable())return showPro(whyLeft()+'. ');
+ if(!hasPro()&&whyPaid!==cur){localStorage.setItem('c21why',JSON.stringify({d:dayStr(),n:WHY_FREE-whyFree()+1}));whyPaid=cur}
+ clearTimeout(ckT);whyShown=l;let n=xNames(),i=l.length-1;if(l[i].action!==undefined)for(let j=i;j>=0;j--)if(l[j].action!==l[j].best){i=j;break}
+ $('whyT').textContent=tr('Varför?','Why?');$('whySel').innerHTML=l.map((q,j)=>`<option value="${j}">${LTR(q.cards.map(c=>RANKS[c.r]+c.s).join(' '))} · ${q.action===undefined?'💡 '+n[q.best]:(q.action?n[q.action]:'⏱')+(q.action===q.best?' ✓':' ✗')}</option>`).join('');
+ $('whySel').value=i;$('whySel').hidden=l.length<2;$('whySel').ariaLabel=tr('Dina kort','Your cards');renderWhy();whyBack=document.activeElement;$('whyBox').hidden=false;document.querySelectorAll('main>:not(#whyBox)').forEach(e=>e.inert=true);$('whyBox').firstChild.scrollTop=0;$('whyX').focus();renderWhyBtn()}
+/* Beslutstiden står still medan rutan är öppen och börjar om när den stängs */
+function closeWhy(){if($('whyBox').hidden)return;$('whyBox').hidden=true;document.querySelectorAll('main>:not(#whyBox)').forEach(e=>e.inert=false);if(whyBack)whyBack.focus();ckKey=null;clockTick()}
+/* Huvudskälet, valt efter handen och siffrorna. x = whyCalc(q) */
+function whyReason(q,x){let t=total(q.cards),b=q.best;
+ if(b==='hit')return x.bust?tr('Om du stannar vinner du bara när dealern blir tjock, och det händer bara i %P av fallen.','If you stand, you win only when the dealer busts, and that happens in just %P of cases.').replace('%P',pct(x.dealerBust)):tr('Ett kort till kan inte göra dig tjock, och det förbättrar dina chanser.','One more card cannot bust you, and it improves your chances.');
+ if(b==='stand')return t.n<17?tr('Dealern blir tjock i %P av fallen. Stanna och låt dealern ta risken.','The dealer busts in %P of cases. Stand and let the dealer take the risk.').replace('%P',pct(x.dealerBust)):t.soft?tr('Din hand är redan bra, och ett kort till försämrar den oftare än det förbättrar den.','Your hand is already good, and one more card makes it worse more often than better.'):tr('Ett kort till gör dig tjock i %P av fallen.','One more card busts you in %P of cases.').replace('%P',pct(x.bust));
+ if(b==='double')return tr('Du har fördel här. Därför lönar det sig att dubbla insatsen, fast du bara får ett kort till.','You have the edge here. That is why doubling pays off, even though you get only one more card.');
+ if(b==='split')return x.half>Math.max(x.ev.hit,x.ev.stand)?tr('Varje ny hand får ett bättre läge än paret har som en enda hand.','Each new hand is in a better position than the pair is as a single hand.'):tr('Du har fördel här, och med två händer kan du vinna mer.','You have the edge here, and two hands let you win more.');
+ return tr('Handen är så svag mot dealerns kort att det lönar sig att ge upp och bara förlora halva insatsen.','The hand is so weak against the dealer upcard that giving up half the stake is the best option.')}
+function renderWhy(){let q=whyShown[+$('whySel').value],n=xNames(),x,ev,why,odds='';
+ if(q.ins){let p=whyMix(1,q.decks,q.tc)[10];ev={insY:(3*p-1)/2,insN:0};why=tr('Försäkring lönar sig bara om mer än vart tredje kort är värt 10. Här är andelen %P.','Insurance pays off only if more than one card in three is worth 10. Here the share is %P.').replace('%P',pct(p))}
+ else{x=whyCalc(q);ev=x.ev;why=whyReason(q,x);let w=x.stand;odds=(q.legal.hit&&x.bust?bar(tr('Risk att bli tjock om du tar ett kort','Chance to bust if you hit'),x.bust,'r'):'')+bar(tr('Chans att dealern blir tjock','Chance the dealer busts'),x.dealerBust,'y')+bar3(tr('Om du stannar nu','If you stand now'),...w)}
+ let rows=Object.entries(ev).sort((a,b)=>b[1]-a[1]),near=ev[q.best]-Math.max(...rows.filter(r=>r[0]!==q.best).map(r=>r[1]))<.01;
+ $('whyBody').innerHTML=`<p class="whyHand">${q.cards.map(mini).join(' ')} (${fmtN(total(q.cards).n)}) ${tr('mot','vs')} ${mini(q.dealer)}${!q.ins&&q.tc!==null?`<br>${tr('Avvikelse från grundstrategin: true count är','Deviation from basic strategy: the true count is')} ${sgn(q.tc)}`:''}</p><p class="lead">${n[q.best]}</p><p>${why}</p>`
+  +`<small>${tr('Snittresultat per 100 i insats','Average result per 100 staked')}</small>`+rows.map(([a,v])=>`<div class="hrow${a===q.best?' rec':''}" data-a="${a}"><span>${n[a]}${a===q.best?' ✓':''}${a===q.action?` <small>(${tr('Du','You')})</small>`:''}</span><b>${sgn(Math.round(v*1000)/10)}</b></div>`).join('')
+  +(near?`<p style="margin-top:12px">${tr('De bästa valen är nästan lika bra här. Coachen följer då strategitabellen.','The best choices are almost equal here. The coach then follows the strategy table.')}</p>`:'')+odds
+  +`<small>${q.tc===null?tr('Räknat på en nyblandad sko med %N kortlekar och dina regler.','Calculated for a freshly shuffled shoe with %N decks and your rules.').replace('%N',fmtN(q.decks)):tr('Räknat på en sko med detta true count och dina regler.','Calculated for a shoe with this true count and your rules.')+(q.ins?' (True count '+sgn(q.tc)+')':'')}</small>`+(hasPro()?'':`<small>${whyLeft()}</small>`)}
 
 /* ---------- Korträkning (Hi-Lo) ---------- */
 function renderCount(){
@@ -451,7 +519,7 @@ function ftNext(){if(!X)return;if(X.n>=10)return xEnd(X.ok,10,'⚡ '+fmtN(X.ms/1
 /* ---------- Tid per beslut ---------- */
 let ckKey=null,ckT=null;
 function clockTick(){let el=$('clock'),on=MODE==='count'&&R.clock>0&&!isMP()&&!done&&!cleared&&!!hands[idx],key=on?[rounds,idx,hands[idx].cards.length,insAsk].join('-'):null;if(key===ckKey)return;ckKey=key;clearTimeout(ckT);if(!on){el.hidden=true;return}el.hidden=false;let i=el.firstChild;i.style.animation='none';void i.offsetWidth;i.style.animation=`clk ${R.clock}s linear forwards`;ckT=setTimeout(clockOut,R.clock*1000)}
-function clockOut(){if(done)return;decisions++;feedback='slow';judge(false,insAsk?(insBest()?'insY':'insN'):advice());saveSess();if(insAsk){insAsk=false;begin()}else{let h=hands[idx];cur.decisions.push({cards:h.cards.slice(),action:'stand',best:advice()});advance()}render()}
+function clockOut(){if(done)return;decisions++;feedback='slow';let best=insAsk?(insBest()?'insY':'insN'):advice();whyPush(null,best);judge(false,best);saveSess();if(insAsk){insAsk=false;begin()}else{let h=hands[idx];cur.decisions.push({cards:h.cards.slice(),action:'stand',best:advice()});advance()}render()}
 /* ---------- Fler övningar ---------- */
 let X=null,LB=JSON.parse(localStorage.getItem('c21lb')||'{}');
 let DEVX0=null;const devx=()=>DEVX0||(DEVX0=DEVQ.concat([[14,10,3,'surrender','hit'],[15,10,0,'surrender','hit'],[15,9,2,'surrender','hit'],[15,11,1,'surrender','hit'],['I',11,3,'insY','insN']]));
@@ -559,7 +627,7 @@ function render(){
  if(insAsk){let b=insBest(),p=({ja:'。',zh:'。',zht:'。',hi:'। ',bn:'। ',ne:'। ',ur:'۔ ',th:' '}[lang]||'. ');$('coach').textContent=f+($('hide').checked?tr('Dealern visar ess. Vill du ha försäkring?','The dealer shows an ace. Do you want insurance?'):(b?nI.insY+p+tr('Försäkring lönar sig bara när true count är +3 eller högre.','Insurance pays off only when the true count is +3 or higher.'):nI.insN+p+tr('Grundstrategin tar aldrig försäkring. Korträknare tar den vid true count +3 eller högre.','Basic strategy never takes insurance. Counters take it at a true count of +3 or higher.')))}
  {const G={sv:'Guider',de:'Ratgeber',es:'Guías',pt:'Guias',fr:'Guides',it:'Guide',nl:'Gidsen',pl:'Poradniki',tr:'Rehberler',id:'Panduan',ru:'Гайды',vi:'Hướng dẫn',hi:'गाइड',ja:'ガイド',ko:'가이드',zh:'攻略',zht:'攻略',ar:'أدلة',th:'คู่มือ',en:'Guides'},gl=G[lang]?(lang=='zht'?'zh-tw':lang):'en',a=$('guideLink');if(a){a.href='guide/'+gl+'/';const pv=document.getElementById('privLink');if(pv)pv.href=G[lang]&&lang!='en'&&lang!='sv'?'privacy/'+gl+'.html':'privacy.html';a.textContent='📖 '+(G[lang]||'Guides');}}
  $('rules').textContent=[R.decks+' '+tr('kortlekar','decks')+', '+(useShoe()?tr('kortsko som blandas om vid snittkortet (75 %).','shoe reshuffled at the cut card (75%).'):tr('ny blandning varje omgång.','reshuffled every round.')),R.h17?tr('Dealern drar kort på mjuk 17 och kollar efter blackjack.','Dealer hits soft 17 and peeks for blackjack.'):tr('Dealern stannar på mjuk 17 och kollar efter blackjack.','Dealer stands on soft 17 and peeks for blackjack.'),tr('Dubbling efter delning tillåten. Delade ess får ett kort.','Double after split allowed. Split aces receive one card.'),R.surr?tr('Ge upp (sen surrender) tillåtet.','Late surrender allowed.'):tr('Ingen surrender.','No surrender.'),(R.ins?tr('Försäkring betalar 2:1. Endast virtuella poäng. Blackjack har normalt negativt förväntat värde för spelaren.','Insurance pays 2:1. Virtual points only. Blackjack normally has negative expected value for players.'):tr('Ingen försäkring. Endast virtuella poäng. Blackjack har normalt negativt förväntat värde för spelaren.','No insurance. Virtual points only. Blackjack normally has negative expected value for players.'))].join(['ja','zh','zht'].includes(lang)?'':' ');
- clockTick();renderBank();renderBet();renderOthers();renderMP();renderSchool();renderOdds();renderCount();renderHist();renderStats();renderDrill();renderMore();renderSettings();renderTrial();moveCards(old)}
+ renderWhyBtn();clockTick();renderBank();renderBet();renderOthers();renderMP();renderSchool();renderOdds();renderCount();renderHist();renderStats();renderDrill();renderMore();renderSettings();renderTrial();moveCards(old)}
 
 /* ---------- Räkneskolan (Räknarpaketet) ---------- */
 function hasPack(){return hasPro()||localStorage.getItem('c21pack')==='1'}
@@ -608,7 +676,7 @@ function scAnswer(v){let L=LESSONS[SC.open];if(!sq||sq.showing)return;
  if(ok)sStreak++;else sStreak=0;scCheck(L,true)}
 function scCheck(L,next){if(sStreak>=L.need){if(!SC.done.includes(SC.open)){SC.done.push(SC.open);addXP(20)}scSave();sFb='🎉 '+tr('Lektionen klar!','Lesson complete!')+(SC.open+1<LESSONS.length?' '+tr('Nästa lektion är upplåst.','The next lesson is unlocked.'):' '+tr('Du har klarat hela Räkneskolan.','You have completed the whole Counting School.'));sStreak=0;sq=null}else if(next)scNext();renderSchool()}
 function renderSchool(){let pack=hasPack();$('scTitle').textContent='🎓 '+tr('Räkneskolan','Counting School')+(pack?'':' 🔒');let b=$('scBody');
- if(!pack){b.innerHTML=`<p>${tr('Lär dig räkna kort från grunden i nio steg: kortens värden, löpande räkning, true count, insatser och avvikelser.','Learn card counting from scratch in nine steps: card values, running count, true count, betting and deviations.')} ${tr('Räkneskolan ingår i Pro.','The Counting School is part of Pro.')}</p><button id="scBuy">${tr('Lås upp Pro','Unlock Pro')}</button>`;$('scBuy').onclick=buyPack;return}
+ if(!pack){b.innerHTML=`<p>${tr('Lär dig räkna kort från grunden i nio steg: kortens värden, löpande räkning, true count, insatser och avvikelser.','Learn card counting from scratch in nine steps: card values, running count, true count, betting and deviations.')} ${tr('Räkneskolan ingår i Pro.','The Counting School is part of Pro.')}</p><button id="scBuy">${tr('Lås upp Pro','Unlock Pro')}</button>`;$('scBuy').onclick=()=>buyPack();return}
  let list=LESSONS.map((L,i)=>{let d=SC.done.includes(i),open=i<=SC.done.length;return `<button class="scL${i===SC.open?' on':''}" data-i="${i}" ${open?'':'disabled'}>${d?'✓':open?'○':'🔒'} ${L.t()}</button>`}).join('');
  let L=LESSONS[SC.open]||LESSONS[0],body='';
  if(!sq)body=`<button id="scStart">${SC.done.includes(SC.open)?tr('Öva igen','Practice again'):tr('Starta','Start')}</button>`;
@@ -726,11 +794,12 @@ if(!localStorage.getItem('c21mode')&&!new URLSearchParams(location.search).get('
 for(let a of ACTS)$(a).onclick=()=>act(a);
 $('next').onclick=start;$('insY').onclick=()=>insDecide(true);$('insN').onclick=()=>insDecide(false);
 $('drGo').onclick=drillGo;$('caGo').onclick=caGo;$('drOk').onclick=()=>ca&&ca.wait?caCheck():drillCheck();$('drIn').onkeydown=e=>{if(e.key==='Enter')$('drOk').onclick()};
-$('proBuy').onclick=buyPro;$('trialInfo').onclick=showPro;playInit();$('proClose').onclick=()=>{$('proBox').hidden=true};
+$('proBuy').onclick=buyPro;$('trialInfo').onclick=()=>showPro();playInit();$('proClose').onclick=()=>{$('proBox').hidden=true};
 if(!hasPro()){if(R.focus!=='all')R.focus='all';LOOK={table:'green',back:'blue'}}
 $('chips').onclick=e=>{let c=+(e.target.dataset||{}).c;if(!c||!done)return;if(freshBet){freshBet=false;bet=0;betChips=[]}let nb=Math.min(bet+c,bank);if(nb>bet){if(nb===bet+c)betChips.push(c);bet=nb;saveBank();fly(e.target,$('betSpot'),c);render()}};
 $('betClear').onclick=()=>{if(!done)return;bet=0;saveBank();render()};
 $('histClear').onclick=clearHist;
+$('whyBtn').onclick=openWhy;$('whyX').onclick=closeWhy;$('whySel').onchange=renderWhy;$('whyBox').onclick=e=>{if(e.target===$('whyBox'))closeWhy()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWhy()});
 $('refill').onclick=()=>{bank=1000;saveBank();render();fly($('dealer'),$('bankInfo'),1000)};
 $('lang').value=lang;setDir();
 $('lang').onchange=e=>{lang=e.target.value;localStorage.setItem('c21lang',lang);setDir();render()};
