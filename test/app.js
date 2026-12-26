@@ -32,6 +32,8 @@ export function open(store = {}) {
       run(`shuffle=()=>{dealt=[];deck=Array.from({length:300},()=>({r:5,s:'♠'})).concat(rigged.slice().reverse())};shuffle()`);
     },
     deal(...cards) { app.rig(...cards); run('done=true;bet=10;start()'); },
+    // Allt som sparats på enheten. Skicka det till open() för att ladda om sidan.
+    saved: () => Object.fromEntries(Object.entries(window.localStorage)),
     close: () => window.close(),
   };
   return app;
