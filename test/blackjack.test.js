@@ -254,3 +254,98 @@ game('Rensa kräver två tryck och rör inte marker eller långsiktig statistik'
   assert.equal(JSON.parse(a.saved().c21hist).rounds, 0);
   assert.equal(a.bank(), bank); assert.equal(a.saved().c21stats, stats);
 });
+
+/* ---------- Omdöme, svit och Snabbt spel ---------- */
+const WIN = [C(8), C(10), C(9), C(10)], LOSE = [C(10), C(10), C(8), C(9)]; // 19 mot 18 och 18 mot 19: stanna är rätt i båda
+const HIDDEN = { ...PLAY, c21hide: '1' };
+const text = (a, id) => a.$(id).textContent.replace(/[\u2066-\u2069]/g, '');
+const verdict = a => text(a, 'verdict');
+const run = a => [...a.run('[RUN.n,RUN.best]')];
+
+game('omdömet skiljer på beslut och resultat', PLAY, a => {
+  a.deal(...WIN); assert.equal(verdict(a), ''); a.click('stand');
+  assert.match(verdict(a), /Perfekt spelat!/);
+  a.deal(...LOSE); a.click('stand');
+  assert.match(verdict(a), /Rätt beslut – otur den här gången!/);
+  a.deal(C(6), C(5), C(6), C(10), C(10), C(10)); a.click('hit'); a.run('done||act("stand")'); // 11 mot 6: dubbla är rätt
+  assert.match(verdict(a), /Du vann, men det fanns ett bättre beslut\..*mot 6♠.*Dubbla/);
+  a.deal(...HAND); a.click('stand');
+  assert.match(verdict(a), /Se hur du kunde ha spelat handen\..*mot 9♠.*Ta kort/);
+});
+
+game('inget omdöme utan beslut, och det gamla försvinner vid ny hand', PLAY, a => {
+  a.deal(...WIN); a.click('stand'); assert.notEqual(verdict(a), '');
+  a.deal(C(9), C(1), C(13), C(9)); // blackjack direkt
+  assert.equal(a.run('done'), true); assert.equal(verdict(a), '');
+});
+
+game('omdömet ligger kvar när bordet städas efter en förlust', PLAY, a => {
+  a.deal(...LOSE); a.click('stand'); a.run('sweep()');
+  assert.equal(a.run('cleared'), true); assert.match(verdict(a), /otur/);
+});
+
+game('omdömet täcker alla delade händer', PLAY, a => {
+  a.deal(C(10), C(8), C(8), C(7), C(2), C(3), C(10), C(10)); // 8+2 och 8+3 mot 17
+  a.click('split'); a.click('stand'); a.click('hit'); // fel båda gångerna: 10 ska ta kort och 11 ska dubbla
+  assert.equal(a.$('verdict').querySelectorAll('small').length, 2);
+  assert.match(verdict(a), /Ta kort.*Dubbla/);
+});
+
+game('fel om försäkring och överskriden tid räknas i omdömet', COUNT, a => {
+  a.deal(C(1), C(10), C(10), C(8)); a.click('insY'); a.click('stand');
+  assert.match(verdict(a), /Du vann, men.*Ingen försäkring/);
+  a.deal(...LOSE); a.run('clockOut()');
+  assert.match(verdict(a), /Se hur/); assert.equal(run(a)[0], 0);
+});
+
+game('sviten räknas bara när råden är dolda', HIDDEN, a => {
+  a.deal(...WIN); a.click('stand'); a.deal(...LOSE); a.click('stand');
+  assert.deepEqual(run(a), [2, 2]); assert.match(text(a, 'run'), /I rad: 2 · Rekord: 2/);
+  a.$('hide').click(); // visa råden
+  a.deal(...WIN); a.click('stand'); a.deal(...HAND); a.click('stand'); // rätt och fel: ändrar inget
+  assert.deepEqual(run(a), [2, 2]); assert.match(text(a, 'run'), /Dölj råden/);
+  a.deal(...WIN); a.$('hide').click(); a.click('stand'); // rådet hann visas för den här handen
+  assert.deepEqual(run(a), [2, 2]);
+  a.deal(...HAND); a.click('stand');
+  assert.deepEqual(run(a), [0, 2]);
+  reload(a, b => { assert.deepEqual(run(b), [0, 2]); assert.equal(b.$('hide').checked, true); });
+});
+
+game('en rekordsvit firas en gång per svit, tidigast vid fem', HIDDEN, a => {
+  const party = () => [...a.$('run').ownerDocument.querySelectorAll('.toast')].filter(e => /rekordsvit/.test(e.textContent)).length;
+  const right = n => { for (let i = 0; i < n; i++) { a.deal(...WIN); a.click('stand'); } };
+  right(4); assert.equal(party(), 0);
+  right(1); assert.equal(party(), 1);
+  right(3); assert.equal(party(), 1);
+  a.deal(...HAND); a.click('stand');
+  right(8); assert.equal(party(), 1);
+  right(1); assert.equal(party(), 2);
+});
+
+game('rekommenderad knapp markeras bara när råden visas', PLAY, a => {
+  const rec = () => [...a.$('hit').parentNode.querySelectorAll('.rec')].map(e => e.id).join();
+  a.deal(...HAND); assert.equal(rec(), 'hit');
+  a.$('hide').click(); assert.equal(rec(), '');
+  a.$('hide').click(); a.click('stand'); assert.equal(rec(), '');
+});
+
+game('rekommenderat försäkringsval markeras', COUNT, a => {
+  a.deal(C(1), C(10), C(7), C(9));
+  assert.equal(a.$('insN').classList.contains('rec'), true);
+  assert.equal(a.$('stand').classList.contains('rec'), false);
+});
+
+game('Snabbt spel sparas och stänger av rörelserna', PLAY, a => {
+  a.run(`matchMedia=()=>({matches:false})`); assert.equal(a.run('calm()'), false);
+  a.run('render=()=>{}'); // jsdom kan inte animera
+  a.choose('fast', '1');
+  assert.equal(a.run('calm()'), true); assert.equal(a.saved().c21fast, '1');
+});
+
+test('alla språk har samma texter', () => {
+  const a = open(PLAY);
+  try {
+    const bad = a.run(`(()=>{let L=LANGS.filter(l=>l!=='sv'&&l!=='en'),all=new Set(L.flatMap(l=>Object.keys(T[l])));return L.filter(l=>[...all].some(k=>!T[l][k])).join()})()`);
+    assert.equal(bad, '');
+  } finally { a.close(); }
+});
