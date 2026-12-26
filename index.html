@@ -112,7 +112,7 @@ details summary{cursor:pointer;font-weight:bold}
 <section class="panel mp" id="mpBox"><details id="mpDet"><summary id="mpTitle"></summary><div id="mpBody"></div></details></section>
 <section class="panel teaser" id="countTeaser"><p id="ctText"></p><button id="ctGo"></button></section>
 <section class="panel count" id="countSec"><strong id="countTitle"></strong> <label class="toggle"><input type="checkbox" id="showCount"> <span id="showCountLabel"></span></label><div id="count"></div><details id="drillBox" class="sub"><summary id="drillTitle"></summary><div id="drillBody"><div class="drillCtl"><select id="drSpeed" aria-label="s"></select><select id="drN" aria-label="n"></select><select id="drK" aria-label="k"></select> <label style="font-size:14px"><input type="checkbox" id="drAce"> <span id="drAceL"></span></label><button id="drGo">▶</button></div><div class="drillCtl"><select id="caLen" aria-label="len"></select><button id="caGo"></button></div><small id="caInfo" style="display:block;color:#9fb8ad"></small><div id="drCard" class="cards"></div><div id="drAsk" hidden>Running count? <input id="drIn" type="number" inputmode="numeric" style="width:80px;font:inherit;padding:8px;border-radius:9px;border:1px solid #77988a;background:#203d37;color:#fff"> <span id="drAceAsk" hidden> · <span id="drAceQ"></span>? <input id="drAceIn" type="number" inputmode="numeric" style="width:64px;font:inherit;padding:8px;border-radius:9px;border:1px solid #77988a;background:#203d37;color:#fff"></span> <button id="drOk">✓</button></div><p id="drRes"></p></div><small id="drillLock"></small></details><details id="moreBox" class="sub"><summary id="moreTitle"></summary><div id="moreBody"></div></details><details id="schoolBox" class="sub"><summary id="scTitle"></summary><div id="scBody"></div></details></section>
-<section class="panel hist"><details id="histBox"><summary id="histTitle"></summary><label style="font-size:14px;display:block;margin-top:12px"><input type="checkbox" id="onlyMistakes"> <span id="onlyMistakesLabel"></span></label><div class="hlist" id="hist"></div></details></section>
+<section class="panel hist"><details id="histBox"><summary id="histTitle"></summary><label style="font-size:14px;display:block;margin-top:12px"><input type="checkbox" id="onlyMistakes"> <span id="onlyMistakesLabel"></span></label><div class="hlist" id="hist"></div><button id="histClear" style="margin-top:12px"></button></details></section>
 <section class="panel hist"><details id="statBox"><summary id="statTitle"></summary><div class="hlist" id="statBody"></div></details></section>
 <section class="panel settings"><details><summary id="setTitle"></summary><div class="grid">
 <label><span id="lMode"></span><select id="mode"></select></label><label class="onlyPlay"><span id="lFocus"></span><select id="focus"></select></label>
@@ -231,16 +231,18 @@ function dealPlayer(){
 
 /* ---------- Spelets gång ---------- */
 /* Avbryter en pågående hand (nya regler, annat spelläge, spel med kompis): insatsen betalas tillbaka och försäkringsfrågan stängs */
-function abortHand(){insAsk=false;if(!done&&handMoney){bank+=hands.reduce((a,h)=>a+h.stake,0)*curBet;saveBank()}done=true}
+function abortHand(){let x=stakeOut();insAsk=false;done=true;if(x){bank+=x;saveBank()}}
+/* Marker som ligger på bordet i den pågående handen. Vid bordet med kompisar finns handen kvar på servern, så där räknas inget. */
+function stakeOut(){return !done&&handMoney&&!isMP()?hands.reduce((a,h)=>a+h.stake,0)*curBet:0}
 function start(){
  if(mp)return mp.snap?mpReady():render();
  abortHand();
  cleared=false;if(useMoney&&bank<CHIPS[0]){if(hands.length){render();return}bank=1000;saveBank()}
- handMoney=useMoney;if(handMoney){if(bet>bank)bet=Math.floor(bank/5)*5;if(bet<CHIPS[0])bet=CHIPS[0];curBet=bet;bank-=curBet;saveBank()}else curBet=bet;reshuffled=false;
+ handMoney=useMoney;if(handMoney){if(bet>bank)bet=Math.floor(bank/5)*5;if(bet<CHIPS[0])bet=CHIPS[0];curBet=bet;bank-=curBet}else curBet=bet;reshuffled=false;
  if(!deck.length||!useShoe()||cutReached()){shuffle();reshuffled=useShoe()&&rounds>0}
  bots=isMP()?[]:Array.from({length:R.bots||0},()=>({cards:[draw(),draw()],stake:1}));botRes=[];insV=null;
  dealer=[draw()];let p=dealPlayer();dealer.push(draw());
- hands=[{cards:p,stake:1}];idx=0;done=false;feedback='';outcome=[];
+ hands=[{cards:p,stake:1}];idx=0;done=false;feedback='';outcome=[];if(handMoney)saveBank();
  cur={dealer:dealer[0],hands:[],decisions:[]};
  if(!isMP()&&R.ins&&dealer[0].r===1){insAsk=true;render();return}
  begin();render()}
@@ -258,7 +260,7 @@ let insAsk=false,insV=null;
 function insBest(){return !!(R.dev&&useShoe()&&canCount()&&runningCount()/decksLeft()>=3)}
 function insDecide(take){if(!insAsk)return;let bi=insBest();decisions++;if(take===bi){correct++;addXP(1)}feedback=take===bi?'ok':bi?'insY':'insN';insAsk=false;
  if(take){let dbj=total(dealer).n===21;insV=dbj?1:-0.5;points+=insV;if(handMoney){let half=curBet/2;bank+=dbj?half*3-half:-half;if(bank>best)best=bank;saveBank()}}
- begin();render()}
+ saveSess();begin();render()}
 function advance(){if(idx+1<hands.length){idx++;if(hands[idx].lock||total(hands[idx].cards).n===21)advance()}else finish()}
 function finish(){
  done=true;
@@ -269,8 +271,13 @@ function finish(){
 function settle(){for(let v of outcome)points+=v;
  if(handMoney){let st=hands.reduce((a,h)=>a+h.stake,0)*curBet,ret=hands.reduce((a,h,i)=>a+h.stake+outcome[i],0)*curBet;bank+=ret;if(bank>best)best=bank;freshBet=true;if(ret<st){bet=0;setTimeout(sweep,1800)}saveBank();settleFX(st,ret)}rounds++;
  cur.hands=hands.map(h=>h.cards.slice());cur.dealerCards=dealer.slice();cur.outcome=outcome.slice();
- history.unshift(cur);if(history.length>50)history.pop()}
+ history.unshift(cur);if(history.length>50)history.pop();saveSess()}
+/* Historiken och räknarna överst sparas mellan besöken */
+function saveSess(){localStorage.setItem('c21hist',JSON.stringify({history,rounds,points,decisions,correct}))}
+try{let o=JSON.parse(localStorage.getItem('c21hist')||'null');if(o&&Array.isArray(o.history)){history=o.history;rounds=+o.rounds||0;points=+o.points||0;decisions=+o.decisions||0;correct=+o.correct||0}}catch(e){}
 const CHIPS=[5,10,25,100];let handMoney=false,cleared=false,freshBet=false,betChips=JSON.parse(localStorage.getItem('c21betc')||'[]');let useMoney=localStorage.getItem('c21money')!=='0';let bank=+(localStorage.getItem('c21bank')||1000),best=+(localStorage.getItem('c21best')||1000),bet=+(localStorage.getItem('c21bet')||10),curBet=bet;
+/* Sidan stängdes mitt i en hand: insatsen betalas tillbaka */
+{let x=+(localStorage.getItem('c21out')||0);if(x>0){bank+=x;saveBank()}}
 function chipList(x){let o=[];for(let c of [100,25,10,5])while(x>=c&&o.length<10){o.push(c);x-=c}return o}
 const PILE=[[-4,2,-8],[-24,8,14],[20,0,-20],[-2,16,30],[26,14,5],[-30,-4,-25],[8,-6,40],[-14,22,-12],[12,24,20],[-26,20,-35],[30,-2,10],[0,-8,-5]];
 function pileList(x){let s=betChips.reduce((a,b)=>a+b,0);return (s&&x%s===0&&x/s<=3?Array(x/s).fill(betChips).flat():chipList(x)).slice(0,12)}
@@ -279,13 +286,13 @@ function renderBet(){$('betSpot').innerHTML=!useMoney?'':!done&&handMoney?hands.
 function fly(a,b,x,delay=0){if(!a||!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let r1=a.getBoundingClientRect(),r2=b.getBoundingClientRect(),x1=r1.left+r1.width/2-17,y1=r1.top+r1.height/2-17,dx=r2.left+r2.width/2-17-x1,dy=r2.top+r2.height/2-17-y1;chipList(x).slice(0,6).forEach((c,i)=>{let e=document.createElement('i');e.className='fly c'+c;e.style.left=x1+'px';e.style.top=y1+'px';e.style.opacity=0;document.body.appendChild(e);e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx}px,${dy-i*5}px)`,opacity:1}],{duration:550,delay:delay+i*70,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'}).onfinish=()=>e.remove()})}
 function settleFX(st,ret){setTimeout(()=>{let s=$('betSpot'),b=$('bankInfo'),d=$('dealer');if(ret>st){fly(d,s,ret-st,350);fly(s,b,ret,1100)}else{if(st>ret)fly(s,d,st-ret,350);if(ret>0)fly(s,b,ret,350)}},0)}
 function sweep(){if(!done||cleared)return;let d=$('dealer').getBoundingClientRect(),els=[...document.querySelectorAll('#dealer .card,#player>div')],red=matchMedia('(prefers-reduced-motion: reduce)').matches,fin=()=>{if(!done)return;cleared=true;render()};if(red||!els.length)return fin();els.forEach((e,i)=>{let r=e.getBoundingClientRect();e.animate([{transform:'none',opacity:1},{transform:`translate(${d.left+d.width/2-r.left-r.width/2}px,${d.top-r.top-40}px) scale(.6) rotate(${i%2?8:-8}deg)`,opacity:0}],{duration:600,delay:i*60,easing:'ease-in',fill:'forwards'})});setTimeout(fin,600+els.length*60)}
-function saveBank(){if(!bet)betChips=[];if(betChips.reduce((a,b)=>a+b,0)!==bet)betChips=bet?chipList(bet):[];localStorage.setItem('c21betc',JSON.stringify(betChips));localStorage.setItem('c21bank',bank);localStorage.setItem('c21best',best);localStorage.setItem('c21bet',bet)}
+function saveBank(){if(!bet)betChips=[];if(betChips.reduce((a,b)=>a+b,0)!==bet)betChips=bet?chipList(bet):[];localStorage.setItem('c21betc',JSON.stringify(betChips));localStorage.setItem('c21bank',bank);localStorage.setItem('c21out',stakeOut());localStorage.setItem('c21best',best);localStorage.setItem('c21bet',bet)}
 function fmtN(x){return LTR(new Intl.NumberFormat(({zht:'zh-TW',tl:'fil',no:'nb'}[lang]||lang)+'-u-nu-latn',{maximumFractionDigits:1}).format(x))}
 function renderBank(){document.querySelector('.bank').style.display=useMoney?'':'none';$('bankInfo').innerHTML=`${tr('Marker','Chips')}: <b>${fmtN(bank)}</b> · ${tr('Insats','Bet')}: <b>${fmtN(done?bet:curBet)}</b> · ${tr('Rekord','Best')}: ${fmtN(best)}`;$('chips').innerHTML=CHIPS.map(c=>`<button class="chip c${c}" data-c="${c}" aria-label="${c}">${c}</button>`).join('');$('betClear').textContent='✕';$('betClear').setAttribute('aria-label',tr('Rensa','Clear'));$('betClear').title=tr('Rensa','Clear');$('betClear').disabled=!done||!bet;$('refill').textContent=tr('Fyll på','Refill')+' '+fmtN(1000);$('refill').style.display=done&&bank<CHIPS[0]?'':'none'}
 function act(a){
  if(done)return;let h=hands[idx];if(!legal(h)[a])return;
  let best=advice();decisions++;if(a===best){correct++;addXP(1)}recordStat(h.cards,a,best);feedback=a===best?'ok':best;
- cur.decisions.push({cards:h.cards.slice(),action:a,best});
+ cur.decisions.push({cards:h.cards.slice(),action:a,best});saveSess();
  if(isMP()){if(handMoney&&(a==='double'||a==='split')){bank-=curBet;saveBank();fly($('bankInfo'),$('betSpot'),curBet)}mp.pending=true;mpSend({t:'act',a});render();return}
  if(a==='surrender'){h.surr=true;finish()}
  else if(a==='split'){let c=h.cards.pop(),ace=c.r===1;h.cards.push(draw());h.fromSplit=true;h.lock=ace;hands.splice(idx+1,0,{cards:[c,draw()],stake:1,fromSplit:true,lock:ace});if(handMoney){bank-=curBet;saveBank();fly($('bankInfo'),$('betSpot'),curBet)}if(ace||total(h.cards).n===21)advance()}
@@ -330,9 +337,12 @@ function renderCount(){
  $('count').innerHTML=`<div class="countNums"><div>Running count<b>${LTR((rc>0?'+':'')+rc)}</b></div><div>True count<b>${LTR(f(tc))}</b></div><div>${tr('Lekar kvar','Decks left')}<b>${dl.toFixed(1).replace('.',(['en','ja','ko','zh','zht','hi','th','ar','he','ms','tl','fa','ur','bn','sw','ne','af'].includes(lang)?'.':','))}</b></div></div>`+(hasPack()?`<p class="betTip">${tr('Föreslagen insats','Suggested bet')}: <b>${fmtN(betUnits(Math.trunc(tc)))} ${tr('enh.','u.')}</b> <small>(Pro)</small></p>`:'')+help}
 
 /* ---------- Historik ---------- */
+/* Rensa kräver två tryck. Den långsiktiga statistiken, XP och markerna påverkas inte. */
+let histAsk=false;
+function clearHist(){if(!histAsk){histAsk=true;setTimeout(()=>{histAsk=false;renderHist()},4000);return renderHist()}histAsk=false;history=[];rounds=correct=decisions=points=0;saveSess();render()}
 function mini(c){return `<span class="mini ${['♥','♦'].includes(c.s)?'red':''}" style="${['♥','♦'].includes(c.s)?'color:#ef7b80':''}">${LTR(RANKS[c.r]+c.s)}</span>`}
 function renderHist(){
- $('histTitle').textContent=tr('Historik','History')+` (${history.length})`;$('onlyMistakesLabel').textContent=tr('Visa bara misstag','Show mistakes only');
+ $('histTitle').textContent=tr('Historik','History')+` (${history.length})`;$('onlyMistakesLabel').textContent=tr('Visa bara misstag','Show mistakes only');$('histClear').textContent=tr('Rensa','Clear')+(histAsk?' ?':'');$('histClear').disabled=!history.length&&!decisions&&!rounds;
  let n=names(),only=$('onlyMistakes').checked,rows=[];
  for(let r of history)for(let d of r.decisions){let ok=d.action===d.best;if(only&&ok)continue;
   rows.push(`<div class="hrow"><span>${d.cards.map(mini).join(' ')} ${tr('mot','vs')} ${mini(r.dealer)}</span><span>${tr('Du','You')}: ${n[d.action]} ${ok?'<span class="ok">✓</span>':`<span class="bad">✗ ${tr('rätt','best')}: ${n[d.best]}</span>`}</span></div>`)}
@@ -389,7 +399,7 @@ function ftNext(){if(!X)return;if(X.n>=10)return xEnd(X.ok,10,'⚡ '+fmtN(X.ms/1
 /* ---------- Tid per beslut ---------- */
 let ckKey=null,ckT=null;
 function clockTick(){let el=$('clock'),on=MODE==='count'&&R.clock>0&&!isMP()&&!done&&!cleared&&!!hands[idx],key=on?[rounds,idx,hands[idx].cards.length,insAsk].join('-'):null;if(key===ckKey)return;ckKey=key;clearTimeout(ckT);if(!on){el.hidden=true;return}el.hidden=false;let i=el.firstChild;i.style.animation='none';void i.offsetWidth;i.style.animation=`clk ${R.clock}s linear forwards`;ckT=setTimeout(clockOut,R.clock*1000)}
-function clockOut(){if(done)return;decisions++;feedback='slow';if(insAsk){insAsk=false;begin()}else{let h=hands[idx];cur.decisions.push({cards:h.cards.slice(),action:'stand',best:advice()});advance()}render()}
+function clockOut(){if(done)return;decisions++;feedback='slow';saveSess();if(insAsk){insAsk=false;begin()}else{let h=hands[idx];cur.decisions.push({cards:h.cards.slice(),action:'stand',best:advice()});advance()}render()}
 /* ---------- Fler övningar ---------- */
 let X=null,LB=JSON.parse(localStorage.getItem('c21lb')||'{}');
 let DEVX0=null;const devx=()=>DEVX0||(DEVX0=DEVQ.concat([[14,10,3,'surrender','hit'],[15,10,0,'surrender','hit'],[15,9,2,'surrender','hit'],[15,11,1,'surrender','hit'],['I',11,3,'insY','insN']]));
@@ -667,6 +677,7 @@ $('proBuy').onclick=buyPro;$('trialInfo').onclick=showPro;playInit();$('proClose
 if(!hasPro()){if(R.focus!=='all')R.focus='all';LOOK={table:'green',back:'blue'}}
 $('chips').onclick=e=>{let c=+(e.target.dataset||{}).c;if(!c||!done)return;if(freshBet){freshBet=false;bet=0;betChips=[]}let nb=Math.min(bet+c,bank);if(nb>bet){if(nb===bet+c)betChips.push(c);bet=nb;saveBank();fly(e.target,$('betSpot'),c);render()}};
 $('betClear').onclick=()=>{if(!done)return;bet=0;saveBank();render()};
+$('histClear').onclick=clearHist;
 $('refill').onclick=()=>{bank=1000;saveBank();render();fly($('dealer'),$('bankInfo'),1000)};
 $('lang').value=lang;setDir();
 $('lang').onchange=e=>{lang=e.target.value;localStorage.setItem('c21lang',lang);setDir();render()};
