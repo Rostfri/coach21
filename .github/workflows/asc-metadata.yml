@@ -8,6 +8,10 @@ on:
         description: "Spara texterna (true) eller bara visa nuläget (false)"
         required: true
         default: "false"
+      bundle:
+        description: "App att visa: com.mentor21.yatzy eller com.mentor21.app (den senare kan bara visas)"
+        required: true
+        default: "com.mentor21.yatzy"
 
 permissions:
   contents: read
@@ -25,4 +29,5 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLY: ${{ inputs.apply }}
+          BUNDLE: ${{ inputs.bundle }}
         run: python3 tools/asc_metadata.py
