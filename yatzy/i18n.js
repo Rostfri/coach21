@@ -1,7 +1,7 @@
 /* Yatzy Mentor – texter på svenska, engelska, norska, danska, finska och tyska. */
 window.YM_I18N = {
 sv: {
-  proFeatures: ["Coachens råd vid varje drag", "Förklaring och kostnad för varje misstag", "Genomgång av hela partiet", "Snittförlust mot perfekt spel i statistiken"],
+  proFeatures: ["Coachens råd vid varje drag", "Varför? – förklaringen bakom coachens råd", "Förklaring och kostnad för varje misstag", "Genomgång av hela partiet", "Snittförlust mot perfekt spel i statistiken"],
   langName: 'Svenska',
   cats: ['Ettor','Tvåor','Treor','Fyror','Femmor','Sexor','Ett par','Två par','Tretal','Fyrtal','Liten stege','Stor stege','Kåk','Chans','Yatzy'],
   tag: 'Skandinavisk Yatzy med en coach som visar bästa draget',
@@ -21,6 +21,7 @@ sv: {
   sheetNote: 'Tryck på en ruta för att föra in poängen. Med perfekt spel blir snittet {x} poäng.',
   endTitle: 'Slut!', endText: 'Du fick {s} poäng.', endAvg: 'Snitt med perfekt spel', endChoices: 'Dina val', endPerfect: 'Dina val: perfekta', endLucky: 'Tur med tärningarna', endUnlucky: 'Otur med tärningarna', endResult: 'Ditt resultat', endBest: 'Nytt personligt rekord!',
   runLine: '🔥 Perfekta beslut i rad: {n} · Rekord: {b}', runHide: 'Dölj råden för att samla en svit av perfekta beslut.', stars: 'Dina beslut: {n} av 5 stjärnor',
+  why: "Varför?", whyDice: "Tärningar: {d} · Slag {n} av 3", whyAdvice: "Coachens råd: <b>{m}</b>.", whyVs: "Jämför med", whyYours: "{m} (ditt val)", whyOnly: "Det är den enda ruta du kan använda nu.", whyEqual: "De två valen är i stort sett lika bra.", whyMainNow: "Rådet ger fler poäng den här rundan.", whyMainBon: "Rådet ger dig bättre läge för bonusen.", whyMainYz: "Rådet ger dig chans till extra Yatzy senare.", whyMainLeft: "Rådet lämnar bättre rutor till senare rundor.", whyNow: "Poäng nu: {a} mot {b}", whyNowAvg: "Poäng den här rundan i snitt: {a} mot {b}", whyBon: "Takten mot bonusen", whyYz: "Värde av extra Yatzy senare", whyLeft: "Värde av rutorna som är kvar", whyBoxes: "Värde om rutan sparas till senare: {j} {a}, {k} {b}", whyMainRest: "Rådet ger dig ett bättre läge i resten av partiet.", whyRest: "Bonusen och rutorna som är kvar", whyDiff: "Så mycket bättre är rådet i snitt", whyPace: "Tre av varje siffra räcker till bonusen. Här får du {n}.", whyCross: "Med rådet når du bonusen nu: +{p} poäng.", whyEnds: "Så slutar rundan oftast med perfekt spel:", whyZero: "0 på {c}",
   undo: 'Ångra', undone: 'Valet är ångrat. Välj igen.', strikeTitle: 'Vill du stryka {c}?', strikeText: 'Rutan ger 0 poäng. Slag kvar i rundan: {n}.', strikeKeep: 'Fortsätt spela', strikeYes: 'Stryk ändå',
   playAgain: 'Spela igen', reviewBtn: 'Se genomgången',
   tipBtn: 'Tips ({n} kvar)', tipNone: 'Inga tips kvar',
@@ -63,7 +64,7 @@ sv: {
 <p>Med perfekt spel blir snittet 248,4 poäng per parti.</p>`
 },
 en: {
-  proFeatures: ["The coach's advice on every move", "Explanation and cost of every mistake", "Review of the whole game", "Average loss vs perfect play in your statistics"],
+  proFeatures: ["The coach's advice on every move", "Why? – the reasoning behind the coach's advice", "Explanation and cost of every mistake", "Review of the whole game", "Average loss vs perfect play in your statistics"],
   langName: 'English',
   cats: ['Ones','Twos','Threes','Fours','Fives','Sixes','One pair','Two pairs','Three of a kind','Four of a kind','Small straight','Large straight','Full house','Chance','Yatzy'],
   tag: 'Scandinavian Yatzy with a coach that shows the best move',
@@ -83,6 +84,7 @@ en: {
   sheetNote: 'Tap a box to enter the score. Perfect play averages {x} points.',
   endTitle: 'Game over!', endText: 'You scored {s} points.', endAvg: 'Average with perfect play', endChoices: 'Your choices', endPerfect: 'Your choices: perfect', endLucky: 'Good luck with the dice', endUnlucky: 'Bad luck with the dice', endResult: 'Your score', endBest: 'New personal best!',
   runLine: '🔥 Perfect decisions in a row: {n} · Record: {b}', runHide: 'Hide the advice to build a streak of perfect decisions.', stars: 'Your decisions: {n} of 5 stars',
+  why: "Why?", whyDice: "Dice: {d} · Roll {n} of 3", whyAdvice: "The coach's advice: <b>{m}</b>.", whyVs: "Compare with", whyYours: "{m} (your choice)", whyOnly: "It is the only box you can use now.", whyEqual: "The two choices are practically equal.", whyMainNow: "The advice gives more points this round.", whyMainBon: "The advice puts you in a better position for the bonus.", whyMainYz: "The advice gives you a chance of extra Yatzys later.", whyMainLeft: "The advice leaves better boxes for later rounds.", whyNow: "Points now: {a} vs {b}", whyNowAvg: "Average points this round: {a} vs {b}", whyBon: "Pace towards the bonus", whyYz: "Value of extra Yatzys later", whyLeft: "Value of the boxes left", whyBoxes: "Value if the box is saved for later: {j} {a}, {k} {b}", whyMainRest: "The advice puts you in a better position for the rest of the game.", whyRest: "The bonus and the boxes left", whyDiff: "How much better the advice is on average", whyPace: "Three of each number are enough for the bonus. Here you get {n}.", whyCross: "With the advice you reach the bonus now: +{p} points.", whyEnds: "How the round usually ends with perfect play:", whyZero: "0 on {c}",
   undo: 'Undo', undone: 'Your choice is undone. Choose again.', strikeTitle: 'Score 0 on {c}?', strikeText: 'This box gives 0 points. Rolls left this round: {n}.', strikeKeep: 'Keep playing', strikeYes: 'Score 0 anyway',
   playAgain: 'Play again', reviewBtn: 'See the review',
   tipBtn: 'Tip ({n} left)', tipNone: 'No tips left',
@@ -125,7 +127,7 @@ en: {
 <p>Perfect play averages 248.4 points per game.</p>`
 },
 no: {
-  proFeatures: ["Coachens råd ved hvert trekk", "Forklaring og kostnad for hver feil", "Gjennomgang av hele partiet", "Snittap mot perfekt spill i statistikken"],
+  proFeatures: ["Coachens råd ved hvert trekk", "Hvorfor? – forklaringen bak coachens råd", "Forklaring og kostnad for hver feil", "Gjennomgang av hele partiet", "Snittap mot perfekt spill i statistikken"],
   langName: 'Norsk',
   cats: ['Enere','Toere','Treere','Firere','Femmere','Seksere','Ett par','To par','Tre like','Fire like','Liten straight','Stor straight','Hus','Sjanse','Yatzy'],
   tag: 'Skandinavisk Yatzy med en coach som viser beste trekk',
@@ -145,6 +147,7 @@ no: {
   sheetNote: 'Trykk på en rute for å føre inn poengene. Med perfekt spill blir snittet {x} poeng.',
   endTitle: 'Slutt!', endText: 'Du fikk {s} poeng.', endAvg: 'Snitt med perfekt spill', endChoices: 'Dine valg', endPerfect: 'Dine valg: perfekte', endLucky: 'Flaks med terningene', endUnlucky: 'Uflaks med terningene', endResult: 'Ditt resultat', endBest: 'Ny personlig rekord!',
   runLine: '🔥 Perfekte valg på rad: {n} · Rekord: {b}', runHide: 'Skjul rådene for å samle en rekke perfekte valg.', stars: 'Dine valg: {n} av 5 stjerner',
+  why: "Hvorfor?", whyDice: "Terninger: {d} · Kast {n} av 3", whyAdvice: "Coachens råd: <b>{m}</b>.", whyVs: "Sammenlign med", whyYours: "{m} (ditt valg)", whyOnly: "Det er den eneste ruten du kan bruke nå.", whyEqual: "De to valgene er omtrent like gode.", whyMainNow: "Rådet gir flere poeng i denne runden.", whyMainBon: "Rådet gir deg et bedre utgangspunkt for bonusen.", whyMainYz: "Rådet gir deg sjanse til ekstra Yatzy senere.", whyMainLeft: "Rådet gir deg bedre ruter igjen til senere runder.", whyNow: "Poeng nå: {a} mot {b}", whyNowAvg: "Poeng i denne runden i snitt: {a} mot {b}", whyBon: "Tempoet mot bonusen", whyYz: "Verdi av ekstra Yatzy senere", whyLeft: "Verdi av rutene som er igjen", whyBoxes: "Verdi hvis ruten spares til senere: {j} {a}, {k} {b}", whyMainRest: "Rådet gir deg et bedre utgangspunkt for resten av partiet.", whyRest: "Bonusen og rutene som er igjen", whyDiff: "Så mye bedre er rådet i snitt", whyPace: "Tre av hvert tall er nok til bonusen. Her får du {n}.", whyCross: "Med rådet når du bonusen nå: +{p} poeng.", whyEnds: "Slik ender runden oftest med perfekt spill:", whyZero: "0 på {c}",
   undo: 'Angre', undone: 'Valget er angret. Velg på nytt.', strikeTitle: 'Vil du stryke {c}?', strikeText: 'Ruten gir 0 poeng. Kast igjen i runden: {n}.', strikeKeep: 'Fortsett å spille', strikeYes: 'Stryk likevel',
   playAgain: 'Spill igjen', reviewBtn: 'Se gjennomgangen',
   tipBtn: 'Tips ({n} igjen)', tipNone: 'Ingen tips igjen',
@@ -187,7 +190,7 @@ no: {
 <p>Med perfekt spill blir snittet 248,4 poeng per parti.</p>`
 },
 da: {
-  proFeatures: ["Coachens råd ved hvert træk", "Forklaring og pris for hver fejl", "Gennemgang af hele spillet", "Gennemsnitligt tab mod perfekt spil i statistikken"],
+  proFeatures: ["Coachens råd ved hvert træk", "Hvorfor? – forklaringen bag coachens råd", "Forklaring og pris for hver fejl", "Gennemgang af hele spillet", "Gennemsnitligt tab mod perfekt spil i statistikken"],
   langName: 'Dansk',
   cats: ['Enere','Toere','Treere','Firere','Femmere','Seksere','Et par','To par','Tre ens','Fire ens','Lille straight','Store straight','Fuldt hus','Chance','Yatzy'],
   tag: 'Skandinavisk Yatzy med en coach, der viser det bedste træk',
@@ -207,6 +210,7 @@ da: {
   sheetNote: 'Tryk på et felt for at skrive pointene. Med perfekt spil bliver snittet {x} point.',
   endTitle: 'Slut!', endText: 'Du fik {s} point.', endAvg: 'Snit med perfekt spil', endChoices: 'Dine valg', endPerfect: 'Dine valg: perfekte', endLucky: 'Held med terningerne', endUnlucky: 'Uheld med terningerne', endResult: 'Dit resultat', endBest: 'Ny personlig rekord!',
   runLine: '🔥 Perfekte valg i træk: {n} · Rekord: {b}', runHide: 'Skjul rådene for at samle en stime af perfekte valg.', stars: 'Dine valg: {n} af 5 stjerner',
+  why: "Hvorfor?", whyDice: "Terninger: {d} · Slag {n} af 3", whyAdvice: "Coachens råd: <b>{m}</b>.", whyVs: "Sammenlign med", whyYours: "{m} (dit valg)", whyOnly: "Det er det eneste felt, du kan bruge nu.", whyEqual: "De to valg er stort set lige gode.", whyMainNow: "Rådet giver flere point i denne runde.", whyMainBon: "Rådet giver dig et bedre udgangspunkt for bonussen.", whyMainYz: "Rådet giver dig chance for ekstra Yatzy senere.", whyMainLeft: "Rådet efterlader bedre felter til senere runder.", whyNow: "Point nu: {a} mod {b}", whyNowAvg: "Point i denne runde i snit: {a} mod {b}", whyBon: "Tempoet mod bonussen", whyYz: "Værdi af ekstra Yatzy senere", whyLeft: "Værdi af de felter, der er tilbage", whyBoxes: "Værdi, hvis feltet gemmes til senere: {j} {a}, {k} {b}", whyMainRest: "Rådet giver dig et bedre udgangspunkt for resten af spillet.", whyRest: "Bonussen og de felter, der er tilbage", whyDiff: "Så meget bedre er rådet i snit", whyPace: "Tre af hvert tal er nok til bonussen. Her får du {n}.", whyCross: "Med rådet når du bonussen nu: +{p} point.", whyEnds: "Sådan ender runden oftest med perfekt spil:", whyZero: "0 på {c}",
   undo: 'Fortryd', undone: 'Valget er fortrudt. Vælg igen.', strikeTitle: 'Vil du strege {c}?', strikeText: 'Feltet giver 0 point. Slag tilbage i runden: {n}.', strikeKeep: 'Spil videre', strikeYes: 'Streg alligevel',
   playAgain: 'Spil igen', reviewBtn: 'Se gennemgangen',
   tipBtn: 'Tip ({n} tilbage)', tipNone: 'Ingen tip tilbage',
@@ -249,7 +253,7 @@ da: {
 <p>Med perfekt spil bliver snittet 248,4 point pr. spil.</p>`
 },
 fi: {
-  proFeatures: ["Valmentajan neuvo joka siirrossa", "Selitys ja hinta jokaiselle virheelle", "Koko pelin läpikäynti", "Keskimääräinen menetys tilastoissa"],
+  proFeatures: ["Valmentajan neuvo joka siirrossa", "Miksi? – perustelu valmentajan neuvolle", "Selitys ja hinta jokaiselle virheelle", "Koko pelin läpikäynti", "Keskimääräinen menetys tilastoissa"],
   langName: 'Suomi',
   cats: ['Ykköset','Kakkoset','Kolmoset','Neloset','Vitoset','Kuutoset','Pari','Kaksi paria','Kolme samaa','Neljä samaa','Pieni suora','Iso suora','Täyskäsi','Sattuma','Yatzy'],
   tag: 'Pohjoismainen Yatzy ja valmentaja, joka näyttää parhaan siirron',
@@ -269,6 +273,7 @@ fi: {
   sheetNote: 'Merkitse pisteet napauttamalla kohtaa. Täydellisellä pelillä keskiarvo on {x} pistettä.',
   endTitle: 'Peli päättyi!', endText: 'Sait {s} pistettä.', endAvg: 'Täydellisen pelin keskiarvo', endChoices: 'Valintasi', endPerfect: 'Valintasi: täydelliset', endLucky: 'Hyvä noppaonni', endUnlucky: 'Huono noppaonni', endResult: 'Tuloksesi', endBest: 'Uusi henkilökohtainen ennätys!',
   runLine: '🔥 Täydellisiä valintoja peräkkäin: {n} · Ennätys: {b}', runHide: 'Piilota neuvot, niin voit kerätä täydellisten valintojen putken.', stars: 'Valintasi: {n}/5 tähteä',
+  why: "Miksi?", whyDice: "Nopat: {d} · Heitto {n}/3", whyAdvice: "Valmentajan neuvo: <b>{m}</b>.", whyVs: "Vertaa", whyYours: "{m} (sinun valintasi)", whyOnly: "Se on ainoa kohta, jota voit nyt käyttää.", whyEqual: "Valinnat ovat käytännössä yhtä hyviä.", whyMainNow: "Neuvo tuo enemmän pisteitä tällä kierroksella.", whyMainBon: "Neuvo parantaa asemaasi bonuksen kannalta.", whyMainYz: "Neuvo antaa mahdollisuuden lisä-Yatzyihin myöhemmin.", whyMainLeft: "Neuvo jättää paremmat kohdat myöhemmille kierroksille.", whyNow: "Pisteet nyt: {a}, vertailussa {b}", whyNowAvg: "Pisteet tällä kierroksella keskimäärin: {a}, vertailussa {b}", whyBon: "Vauhti kohti bonusta", whyYz: "Myöhempien lisä-Yatzyjen arvo", whyLeft: "Jäljellä olevien kohtien arvo", whyBoxes: "Arvo, jos kohta säästetään myöhemmäksi: {j} {a}, {k} {b}", whyMainRest: "Neuvo parantaa asemaasi loppupelissä.", whyRest: "Bonus ja jäljellä olevat kohdat", whyDiff: "Näin paljon parempi neuvo on keskimäärin", whyPace: "Kolme kutakin silmälukua riittää bonukseen. Tässä saat {n}.", whyCross: "Neuvolla saat bonuksen nyt: +{p} pistettä.", whyEnds: "Näin kierros useimmiten päättyy täydellisellä pelillä:", whyZero: "0 kohtaan {c}",
   undo: 'Kumoa', undone: 'Valinta on kumottu. Valitse uudelleen.', strikeTitle: 'Merkitäänkö nolla: {c}?', strikeText: 'Kohdasta saa 0 pistettä. Heittoja jäljellä tällä kierroksella: {n}.', strikeKeep: 'Jatka peliä', strikeYes: 'Merkitse nolla',
   playAgain: 'Pelaa uudelleen', reviewBtn: 'Katso läpikäynti',
   tipBtn: 'Vihje ({n} jäljellä)', tipNone: 'Vihjeet loppu',
@@ -311,7 +316,7 @@ fi: {
 <p>Täydellisellä pelillä keskiarvo on 248,4 pistettä per peli.</p>`
 },
 de: {
-  proFeatures: ["Der Rat des Coachs bei jedem Zug", "Erklärung und Kosten jedes Fehlers", "Analyse der ganzen Partie", "Durchschnittlicher Verlust gegenüber perfektem Spiel in der Statistik"],
+  proFeatures: ["Der Rat des Coachs bei jedem Zug", "Warum? – die Begründung für den Rat des Coachs", "Erklärung und Kosten jedes Fehlers", "Analyse der ganzen Partie", "Durchschnittlicher Verlust gegenüber perfektem Spiel in der Statistik"],
   langName: 'Deutsch',
   cats: ['Einser','Zweier','Dreier','Vierer','Fünfer','Sechser','Ein Paar','Zwei Paare','Dreierpasch','Viererpasch','Kleine Straße','Große Straße','Full House','Chance','Yatzy'],
   tag: 'Skandinavisches Yatzy mit einem Coach, der den besten Zug zeigt',
@@ -331,6 +336,7 @@ de: {
   sheetNote: 'Tippe auf ein Feld, um die Punkte einzutragen. Perfektes Spiel bringt im Schnitt {x} Punkte.',
   endTitle: 'Spielende!', endText: 'Du hast {s} Punkte.', endAvg: 'Schnitt bei perfektem Spiel', endChoices: 'Deine Entscheidungen', endPerfect: 'Deine Entscheidungen: perfekt', endLucky: 'Würfelglück', endUnlucky: 'Würfelpech', endResult: 'Dein Ergebnis', endBest: 'Neuer persönlicher Rekord!',
   runLine: '🔥 Perfekte Entscheidungen in Folge: {n} · Rekord: {b}', runHide: 'Blende den Rat aus, um eine Serie perfekter Entscheidungen zu sammeln.', stars: 'Deine Entscheidungen: {n} von 5 Sternen',
+  why: "Warum?", whyDice: "Würfel: {d} · Wurf {n} von 3", whyAdvice: "Rat des Coachs: <b>{m}</b>.", whyVs: "Vergleichen mit", whyYours: "{m} (deine Wahl)", whyOnly: "Das ist das einzige Feld, das du jetzt nutzen kannst.", whyEqual: "Beide Möglichkeiten sind praktisch gleich gut.", whyMainNow: "Der Rat bringt in dieser Runde mehr Punkte.", whyMainBon: "Der Rat verbessert deine Aussichten auf den Bonus.", whyMainYz: "Der Rat gibt dir später die Chance auf weitere Yatzys.", whyMainLeft: "Der Rat lässt bessere Felder für spätere Runden übrig.", whyNow: "Punkte jetzt: {a} gegenüber {b}", whyNowAvg: "Punkte in dieser Runde im Schnitt: {a} gegenüber {b}", whyBon: "Tempo auf dem Weg zum Bonus", whyYz: "Wert weiterer Yatzys später", whyLeft: "Wert der übrigen Felder", whyBoxes: "Wert, wenn das Feld für später bleibt: {j} {a}, {k} {b}", whyMainRest: "Der Rat bringt dich in eine bessere Lage für den Rest des Spiels.", whyRest: "Der Bonus und die übrigen Felder", whyDiff: "So viel besser ist der Rat im Schnitt", whyPace: "Drei von jeder Zahl reichen für den Bonus. Hier bekommst du {n}.", whyCross: "Mit dem Rat erreichst du den Bonus jetzt: +{p} Punkte.", whyEnds: "So endet die Runde bei perfektem Spiel meistens:", whyZero: "0 bei {c}",
   undo: 'Rückgängig', undone: 'Die Wahl ist rückgängig gemacht. Wähle erneut.', strikeTitle: '{c} streichen?', strikeText: 'Das Feld bringt 0 Punkte. Übrige Würfe in dieser Runde: {n}.', strikeKeep: 'Weiterspielen', strikeYes: 'Trotzdem streichen',
   playAgain: 'Nochmal spielen', reviewBtn: 'Zur Analyse',
   tipBtn: 'Tipp (noch {n})', tipNone: 'Keine Tipps mehr',

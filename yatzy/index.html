@@ -68,6 +68,12 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .verdict{font-weight:600}
 .verdict.ok{color:#7be3a6}.verdict.miss{color:#ffb0b0}
 .upsell{background:none;border:0;color:var(--gold);padding:0;text-decoration:underline;font-size:14px}
+.why{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;font-size:15px;margin-top:8px}
+.why::before{content:"💡 "}
+#whyDlg label{display:grid;gap:4px;margin:10px 0}
+#whyBody .lead{font-weight:600;font-size:17px;margin:14px 0 0}
+#whyBody .end-sum td+td{padding-left:14px;vertical-align:top}
+#whyBody .ends{margin:4px 0 0}
 .toggle{display:flex;align-items:center;gap:10px;font-size:15px;color:#ffd9dc;min-height:44px}
 .toggle input{width:22px;height:22px;accent-color:var(--gold)}
 .toggle.locked{opacity:.6}
@@ -192,6 +198,7 @@ footer a{color:#ffd9dc}
  <a class="privLink" href="https://21mentor.com/yatzy/privacy.html" data-t="privacy"></a><a href="mailto:hello21mentor@gmail.com?subject=Yatzy%20Mentor" data-t="support"></a>
 </div><div class="row"><button class="btn solid" data-close data-t="close"></button></div></div></dialog>
 <dialog id="confirmNewDlg"><div class="dlg"><h2 data-t="newGame"></h2><p data-t="confirmNew"></p><div class="row"><button class="btn plain" data-close data-t="cancel"></button><button class="btn solid" id="confirmNewBtn" data-t="newGame"></button></div></div></dialog>
+<dialog id="whyDlg"><div class="dlg"><h2 data-t="why"></h2><p id="whyDice" class="muted"></p><p id="whyAdvice"></p><label id="whyPick"><span class="muted" data-t="whyVs"></span><select id="whySel"></select></label><div id="whyBody" aria-live="polite"></div><div class="row"><button class="btn solid" data-close autofocus data-t="close"></button></div></div></dialog>
 <dialog id="strikeDlg"><div class="dlg"><h2 id="strikeTitle"></h2><p id="strikeText"></p><p id="strikeTip"></p><div class="row"><button class="btn plain" id="strikeYes" data-t="strikeYes"></button><button class="btn solid" data-close autofocus data-t="strikeKeep"></button></div></div></dialog>
 <dialog id="introDlg"><div class="dlg"><h2 data-t="introTitle"></h2><p data-t="introText"></p><p class="muted" style="margin-bottom:4px" data-t="introRule"></p><div class="seg" data-seg="game" role="group"></div><p><b data-t="introTrial"></b></p><div class="row"><button class="btn plain" id="introRules" data-t="rules"></button><button class="btn solid" data-close autofocus data-t="start"></button></div></div></dialog>
 <dialog id="proDlg"><div class="dlg"><h2 data-t="proTitle"></h2><p id="proText"></p><ul id="proList"></ul><p id="proMsg" class="muted"></p><div class="row" id="proRow"><button class="btn solid" id="proBuy"></button><button class="btn plain" id="proRestore" hidden data-t="restore"></button><button class="btn plain" data-close data-t="close"></button></div></div></dialog>
@@ -199,7 +206,7 @@ footer a{color:#ffd9dc}
 <script src="i18n.js"></script>
 <script>
 {
-const VERSION='1.3.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
+const VERSION='1.4.0',PKG='com.mentor21.yatzy',SKU='yatzy_pro',TRIAL_DAYS=7,FREE_TIPS=3,WEB_LOCK=true;
 const VERIFY_URL=(/^(localhost|127\.)/.test(location.hostname)?'http://127.0.0.1:8787':'https://play.21mentor.com')+'/play/verify';
 const PLAY_BILLING='https://play.google.com/billing';
 const $=i=>document.getElementById(i);
@@ -212,6 +219,7 @@ const t=(k,v={})=>String((L[lang][k]??L.en[k]??k)).replace(/\{(\w+)\}/g,(_,x)=>v
 const cat=k=>L[lang].cats[R.cats[k]];
 const locale=()=>({sv:'sv-SE',en:'en-GB',no:'nb-NO',da:'da-DK',fi:'fi-FI',de:'de-DE'})[lang];
 const fmt=x=>x.toLocaleString(locale(),{minimumFractionDigits:1,maximumFractionDigits:1});
+const signed=x=>x>0?'+'+fmt(x):x<0?'−'+fmt(-x):fmt(0);
 // --- rules: sc = Scandinavian (15 boxes), us = American (13 boxes, Yatzy bonus and joker),
 // de = German (as American, but 50 per extra Yatzy, which gives any free box its maximum) ---
 // cats: which name in i18n (cats) each box has. The order is the same as in the solver.
@@ -292,20 +300,97 @@ const keepText=c=>{const a=[];c.forEach((n,f)=>{for(let i=0;i<n;i++)a.push(f+1)}
 const moveText=m=>m.t==='cat'?t('scoreOn',{c:cat(m.k)}):m.t==='keepRoll'?t('keepAndRoll',{k:keepText(keeps[m.k])}):keepText(keeps[m.k]);
 const y50=()=>R.yp>0&&S.sheet[R.yz]===50;
 let cache=null;
-const analysis=()=>{
-  if(!T||S.rollNo===0||S.round>R.n)return null;
-  const key=JSON.stringify([rule,S.mask,S.up,y50(),S.rollNo,S.dice]);
-  if(cache&&cache.key===key)return cache;
-  const r=rollIx.get(counts(S.dice).join(''));
-  const e3=ev3(S.mask,S.up,y50()),o=options(S.mask,y50(),r);
-  const cats=o.ks.map(k=>[k,catVal(S.mask,S.up,y50(),k,o),o.sc[k]]); // [box, expected value, points]
+// The position is what the coach needs to know: m = used boxes, u = points in the upper part, y = the Yatzy box holds 50, n = roll, d = dice.
+const position=()=>({m:S.mask,u:S.up,y:y50(),n:S.rollNo,d:S.dice.slice()});
+const analyse=q=>{
+  const r=rollIx.get(counts(q.d).join(''));
+  const e3=ev3(q.m,q.u,q.y),o=options(q.m,q.y,r);
+  const cats=o.ks.map(k=>[k,catVal(q.m,q.u,q.y,k,o),o.sc[k]]); // [box, expected value, points]
   cats.sort((a,b)=>b[1]-a[1]);
   let kv=null,bestKeep=null,bestKeepV=-1;
-  if(S.rollNo<3){kv=keepEV(S.rollNo===2?e3:stage(e3));for(const i of subKeeps[r])if(kv[i]>bestKeepV+1e-9){bestKeepV=kv[i];bestKeep=i}}
+  if(q.n<3){kv=keepEV(q.n===2?e3:stage(e3));for(const i of subKeeps[r])if(kv[i]>bestKeepV+1e-9){bestKeepV=kv[i];bestKeep=i}}
   const best=Math.max(cats[0][1],bestKeepV),catBest=cats[0][1]>=bestKeepV-1e-9;
-  cache={key,r,cats,joker:o.joker,plus:o.plus,kv,bestKeep,bestKeepV,best,catBest};
+  return {q,r,cats,joker:o.joker,plus:o.plus,kv,bestKeep,bestKeepV,best,catBest}};
+const analysis=()=>{
+  if(!T||S.rollNo===0||S.round>R.n)return null;
+  const q=position(),key=JSON.stringify([rule,q]);
+  if(!cache||cache.key!==key)cache={key,...analyse(q)};
   return cache};
 const bestMove=a=>a.catBest?{t:'cat',k:a.cats[0][0]}:{t:'keepRoll',k:a.bestKeep};
+// --- why ---
+// Every move's expected value is split into four parts that add up to it exactly, so the explanation is the coach's own calculation:
+// now = points this round, bon = being ahead of or behind the pace for the upper bonus (three of each number gives exactly 63),
+// yz = what 50 on Yatzy is worth for extra Yatzys later, left = what the boxes still open are worth.
+// When the normal pace itself would reach the bonus (near), bon and left cannot be told apart in a fair way: they are shown together as rest.
+const PARTS=['now','bon','yz','left'],ROWS=['now','bon','yz','left','rest'];
+const boxParts=(q,k,o)=>{
+  const s=o.sc[k],m=q.m|1<<k,y=q.y||R.yp>0&&k===R.yz&&s===50,near=k<6&&q.u<63&&q.u+3*(k+1)>=63;
+  const after=p=>{const u=k<6?Math.min(63,q.u+p):q.u;return E(m,u,q.y)+(u>=63&&q.u<63?R.bonus:0)},left=after(3*(k+1));
+  return {now:s+o.plus,bon:after(s)-left,yz:E(m,k<6?Math.min(63,q.u+s):q.u,y)-E(m,k<6?Math.min(63,q.u+s):q.u,q.y),left,near}};
+// All moves for the position in a, best first. ends = how the round ends with perfect play after the move: [box, scores points, probability].
+const explain=a=>{
+  const q=a.q,o=options(q.m,q.y,a.r),out=a.cats.map(([k,v,s])=>({t:'cat',k,v,s,...boxParts(q,k,o)}));
+  if(q.n<3){
+    const last=rolls.map((_,r)=>{const o=options(q.m,q.y,r);let k=-1,b=-1;for(const x of o.ks){const v=catVal(q.m,q.u,q.y,x,o);if(v>b){b=v;k=x}}return {k,v:b,pts:o.sc[k]>0,...boxParts(q,k,o)}});
+    const kv=q.n===1?keepEV(last.map(x=>x.v)):null;
+    // After the second roll: the best dice to keep. All five = score at once.
+    const next=kv&&rolls.map((c,r)=>{let b=keepIx.get(c.join(''));for(const i of subKeeps[r])if(kv[i]>kv[b]+1e-9)b=i;return b});
+    for(const i of subKeeps[a.r]){
+      if(keeps[i].reduce((x,y)=>x+y,0)===5)continue; // the page does not let you roll with all dice kept
+      const m={t:'keep',k:i,v:a.kv[i],now:0,bon:0,yz:0,left:0,near:false},ends=new Map();
+      const add=(r,p)=>{const x=last[r],e=x.k*2+(x.pts?1:0);for(const n of PARTS)m[n]+=p*x[n];m.near=m.near||x.near;ends.set(e,(ends.get(e)||0)+p)};
+      for(const [r,p] of tr[i])if(next)for(const [r2,p2] of tr[next[r]])add(r2,p*p2);else add(r,p);
+      m.ends=[...ends].map(([e,p])=>[e>>1,e%2===1,p]).sort((x,y)=>y[2]-x[2]);out.push(m)}}
+  // The coach's own choice goes first, also when another move is worth exactly the same.
+  const b=bestMove(a),first=x=>x.k===b.k&&(x.t==='cat')===(b.t==='cat');
+  return out.sort((x,y)=>first(y)-first(x)||y.v-x.v)};
+// The difference between two moves in tenths of a point. Rounded so that the rows add up to the total.
+const compare=(b,x)=>{
+  const tenth=v=>+(Math.round(v*100)/10).toFixed(0),near=b.near||x.near,f=(m,n)=>near?n==='rest'?m.bon+m.left:n==='bon'||n==='left'?0:m[n]:m[n]||0,d=ROWS.map(n=>(f(b,n)-f(x,n))*10),r=d.map(Math.round),total=tenth(Math.max(0,b.v-x.v));
+  for(let e=total-r.reduce((p,c)=>p+c,0);e;e-=Math.sign(e)){const g=Math.sign(e);let i=0;d.forEach((_,j)=>{if((d[j]-r[j])*g>(d[i]-r[i])*g+1e-9)i=j});r[i]+=g}
+  return {total,...Object.fromEntries(ROWS.map((n,i)=>[n,r[i]]))}};
+// What the button is about: the advice on show or, without advice, the latest choice.
+const whyAbout=()=>{
+  const a=analysis();if(a&&showHints())return {a,own:null};
+  const x=S.log[S.log.length-1];if(!T||!hasPro()||!x||!x.q||S.msg&&S.msg!=='last')return null;
+  return {a:analyse(x.q),own:x.did}};
+let why=null;
+const same=(m,d)=>!!d&&m.t===d.t&&m.k===d.k;
+const cap=s=>s.charAt(0).toLocaleUpperCase(locale())+s.slice(1);
+const showWhy=()=>{
+  const w=whyAbout();if(!w)return;
+  const [best,...rest]=explain(w.a),own=rest.find(m=>same(m,w.own));
+  // The strongest other moves, always with at least one box and one way to roll on, and the player's own choice.
+  const pick=new Set(rest.slice(0,4));for(const m of [rest.find(m=>m.t==='cat'),rest.find(m=>m.t==='keep'),own])if(m)pick.add(m);
+  why={a:w.a,best,alts:rest.filter(m=>pick.has(m))};
+  $('whyDice').textContent=t('whyDice',{d:w.a.q.d.join('-'),n:w.a.q.n});$('whyAdvice').innerHTML=t('whyAdvice',{m:moveText(best)});
+  $('whyPick').hidden=!why.alts.length;
+  $('whySel').innerHTML=why.alts.map((m,i)=>`<option value="${i}"${m===(own||why.alts[0])?' selected':''}>${m===own?t('whyYours',{m:cap(moveText(m))}):cap(moveText(m))}</option>`).join('');
+  renderWhy();open('whyDlg');document.querySelector('#whyDlg .dlg').scrollTop=0};
+const renderWhy=()=>{
+  const {a,best:b,alts}=why,q=a.q,x=alts[+$('whySel').value||0];
+  if(!x){$('whyBody').innerHTML=`<p class="lead">${t('whyOnly')}</p>`;return}
+  const c=compare(b,x),boxes=b.t==='cat'&&x.t==='cat',html=[];
+  if(!c.total)html.push(`<p class="lead">${t('whyEqual')}</p>`);
+  else{
+    const main=ROWS.reduce((m,n)=>c[n]>c[m]?n:m);
+    html.push(`<p class="lead">${t({now:'whyMainNow',bon:'whyMainBon',yz:'whyMainYz',left:'whyMainLeft',rest:'whyMainRest'}[main])}</p>`);
+    // Points for a box are exact; an average is shown so that it agrees with the row's difference.
+    const now=boxes?[b.now,x.now]:b.t==='cat'?[b.now,fmt(b.now-c.now/10)]:x.t==='cat'?[fmt(x.now+c.now/10),x.now]:[fmt(Math.round(b.now*10)/10),fmt(Math.round(b.now*10)/10-c.now/10)];
+    const rows=[[t(boxes?'whyNow':'whyNowAvg',{a:now[0],b:now[1]}),c.now]];
+    if(c.bon)rows.push([t('whyBon'),c.bon]);if(c.yz)rows.push([t('whyYz'),c.yz]);
+    if(c.left){
+      // What each of the two boxes is worth if it is the one left open.
+      const both=[b,x].reduce((u,m)=>u+(m.t==='cat'&&m.k<6?3*(m.k+1):0),q.u),w=boxes?Math.round((b.left-E(q.m|1<<b.k|1<<x.k,Math.min(63,both),q.y)-(both>=63&&q.u<63?R.bonus:0))*10):-1;
+      rows.push([w>=0&&w>=c.left?t('whyBoxes',{j:cat(x.k),a:fmt(w/10),k:cat(b.k),b:fmt((w-c.left)/10)}):t('whyLeft'),c.left])}
+    if(c.rest)rows.push([t('whyRest'),c.rest]);
+    rows.push([t('whyDiff'),c.total]);
+    html.push(`<table class="end-sum"><tbody>${rows.map(([l,v])=>`<tr><td>${l}</td><td>${signed(v/10)}</td></tr>`).join('')}</tbody></table>`);
+    if(b.t==='cat'&&b.k<6&&q.u<63){const n=b.s/(b.k+1);
+      if(q.u+b.s>=63)html.push(`<p>${t('whyCross',{p:R.bonus})}</p>`);else if(n>=3&&c.bon>0)html.push(`<p>${t('whyPace',{n})}</p>`)}}
+  const ends=[b,x].filter(m=>m.ends&&m.ends[0][2]<.995);
+  if(ends.length)html.push(`<p>${t('whyEnds')}</p>`+ends.map(m=>`<p class="ends"><b>${cap(moveText(m))}:</b> ${m.ends.filter(e=>e[2]>=.01).slice(0,3).map(([k,pts,p])=>`${pts?cat(k):t('whyZero',{c:cat(k)})} ${Math.round(p*100)} %`).join(', ')}</p>`).join(''));
+  $('whyBody').innerHTML=html.join('')};
 // --- celebrations ---
 const calm=()=>!window.matchMedia||matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Paper falls over the page or, if a dialog is open, over the dialog. from = element that the paper flies out from.
@@ -392,8 +477,9 @@ const render=anim=>{
   $('sheet').innerHTML=rows.join('');
   const jk=$('joker');jk.hidden=!(a&&a.joker);if(a&&a.joker)jk.textContent=(a.plus?t('jokerPlus',{p:R.yp})+' ':'')+t({up:'jokerUp',low:'jokerLow',zero:'jokerZero',free:'jokerFree'}[a.joker],{c:cat(FIVE[a.r])});
   if(hints&&a){const ct=$('coachText');if(ct)ct.innerHTML=a.catBest?t('bestNowCat',{c:cat(a.cats[0][0])}):t('bestNowKeep',{k:keepText(keeps[a.bestKeep])})}
+  const wb=$('whyBtn');if(wb)wb.hidden=!whyAbout();
   renderRun();renderTrial();save()};
-const coachBox=(html)=>{$('coach').innerHTML=`<h2>${t('coach')}</h2>${html}`};
+const coachBox=(html)=>{$('coach').innerHTML=`<h2>${t('coach')}</h2>${html}<button class="why" id="whyBtn" aria-haspopup="dialog" hidden>${t('why')}</button>`};
 // What the coach last said is kept in the game (S.msg), so it survives a reload, a change of rules and a change of language.
 const showCoach=()=>{
   const m=S.msg||(S.log.length?'last':'intro'),x=S.log[S.log.length-1];
@@ -405,7 +491,7 @@ const showCoach=()=>{
   coachBox(v+`<p id="coachText">${did} ${ok?t('right'):t('better',{b:moveText(x.best),x:fmt(x.loss)})}</p><p><small>${t('lostSoFar',{x:fmt(S.loss)})}</small></p>`)};
 const coachSay=m=>{S.msg=m;showCoach()};
 // --- actions ---
-const record=(did,a,loss)=>{countRun(a,loss);S.log.push({r:S.round,n:S.rollNo,did,best:bestMove(a),loss:Math.round(loss*100)/100})};
+const record=(did,a,loss)=>{countRun(a,loss);S.log.push({r:S.round,n:S.rollNo,q:position(),did,best:bestMove(a),loss:Math.round(loss*100)/100})};
 const doRoll=()=>{
   if(!T||S.rollNo>=3||S.round>R.n||(S.rollNo>0&&S.held.every(h=>h)))return;
   if(S.rollNo>0){const a=analysis();const kept=[0,0,0,0,0,0];S.dice.forEach((v,i)=>{if(S.held[i])kept[v-1]++});const ki=keepIx.get(kept.join(''));const loss=Math.max(0,a.best-a.kv[ki]);S.loss+=loss;
@@ -430,8 +516,8 @@ const undo=()=>{
   S={...S.undo,log:S.log.slice(0,-1),undo:null,redo:S.log[S.log.length-1].loss>=0.005};cache=null;close('endDlg');coachSay('undone');render(false)};
 // The result = average with perfect play - what the choices cost + luck with the dice.
 const endSum=()=>{
-  const r1=x=>Math.round(x*10)/10,avg=r1(R.avg),loss=r1(S.loss),luck=r1(S.scored-avg+loss),sign=x=>x>0?'+'+fmt(x):x<0?'−'+fmt(-x):fmt(0);
-  return [[t('endAvg'),fmt(avg)],[t(loss?'endChoices':'endPerfect'),sign(-loss)],[t(luck<0?'endUnlucky':'endLucky'),sign(luck)],[t('endResult'),S.scored]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')};
+  const r1=x=>Math.round(x*10)/10,avg=r1(R.avg),loss=r1(S.loss),luck=r1(S.scored-avg+loss);
+  return [[t('endAvg'),fmt(avg)],[t(loss?'endChoices':'endPerfect'),signed(-loss)],[t(luck<0?'endUnlucky':'endLucky'),signed(luck)],[t('endResult'),S.scored]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')};
 const finish=()=>{
   if(!S.done){S.done=true;S.endedAt=Date.now();const st=store.get('stats'+R.key,[]);const prevBest=st.reduce((m,g)=>Math.max(m,g.s),0);
     st.push({s:S.scored,l:Math.round(S.loss*10)/10,y:(S.sheet[R.yz]===50?1:0)+(S.yb||0),b:S.bonus?1:0,d:S.endedAt});store.set('stats'+R.key,st.slice(-500));S.record=st.length>1&&S.scored>prevBest;save()}
@@ -467,7 +553,8 @@ $('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return
 $('rollBtn').addEventListener('click',()=>{if(picking)return;if(S.round>R.n)newGame();else doRoll()});
 $('undoBtn').addEventListener('click',undo);$('endUndoBtn').addEventListener('click',undo);$('overReviewBtn').addEventListener('click',()=>showReview());
 $('tipBtn').addEventListener('click',()=>{if(S.tips<=0||!analysis())return;S.tips--;S.tipOn=true;coachSay('tip');render(false)});
-$('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro()});
+$('coach').addEventListener('click',e=>{if(e.target.id==='upsell')showPro();if(e.target.id==='whyBtn')showWhy()});
+$('whySel').addEventListener('change',renderWhy);
 const newGame=()=>{S={...fresh(),run:S.run,runBest:S.runBest};cache=null;close('endDlg');coachSay('new');render(false)};
 const inProgress=()=>S.round<=R.n&&(S.round>1||S.rollNo>0);
 $('newBtn').addEventListener('click',()=>{close('menuDlg');if(inProgress())open('confirmNewDlg');else newGame()});
@@ -558,7 +645,7 @@ trialLeft();render(false);loadTable();playInit();
 if(!store.get('seenIntro',false)){store.set('seenIntro',true);open('introDlg')}
 if(S.round>R.n&&!S.done)finish();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js');
-window.YM={get S(){return S},hasPro,trialLeft,get T(){return T},analysis,get rule(){return rule},setRule,render,
+window.YM={get S(){return S},hasPro,trialLeft,get T(){return T},analysis,analyse,explain,compare,keepDice:i=>keeps[i].flatMap((n,f)=>Array(n).fill(f+1)),get rule(){return rule},setRule,render,
   startEV:(mask,up,y)=>{const a=stage(stage(ev3(mask,up,y)));return tr[0].reduce((s,[r,p])=>s+p*a[r],0)},E};
 }
 </script>

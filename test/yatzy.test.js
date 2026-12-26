@@ -260,6 +260,136 @@ game('stjärnorna följer besluten, inte poängen', {}, async a => {
   assert.match(a.text('starsText'), /1 av 5/);
 });
 
+/* ---------- Varför? ---------- */
+// Slumpade men alltid likadana lägen som kan uppstå i ett parti: rutor, poäng i övre delen, slag och tärningar.
+function* positions(rule, count, seed = 11) {
+  const n = rule === 'sc' ? 15 : 13, next = m => (seed = seed * 48271 % 2147483647) % m;
+  for (let i = 0; i < count; i++) {
+    const m = next((1 << n) - 1);
+    let u = 0;
+    for (let k = 0; k < 6; k++) if (m >> k & 1) u += (k + 1) * next(5);
+    const same = next(6) + 1, five = i % 8 === 0; // fem lika ofta nog för att jokerreglerna ska provas
+    yield { m, u: Math.min(63, u), y: rule !== 'sc' && (m >> 11 & 1) === 1 && next(2) === 1, n: i % 3 + 1, d: Array.from({ length: 5 }, () => five ? same : next(6) + 1) };
+  }
+}
+const row = tr => { const v = tr.lastElementChild.textContent; return Math.round(num(v) * 10); };
+const setLang = (a, l) => { a.$('langSel').value = l; a.$('langSel').dispatchEvent(new a.window.Event('change')); };
+const choose = (a, i) => { a.$('whySel').value = String(i); a.$('whySel').dispatchEvent(new a.window.Event('change')); };
+
+for (const rule of ['sc', 'us', 'de']) {
+  game(`förklaringens delar är exakt coachens värde: ${rule}`, { ym_rule: `"${rule}"` }, async a => {
+    for (const q of positions(rule, 240)) {
+      const an = a.YM.analyse(q), ms = a.YM.explain(an), at = JSON.stringify(q);
+      assert.ok(Math.abs(ms[0].v - an.best) < 1e-6, 'rådet först ' + at);
+      for (const m of ms) {
+        assert.ok(Math.abs(m.now + m.bon + m.yz + m.left - m.v) < 1e-6, `${m.t} ${m.k} ${at}`);
+        assert.ok(m.yz > -0.02, `50 på Yatzy skadar aldrig ${at}`);
+        if (m.t === 'cat') { const n = m.k < 6 ? m.s / (m.k + 1) : 3; assert.ok(n > 3 ? m.bon > -0.02 : n < 3 ? m.bon < 0.02 : m.bon === 0, `fler än tre är före takten, färre är efter ${at}`); }
+        if (m.ends) assert.ok(Math.abs(m.ends.reduce((s, e) => s + e[2], 0) - 1) < 1e-9, at);
+        const c = a.YM.compare(ms[0], m);
+        assert.equal(c.now + c.bon + c.yz + c.left + c.rest, c.total, at);
+        const diff = p => ms[0][p] - m[p], near = ms[0].near || m.near;
+        for (const [p, v] of [['now', diff('now')], ['yz', diff('yz')], ...(near ? [['rest', diff('bon') + diff('left')]] : [['bon', diff('bon')], ['left', diff('left')]])]) assert.ok(Math.abs(c[p] / 10 - v) < 0.16, `${p} ${at}`);
+      }
+    }
+  });
+
+  game(`chanserna stämmer med spelade rundor: ${rule}`, { ym_rule: `"${rule}"` }, async a => {
+    // Spelar rundan klart 4 000 gånger med coachens egna råd och jämför med det som förklaringen säger.
+    const N = 4000;
+    let seed = 5; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+    for (const q of [{ m: 0, u: 0, y: false, n: 1, d: [1, 2, 4, 4, 4] }, { m: 0b1011, u: 9, y: false, n: 1, d: [3, 3, 5, 6, 1] }, { m: 1 << 2, u: 9, y: false, n: 2, d: [2, 3, 4, 6, 6] }]) {
+      const keep = a.YM.explain(a.YM.analyse(q)).find(m => m.t === 'keep'), seen = {}, memo = new Map();
+      const advice = (n, d) => { const key = n + d.slice().sort().join(''); if (!memo.has(key)) { const b = a.YM.explain(a.YM.analyse({ ...q, n, d }))[0]; memo.set(key, b); } return memo.get(key); };
+      const kept = i => a.YM.keepDice(i), roll = d => [...d, ...Array.from({ length: 5 - d.length }, () => 1 + Math.floor(rnd() * 6))];
+      let pts = 0;
+      for (let i = 0; i < N; i++) {
+        let n = q.n + 1, d = roll(kept(keep.k)), b = advice(n, d);
+        while (b.t === 'keep') { d = roll(kept(b.k)); b = advice(++n, d); }
+        const e = b.k * 2 + (b.s > 0); seen[e] = (seen[e] || 0) + 1; pts += b.now;
+      }
+      for (const [k, ok, p] of keep.ends) assert.ok(Math.abs((seen[k * 2 + ok] || 0) / N - p) < 0.035, `${JSON.stringify(q)} ruta ${k}: ${p}`);
+      assert.ok(Math.abs(pts / N - keep.now) < 1, `poäng ${pts / N} mot ${keep.now}`);
+    }
+  });
+
+  game(`texten stämmer med siffrorna på alla språk: ${rule}`, { ym_rule: `"${rule}"` }, async a => {
+    const L = a.window.YM_I18N, langs = Object.keys(L);
+    let i = 0;
+    for (const q of positions(rule, 90, 23)) {
+      const l = langs[i++ % langs.length], S = a.state(), T = L[l];
+      Object.assign(S, { mask: q.m, up: q.u, rollNo: q.n, dice: q.d, round: 2, sheet: S.sheet.map((_, k) => q.m >> k & 1 ? (k === 11 && q.y ? 50 : 0) : null) });
+      setLang(a, l);
+      await a.click('whyBtn');
+      const ms = a.YM.explain(a.YM.analysis());
+      for (let j = 0; j < a.$('whySel').options.length; j++) {
+        choose(a, j);
+        const text = a.text('whyBody'), rows = [...a.$('whyBody').querySelectorAll('tr')], at = `${l} ${JSON.stringify(q)} val ${j}: ${text}`;
+        assert.doesNotMatch(a.text('whyDlg'), /undefined|NaN|[{}]|why[A-Z]/, at);
+        if (!rows.length) { assert.ok(text.startsWith(T.whyEqual), at); continue; }
+        assert.equal(rows.slice(0, -1).reduce((s, r) => s + row(r), 0), row(rows.at(-1)), at);
+        // Siffrorna i texten på raden ger samma skillnad som raden.
+        const [x, y] = rows[0].firstElementChild.textContent.match(/\d+(?:[.,]\d)?/g).slice(-2).map(num);
+        assert.ok(Math.abs(Math.round((x - y) * 10) - row(rows[0])) <= 0, at);
+        const top = Math.max(...rows.slice(0, -1).map(row)), lead = a.$('whyBody').querySelector('.lead').textContent;
+        const of = k => rows.slice(0, -1).find(r => ({ whyMainNow: r === rows[0], whyMainBon: r.textContent.startsWith(T.whyBon), whyMainYz: r.textContent.startsWith(T.whyYz), whyMainLeft: r !== rows[0] && (r.textContent.startsWith(T.whyLeft) || r.textContent.startsWith(T.whyBoxes.split('{')[0])), whyMainRest: r.textContent.startsWith(T.whyRest) })[k]);
+        const key = ['whyMainNow', 'whyMainBon', 'whyMainYz', 'whyMainLeft', 'whyMainRest'].find(k => T[k] === lead);
+        assert.equal(row(of(key)), top, at);
+      }
+      if (!a.$('whySel').options.length) { assert.equal(a.text('whyBody'), T.whyOnly); assert.equal(ms.length, 1); }
+      a.$('whyDlg').close();
+    }
+  });
+}
+
+game('varför fyror och inte fyrtal', {}, async a => {
+  for (let i = 0; i < 3; i++) await a.roll(5, 4, 4, 4, 4);
+  await a.click('whyBtn');
+  assert.match(a.text('whyAdvice'), /föra in på Fyror/);
+  assert.match(a.text('whyDice'), /5-4-4-4-4 · Slag 3 av 3/);
+  const i = [...a.$('whySel').options].findIndex(o => /Fyrtal/.test(o.textContent));
+  choose(a, i);
+  const text = a.text('whyBody');
+  assert.match(text, /läge för bonusen/);
+  assert.match(text, /Poäng nu: 16 mot 16/);
+  assert.match(text, /Här får du 4\./);
+  assert.match(text, /i snitt\+7,2/);
+});
+
+game('varför efter ett misstag jämför med det egna valet, även efter omladdning', HIDDEN, async a => {
+  await a.roll(1, 6, 2, 3, 2);
+  assert.equal(a.visible('whyBtn'), false); // råden är dolda: avslöja inget
+  await a.pick(13);
+  const cost = a.text('coach').match(/Kostnad i snitt: ([\d,]+)/)[1];
+  const b = await open(a.saved());
+  try {
+    await b.click('whyBtn');
+    assert.match(b.$('whySel').selectedOptions[0].textContent, /Chans \(ditt val\)/);
+    assert.equal(row([...b.$('whyBody').querySelectorAll('tr')].at(-1)), Math.round(num(cost) * 10));
+    b.$('whyDlg').close();
+    await b.click('undoBtn');
+    assert.equal(b.visible('whyBtn'), false);
+  } finally { b.close(); }
+});
+
+game('varför ingår i ett tips men inte annars i gratisläget', FREE, async a => {
+  await a.roll(1, 6, 2, 3, 2);
+  assert.equal(a.visible('whyBtn'), false);
+  await a.click('tipBtn');
+  await a.click('whyBtn');
+  assert.equal(a.$('whyDlg').open, true);
+  a.$('whyDlg').close();
+  await a.pick(13);
+  assert.equal(a.visible('whyBtn'), false);
+});
+
+game('ett pågående parti från förra versionen fungerar', HIDDEN, async a => {
+  await a.score(13, 1, 6, 2, 3, 2);
+  const g = JSON.parse(a.saved().ym_game); g.log.forEach(x => delete x.q);
+  const b = await open({ ...a.saved(), ym_game: JSON.stringify(g) });
+  try { assert.match(b.text('coach'), /14 poäng på Chans/); assert.equal(b.visible('whyBtn'), false); } finally { b.close(); }
+});
+
 /* ---------- Texter ---------- */
 game('alla språk har samma texter', {}, async a => {
   const L = a.window.YM_I18N, keys = Object.keys(L.sv).sort();
