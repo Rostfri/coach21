@@ -24,8 +24,10 @@ header .brand{flex:1}
 header h1{font-size:clamp(28px,5vw,40px)}
 header p{margin:2px 0 0;color:#ffd9dc;font-size:14px}
 .iconbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;min-width:44px;height:44px;font-size:20px;display:grid;place-items:center}
-.trial{display:block;margin:4px auto 0;max-width:1240px;padding:0 max(16px,4vw)}
+.trial{margin:4px auto 0;max-width:1240px;padding:0 max(16px,4vw)}
 .trial button{background:none;border:0;color:var(--gold);font-weight:600;font-size:14px;padding:6px 0;text-align:left}
+.trial{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}
+.also{color:#ffd9dc;font-size:14px;padding:6px 0}
 main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding:8px max(16px,4vw) 28px;max-width:1240px;margin:0 auto}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
 .table{align-self:start;background:var(--deep);border-radius:22px;padding:clamp(16px,3vw,28px);color:#fff;display:flex;flex-direction:column;gap:16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.06)}
@@ -163,7 +165,7 @@ footer a{color:#ffd9dc}
  <div class="brand"><h1>Yatzy Mentor</h1><p id="tag"></p></div>
  <button class="iconbtn" id="menuBtn" aria-haspopup="dialog">☰</button>
 </header>
-<div class="trial"><button id="trialBtn" hidden></button></div>
+<div class="trial"><button id="trialBtn" hidden></button><a class="also" id="alsoLink" href="../" data-t="also" hidden></a></div>
 <main>
 <section class="table" id="tableSec">
  <div class="status"><span><span data-t="round"></span> <b id="round">1</b> <span data-t="of"></span> <span id="rounds">15</span></span><span><span data-t="roll"></span> <b id="rollNo">0</b> <span data-t="of"></span> 3</span><span><span data-t="score"></span> <b id="score">0</b></span><span><span data-t="expect"></span> <b id="expect">–</b></span></div>
@@ -597,6 +599,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if
   if(kind==='stats'){statsRule=x;showStats()}else setRule(x);
   const n=document.querySelector(`dialog[open] .seg button[data-rule="${x}"]`);if(n)n.focus({preventScroll:true})});
 $('trialBtn').addEventListener('click',showPro);
+// Länk till 21Mentor: bara i en vanlig webbläsarflik, aldrig i apparna eller när sidan är sparad på hemskärmen.
+$('alsoLink').hidden=IN_APP||!window.matchMedia||!matchMedia('(display-mode: browser)').matches;
 // --- Pro ---
 function showPro(){
   $('proText').textContent=pro?t('proThanks'):trialLeft()>0&&PRO_LOCK?t('proTextTrial'):t('proText');
